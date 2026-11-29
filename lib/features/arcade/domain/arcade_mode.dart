@@ -13,7 +13,11 @@ enum ArcadeMode {
 
   /// Post-v1 mode: today's round is `ArcadeState.posterSnipe`, its streak a
   /// `bonusModes` entry.
-  posterSnipe(label: 'Poster Snipe', isAvailable: true);
+  posterSnipe(label: 'Poster Snipe', isAvailable: true),
+
+  /// Post-v1 mode: daily completion, streak, and best Rarity Score are its
+  /// `bonusModes` entry.
+  aniGrid(label: 'AniGrid', isAvailable: true);
 
   const ArcadeMode({required this.label, required this.isAvailable});
 

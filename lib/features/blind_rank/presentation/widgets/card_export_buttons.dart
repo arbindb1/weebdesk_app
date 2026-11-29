@@ -17,9 +17,13 @@ class CardExportButtons extends ConsumerStatefulWidget {
     required this.card,
     required this.filePrefix,
     required this.accent,
+    this.precache = const [],
   });
 
   final Widget card;
+
+  /// Images the card paints; decoded before capture.
+  final List<ImageProvider> precache;
 
   /// File name stem: `<prefix>_<yyyymmdd>.png`.
   final String filePrefix;
@@ -46,7 +50,7 @@ class _CardExportButtonsState extends ConsumerState<CardExportButtons> {
     try {
       final bytes = await ref
           .read(shareCardRendererProvider)
-          .renderPng(context, widget.card);
+          .renderPng(context, widget.card, precache: widget.precache);
       status = await use(bytes);
     } catch (_) {
       status = 'Could not create the image. Try again.';

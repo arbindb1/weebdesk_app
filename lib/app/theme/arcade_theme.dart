@@ -17,6 +17,7 @@ abstract final class ArcadePalette {
   static const Color blindRank = Color(0xFF56E39F);
   static const Color chronoDrop = Color(0xFFFF8FD0);
   static const Color posterSnipe = Color(0xFFB5E655);
+  static const Color aniGrid = Color(0xFF7FA7FF);
 }
 
 /// Design tokens exposed through [ThemeData.extensions].
@@ -36,6 +37,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     required this.blindRank,
     required this.chronoDrop,
     required this.posterSnipe,
+    required this.aniGrid,
     required this.radius,
     required this.borderWidth,
     required this.gutter,
@@ -56,6 +58,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     blindRank: ArcadePalette.blindRank,
     chronoDrop: ArcadePalette.chronoDrop,
     posterSnipe: ArcadePalette.posterSnipe,
+    aniGrid: ArcadePalette.aniGrid,
     radius: 16,
     borderWidth: 3,
     gutter: 16,
@@ -91,6 +94,9 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
 
   /// Lime.
   final Color posterSnipe;
+
+  /// Cornflower blue.
+  final Color aniGrid;
 
   /// Corner radius for tiles, buttons, sheets.
   final double radius;
@@ -128,6 +134,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     Color? blindRank,
     Color? chronoDrop,
     Color? posterSnipe,
+    Color? aniGrid,
     double? radius,
     double? borderWidth,
     double? gutter,
@@ -147,6 +154,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
       blindRank: blindRank ?? this.blindRank,
       chronoDrop: chronoDrop ?? this.chronoDrop,
       posterSnipe: posterSnipe ?? this.posterSnipe,
+      aniGrid: aniGrid ?? this.aniGrid,
       radius: radius ?? this.radius,
       borderWidth: borderWidth ?? this.borderWidth,
       gutter: gutter ?? this.gutter,
@@ -171,6 +179,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
       blindRank: Color.lerp(blindRank, other.blindRank, t)!,
       chronoDrop: Color.lerp(chronoDrop, other.chronoDrop, t)!,
       posterSnipe: Color.lerp(posterSnipe, other.posterSnipe, t)!,
+      aniGrid: Color.lerp(aniGrid, other.aniGrid, t)!,
       radius: lerpDouble(radius, other.radius, t)!,
       borderWidth: lerpDouble(borderWidth, other.borderWidth, t)!,
       gutter: lerpDouble(gutter, other.gutter, t)!,
