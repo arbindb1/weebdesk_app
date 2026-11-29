@@ -19,6 +19,13 @@ abstract final class ArcadePalette {
   static const Color posterSnipe = Color(0xFFB5E655);
   static const Color aniGrid = Color(0xFF7FA7FF);
   static const Color characterWordle = Color(0xFFFFA987);
+  static const Color connections = Color(0xFFFF9F1C);
+
+  // Connections difficulty tiers, easiest to hardest.
+  static const Color groupYellow = Color(0xFFFFD93D);
+  static const Color groupGreen = Color(0xFF56E39F);
+  static const Color groupBlue = Color(0xFF5BC8F7);
+  static const Color groupPurple = Color(0xFFB69CFF);
 
   // Hint tiles: exact / close / miss. Always paired with an icon.
   static const Color hintExact = Color(0xFF56E39F);
@@ -48,6 +55,11 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     required this.hintExact,
     required this.hintClose,
     required this.hintMiss,
+    required this.connections,
+    required this.groupYellow,
+    required this.groupGreen,
+    required this.groupBlue,
+    required this.groupPurple,
     required this.radius,
     required this.borderWidth,
     required this.gutter,
@@ -73,6 +85,11 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     hintExact: ArcadePalette.hintExact,
     hintClose: ArcadePalette.hintClose,
     hintMiss: ArcadePalette.hintMiss,
+    connections: ArcadePalette.connections,
+    groupYellow: ArcadePalette.groupYellow,
+    groupGreen: ArcadePalette.groupGreen,
+    groupBlue: ArcadePalette.groupBlue,
+    groupPurple: ArcadePalette.groupPurple,
     radius: 16,
     borderWidth: 3,
     gutter: 16,
@@ -120,6 +137,15 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
   final Color hintClose;
   final Color hintMiss;
 
+  /// Tangerine.
+  final Color connections;
+
+  /// Connections group banners, easiest (yellow) to hardest (purple).
+  final Color groupYellow;
+  final Color groupGreen;
+  final Color groupBlue;
+  final Color groupPurple;
+
   /// Corner radius for tiles, buttons, sheets.
   final double radius;
 
@@ -161,6 +187,11 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     Color? hintExact,
     Color? hintClose,
     Color? hintMiss,
+    Color? connections,
+    Color? groupYellow,
+    Color? groupGreen,
+    Color? groupBlue,
+    Color? groupPurple,
     double? radius,
     double? borderWidth,
     double? gutter,
@@ -185,6 +216,11 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
       hintExact: hintExact ?? this.hintExact,
       hintClose: hintClose ?? this.hintClose,
       hintMiss: hintMiss ?? this.hintMiss,
+      connections: connections ?? this.connections,
+      groupYellow: groupYellow ?? this.groupYellow,
+      groupGreen: groupGreen ?? this.groupGreen,
+      groupBlue: groupBlue ?? this.groupBlue,
+      groupPurple: groupPurple ?? this.groupPurple,
       radius: radius ?? this.radius,
       borderWidth: borderWidth ?? this.borderWidth,
       gutter: gutter ?? this.gutter,
@@ -214,6 +250,11 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
       hintExact: Color.lerp(hintExact, other.hintExact, t)!,
       hintClose: Color.lerp(hintClose, other.hintClose, t)!,
       hintMiss: Color.lerp(hintMiss, other.hintMiss, t)!,
+      connections: Color.lerp(connections, other.connections, t)!,
+      groupYellow: Color.lerp(groupYellow, other.groupYellow, t)!,
+      groupGreen: Color.lerp(groupGreen, other.groupGreen, t)!,
+      groupBlue: Color.lerp(groupBlue, other.groupBlue, t)!,
+      groupPurple: Color.lerp(groupPurple, other.groupPurple, t)!,
       radius: lerpDouble(radius, other.radius, t)!,
       borderWidth: lerpDouble(borderWidth, other.borderWidth, t)!,
       gutter: lerpDouble(gutter, other.gutter, t)!,

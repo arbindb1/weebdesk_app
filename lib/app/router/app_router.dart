@@ -10,6 +10,7 @@ import '../../features/arena/presentation/arena_screen.dart';
 import '../../features/blind_rank/presentation/blind_rank_screen.dart';
 import '../../features/character_wordle/presentation/character_wordle_screen.dart';
 import '../../features/chrono_drop/presentation/chrono_drop_screen.dart';
+import '../../features/connections/presentation/connections_screen.dart';
 import '../../features/community/presentation/community_feed_screen.dart';
 import '../../features/community/presentation/post_detail_screen.dart';
 import '../../features/daily_drop/presentation/daily_drop_screen.dart';
@@ -71,6 +72,10 @@ final appRouter = GoRouter(
                 GoRoute(
                   path: 'character-wordle',
                   builder: (context, state) => const CharacterWordleScreen(),
+                ),
+                GoRoute(
+                  path: 'connections',
+                  builder: (context, state) => const ConnectionsScreen(),
                 ),
               ],
             ),

@@ -21,7 +21,11 @@ enum ArcadeMode {
 
   /// Post-v1 mode: daily completion, streak, and best score (7 minus guesses
   /// used on a win) are its `bonusModes` entry.
-  characterWordle(label: 'Character Wordle', isAvailable: true);
+  characterWordle(label: 'Character Wordle', isAvailable: true),
+
+  /// Post-v1 mode: daily completion, streak, and best score (mistakes left
+  /// plus one on a win) are its `bonusModes` entry.
+  connections(label: 'AniConnections', isAvailable: true);
 
   const ArcadeMode({required this.label, required this.isAvailable});
 
