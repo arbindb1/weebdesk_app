@@ -1,7 +1,7 @@
 enum ArcadeMode {
   dailyDrop(label: 'Daily Drop', isAvailable: true),
   malClash(label: 'MAL Clash', isAvailable: true),
-  arena1v1(label: '1v1 Arena', isAvailable: false),
+  arena1v1(label: '1v1 Arena', isAvailable: true),
   redFlagScanner(label: 'Red Flag Scanner', isAvailable: true),
   tierList(label: 'Tier List', isAvailable: true);
 

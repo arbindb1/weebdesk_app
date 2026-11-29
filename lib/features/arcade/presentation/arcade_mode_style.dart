@@ -27,7 +27,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.malClash => '/arcade/mal-clash',
     ArcadeMode.redFlagScanner => '/arcade/red-flag-scanner',
     ArcadeMode.tierList => '/arcade/tier-list',
-    ArcadeMode.arena1v1 => null,
+    ArcadeMode.arena1v1 => '/arcade/arena',
   };
 
   PassportStamp? get stamp => switch (this) {

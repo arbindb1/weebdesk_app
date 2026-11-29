@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/arcade/presentation/arcade_home_screen.dart';
+import '../../features/arena/presentation/arena_screen.dart';
 import '../../features/community/presentation/community_feed_screen.dart';
 import '../../features/community/presentation/post_detail_screen.dart';
 import '../../features/daily_drop/presentation/daily_drop_screen.dart';
@@ -30,6 +31,10 @@ final appRouter = GoRouter(
                 GoRoute(
                   path: 'mal-clash',
                   builder: (context, state) => const MalClashScreen(),
+                ),
+                GoRoute(
+                  path: 'arena',
+                  builder: (context, state) => const ArenaScreen(),
                 ),
                 GoRoute(
                   path: 'red-flag-scanner',
