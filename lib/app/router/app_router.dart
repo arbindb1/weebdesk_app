@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/arcade/presentation/arcade_home_screen.dart';
 import '../../features/community/presentation/community_feed_screen.dart';
 import '../../features/community/presentation/post_detail_screen.dart';
+import '../../features/daily_drop/presentation/daily_drop_screen.dart';
 import '../../features/mal_clash/presentation/mal_clash_screen.dart';
 import '../../features/passport/presentation/passport_screen.dart';
 import '../../features/red_flag_scanner/presentation/red_flag_scanner_screen.dart';
@@ -22,6 +23,10 @@ final appRouter = GoRouter(
               path: '/arcade',
               builder: (context, state) => const ArcadeHomeScreen(),
               routes: [
+                GoRoute(
+                  path: 'daily-drop',
+                  builder: (context, state) => const DailyDropScreen(),
+                ),
                 GoRoute(
                   path: 'mal-clash',
                   builder: (context, state) => const MalClashScreen(),

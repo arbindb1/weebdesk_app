@@ -65,6 +65,7 @@ void main() {
     expect(find.text('3 DAYS'), findsOneWidget);
     expect(find.text('2/4 PASSPORT'), findsOneWidget);
     expect(find.text('BEST 12'), findsOneWidget);
-    expect(find.text('COMING SOON'), findsNWidgets(2));
+    expect(find.text('COMING SOON'), findsOneWidget); // Arena only.
+    expect(find.text('DONE TODAY'), findsOneWidget); // Daily Drop.
   });
 }

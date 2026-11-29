@@ -23,10 +23,11 @@ extension ArcadeModeStyle on ArcadeMode {
   };
 
   String? get route => switch (this) {
+    ArcadeMode.dailyDrop => '/arcade/daily-drop',
     ArcadeMode.malClash => '/arcade/mal-clash',
     ArcadeMode.redFlagScanner => '/arcade/red-flag-scanner',
     ArcadeMode.tierList => '/arcade/tier-list',
-    ArcadeMode.dailyDrop || ArcadeMode.arena1v1 => null,
+    ArcadeMode.arena1v1 => null,
   };
 
   PassportStamp? get stamp => switch (this) {
