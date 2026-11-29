@@ -129,6 +129,8 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
       ArcadeMode.dailyDrop when s.dailyDrop.isFinished => 'Done today',
       ArcadeMode.blindRank when s.bonus(mode.name).plays > 0 =>
         'Ranked ${s.bonus(mode.name).plays}x',
+      ArcadeMode.chronoDrop when s.bonus(mode.name).highScore > 0 =>
+        'Best ${s.bonus(mode.name).highScore}',
       _ => 'Play',
     };
   }

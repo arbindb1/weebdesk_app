@@ -7,6 +7,7 @@ import '../../core/ui/arcade_nav_bar.dart';
 import '../../features/arcade/presentation/arcade_home_screen.dart';
 import '../../features/arena/presentation/arena_screen.dart';
 import '../../features/blind_rank/presentation/blind_rank_screen.dart';
+import '../../features/chrono_drop/presentation/chrono_drop_screen.dart';
 import '../../features/community/presentation/community_feed_screen.dart';
 import '../../features/community/presentation/post_detail_screen.dart';
 import '../../features/daily_drop/presentation/daily_drop_screen.dart';
@@ -51,6 +52,10 @@ final appRouter = GoRouter(
                 GoRoute(
                   path: 'blind-rank',
                   builder: (context, state) => const BlindRankScreen(),
+                ),
+                GoRoute(
+                  path: 'chrono-drop',
+                  builder: (context, state) => const ChronoDropScreen(),
                 ),
               ],
             ),

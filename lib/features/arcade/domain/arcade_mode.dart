@@ -6,7 +6,10 @@ enum ArcadeMode {
   tierList(label: 'Tier List', isAvailable: true),
 
   /// Post-v1 mode: progress lives in `ArcadeState.bonusModes[name]`.
-  blindRank(label: 'Blind Rank 5', isAvailable: true);
+  blindRank(label: 'Blind Rank 5', isAvailable: true),
+
+  /// Post-v1 mode: best run streak is its `bonusModes` high score.
+  chronoDrop(label: 'ChronoDrop', isAvailable: true);
 
   const ArcadeMode({required this.label, required this.isAvailable});
 

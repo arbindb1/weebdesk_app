@@ -15,6 +15,7 @@ abstract final class ArcadePalette {
   static const Color redFlag = Color(0xFFFF6B7A);
   static const Color tierList = Color(0xFFB69CFF);
   static const Color blindRank = Color(0xFF56E39F);
+  static const Color chronoDrop = Color(0xFFFF8FD0);
 }
 
 /// Design tokens exposed through [ThemeData.extensions].
@@ -32,6 +33,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     required this.redFlag,
     required this.tierList,
     required this.blindRank,
+    required this.chronoDrop,
     required this.radius,
     required this.borderWidth,
     required this.gutter,
@@ -50,6 +52,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     redFlag: ArcadePalette.redFlag,
     tierList: ArcadePalette.tierList,
     blindRank: ArcadePalette.blindRank,
+    chronoDrop: ArcadePalette.chronoDrop,
     radius: 16,
     borderWidth: 3,
     gutter: 16,
@@ -79,6 +82,9 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
 
   /// Mint green.
   final Color blindRank;
+
+  /// Bubblegum pink.
+  final Color chronoDrop;
 
   /// Corner radius for tiles, buttons, sheets.
   final double radius;
@@ -114,6 +120,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     Color? redFlag,
     Color? tierList,
     Color? blindRank,
+    Color? chronoDrop,
     double? radius,
     double? borderWidth,
     double? gutter,
@@ -131,6 +138,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
       redFlag: redFlag ?? this.redFlag,
       tierList: tierList ?? this.tierList,
       blindRank: blindRank ?? this.blindRank,
+      chronoDrop: chronoDrop ?? this.chronoDrop,
       radius: radius ?? this.radius,
       borderWidth: borderWidth ?? this.borderWidth,
       gutter: gutter ?? this.gutter,
@@ -153,6 +161,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
       redFlag: Color.lerp(redFlag, other.redFlag, t)!,
       tierList: Color.lerp(tierList, other.tierList, t)!,
       blindRank: Color.lerp(blindRank, other.blindRank, t)!,
+      chronoDrop: Color.lerp(chronoDrop, other.chronoDrop, t)!,
       radius: lerpDouble(radius, other.radius, t)!,
       borderWidth: lerpDouble(borderWidth, other.borderWidth, t)!,
       gutter: lerpDouble(gutter, other.gutter, t)!,
