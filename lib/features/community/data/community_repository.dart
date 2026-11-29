@@ -1,169 +1,85 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/dio_client.dart';
+import '../../../core/network/json.dart';
 import '../domain/comment.dart';
-import '../domain/community_post.dart';
 import '../domain/feed_sort.dart';
-import '../domain/post_flair.dart';
+import '../domain/tier_list_post.dart';
+import '../domain/vote_result.dart';
 
-/// Stubbed in-memory community backend. Swap for a Dio-backed implementation
-/// once the real API exists; the public method shape stays the same.
+class FeedPage {
+  const FeedPage({required this.posts, required this.hasMore});
+
+  final List<TierListPost> posts;
+  final bool hasMore;
+}
+
+/// Reading, voting and commenting on published tier lists.
 class CommunityRepository {
-  CommunityRepository()
-    : _posts = [
-        CommunityPost(
-          id: 'p1',
-          author: 'senpai_mod',
-          title: 'What made Frieren hit different for you?',
-          body: 'The pacing felt unlike anything else this season.',
-          flair: PostFlair.discussion,
-          score: 128,
-          commentCount: 2,
-          createdAt: DateTime.now().subtract(const Duration(hours: 3)),
-        ),
-        CommunityPost(
-          id: 'p2',
-          author: 'tierlist_queen',
-          title: 'My S-tier redraw after the new season',
-          body: 'Had to bump a few shows around after this cour.',
-          flair: PostFlair.fanArt,
-          score: 76,
-          commentCount: 1,
-          createdAt: DateTime.now().subtract(const Duration(hours: 10)),
-        ),
-        CommunityPost(
-          id: 'p3',
-          author: 'arcade_newbie',
-          title: 'Red Flag Scanner roasted my favorite show',
-          body: 'Did not expect to laugh this hard at my own taste.',
-          flair: PostFlair.meme,
-          score: 44,
-          commentCount: 0,
-          createdAt: DateTime.now().subtract(const Duration(days: 1)),
-        ),
-      ];
+  CommunityRepository(this._dio);
 
-  final List<CommunityPost> _posts;
+  static const String _lists = '/api/v1/tier-lists';
+  static const String _comments = '/api/v1/comments';
 
-  final List<Comment> _comments = [
-    Comment(
-      id: 'c1',
-      postId: 'p1',
-      parentId: null,
-      author: 'binge_watcher',
-      body: 'Agreed, the silence between scenes does so much work.',
-      score: 12,
-      createdAt: DateTime.now().subtract(const Duration(hours: 2)),
-    ),
-    Comment(
-      id: 'c2',
-      postId: 'p1',
-      parentId: 'c1',
-      author: 'senpai_mod',
-      body: 'Exactly, it trusts the viewer to sit with the loss.',
-      score: 5,
-      createdAt: DateTime.now().subtract(const Duration(hours: 1)),
-    ),
-    Comment(
-      id: 'c3',
-      postId: 'p2',
-      parentId: null,
-      author: 'tierlist_queen',
-      body: 'Open to debate in the replies!',
-      score: 3,
-      createdAt: DateTime.now().subtract(const Duration(hours: 9)),
-    ),
-  ];
+  final Dio _dio;
 
-  int _idCounter = 100;
-
-  Future<List<CommunityPost>> fetchFeed(FeedSort sort) async {
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    final sorted = [..._posts];
-    switch (sort) {
-      case FeedSort.hot:
-        sorted.sort((a, b) {
-          final now = DateTime.now();
-          final aHot = a.score / (1 + now.difference(a.createdAt).inHours);
-          final bHot = b.score / (1 + now.difference(b.createdAt).inHours);
-          return bHot.compareTo(aHot);
-        });
-      case FeedSort.top:
-        sorted.sort((a, b) => b.score.compareTo(a.score));
-      case FeedSort.newest:
-        sorted.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    }
-    return sorted;
-  }
-
-  Future<CommunityPost> toggleUpvote(String postId) async {
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-    final index = _posts.indexWhere((p) => p.id == postId);
-    if (index == -1) throw ArgumentError('Unknown post: $postId');
-
-    final current = _posts[index];
-    final updated = current.copyWith(
-      isUpvotedByMe: !current.isUpvotedByMe,
-      score: current.score + (current.isUpvotedByMe ? -1 : 1),
+  Future<FeedPage> fetchFeed(FeedSort sort, {int page = 1}) async {
+    final response = await _dio.get<Json>(
+      _lists,
+      queryParameters: {'sort': sort.apiValue, if (page > 1) 'page': page},
     );
-    _posts[index] = updated;
-    return updated;
+    final meta = response.data!['meta'] as Json?;
+    return FeedPage(
+      posts: dataList(response.data).map(TierListPost.fromJson).toList(),
+      hasMore: page < jsonInt(meta?['last_page']),
+    );
   }
 
-  Future<List<Comment>> fetchComments(String postId) async {
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-    return _comments.where((c) => c.postId == postId).toList();
+  Future<TierListPost> fetchTierList(int id) async {
+    final response = await _dio.get<Json>('$_lists/$id');
+    return TierListPost.fromJson(dataObject(response.data));
   }
 
-  Future<CommunityPost> createPost({
-    required String author,
-    required String title,
-    required String body,
-    required PostFlair flair,
+  Future<List<Comment>> fetchComments(int tierListId) async {
+    final response = await _dio.get<Json>('$_lists/$tierListId/comments');
+    return dataList(response.data).map(Comment.fromJson).toList();
+  }
+
+  Future<VoteResult> voteTierList(int id, int value) =>
+      _vote('$_lists/$id/votes', value);
+
+  Future<VoteResult> voteComment(int id, int value) =>
+      _vote('$_comments/$id/votes', value);
+
+  Future<Comment> addComment(
+    int tierListId,
+    String body, {
+    int? parentId,
   }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-    final post = CommunityPost(
-      id: 'p${_idCounter++}',
-      author: author,
-      title: title,
-      body: body,
-      flair: flair,
-      score: 1,
-      commentCount: 0,
-      createdAt: DateTime.now(),
-      isUpvotedByMe: true,
+    final response = await _dio.post<Json>(
+      '$_lists/$tierListId/comments',
+      data: {'body': body, 'parent_id': ?parentId},
     );
-    _posts.insert(0, post);
-    return post;
+    return Comment.fromJson(dataObject(response.data));
   }
 
-  Future<Comment> addComment({
-    required String postId,
-    String? parentId,
-    required String author,
-    required String body,
-  }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-    final comment = Comment(
-      id: 'c${_idCounter++}',
-      postId: postId,
-      parentId: parentId,
-      author: author,
-      body: body,
-      score: 1,
-      createdAt: DateTime.now(),
+  Future<Comment> updateComment(int id, String body) async {
+    final response = await _dio.put<Json>(
+      '$_comments/$id',
+      data: {'body': body},
     );
-    _comments.add(comment);
+    return Comment.fromJson(dataObject(response.data));
+  }
 
-    final postIndex = _posts.indexWhere((p) => p.id == postId);
-    if (postIndex != -1) {
-      _posts[postIndex] = _posts[postIndex].copyWith(
-        commentCount: _posts[postIndex].commentCount + 1,
-      );
-    }
-    return comment;
+  Future<void> deleteComment(int id) => _dio.delete<void>('$_comments/$id');
+
+  Future<VoteResult> _vote(String path, int value) async {
+    final response = await _dio.post<Json>(path, data: {'value': value});
+    return VoteResult.fromJson(dataObject(response.data));
   }
 }
 
 final communityRepositoryProvider = Provider<CommunityRepository>((ref) {
-  return CommunityRepository();
+  return CommunityRepository(ref.watch(dioClientProvider));
 });

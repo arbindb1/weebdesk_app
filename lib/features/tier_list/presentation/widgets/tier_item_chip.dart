@@ -1,62 +1,74 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme/arcade_theme.dart';
 import '../../domain/tier_item.dart';
 
 class TierItemChip extends StatelessWidget {
-  const TierItemChip({super.key, required this.item});
+  const TierItemChip({
+    super.key,
+    required this.item,
+    this.draggable = true,
+    this.affinity,
+  });
 
   final TierItem item;
+  final bool draggable;
+
+  /// Set to [Axis.vertical] inside a horizontal scroller so swipes scroll it.
+  final Axis? affinity;
 
   @override
   Widget build(BuildContext context) {
+    final content = Semantics(label: item.title, child: _ChipContent(item));
+    if (!draggable) return content;
+
     return Draggable<TierItem>(
       data: item,
+      affinity: affinity,
       feedback: Material(
-        color: Colors.transparent,
-        child: _ChipContent(item: item, dragging: true),
+        type: MaterialType.transparency,
+        child: _ChipContent(item),
       ),
-      childWhenDragging: Opacity(
-        opacity: 0.3,
-        child: _ChipContent(item: item),
-      ),
-      child: _ChipContent(item: item),
+      childWhenDragging: Opacity(opacity: 0.3, child: _ChipContent(item)),
+      child: content,
     );
   }
 }
 
 class _ChipContent extends StatelessWidget {
-  const _ChipContent({required this.item, this.dragging = false});
+  const _ChipContent(this.item);
 
   final TierItem item;
-  final bool dragging;
 
   @override
   Widget build(BuildContext context) {
+    final t = context.arcade;
+    final title = Center(
+      child: Text(
+        item.title,
+        textAlign: TextAlign.center,
+        style: context.arcadeText.labelSmall,
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+    final url = item.imageUrl;
+
     return Container(
-      width: 72,
-      height: 72,
+      width: 64,
+      height: 64,
       margin: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        boxShadow: dragging
-            ? [const BoxShadow(color: Colors.black54, blurRadius: 8)]
-            : null,
-      ),
+      decoration: BoxDecoration(color: t.ink, borderRadius: t.borderRadius),
       clipBehavior: Clip.antiAlias,
-      child: Image.network(
-        item.imageUrl,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => Center(
-          child: Text(
-            item.title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 10),
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ),
+      child: url == null
+          ? title
+          : CachedNetworkImage(
+              imageUrl: url,
+              fit: BoxFit.cover,
+              placeholder: (_, _) => title,
+              errorWidget: (_, _, _) => title,
+            ),
     );
   }
 }

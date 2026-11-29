@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../ui/arcade_sheet.dart';
 import '../application/auth_controller.dart';
 import 'auth_bottom_sheet.dart';
 
@@ -13,10 +14,9 @@ Future<bool> ensureAuthenticated(
 }) async {
   if (ref.read(authControllerProvider).isAuthenticated) return true;
 
-  final signedIn = await showModalBottomSheet<bool>(
-    context: context,
-    isScrollControlled: true,
-    builder: (_) => AuthBottomSheet(message: message),
+  final signedIn = await showArcadeSheet<bool>(
+    context,
+    AuthBottomSheet(message: message),
   );
   return signedIn ?? false;
 }

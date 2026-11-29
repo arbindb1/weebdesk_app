@@ -1,61 +1,111 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme/arcade_theme.dart';
+import '../../../../core/ui/arcade_icon_tile.dart';
+import '../../../../core/ui/arcade_tile.dart';
 import '../../domain/comment.dart';
+import 'upvote_button.dart';
+
+/// Callbacks shared by a comment and its replies.
+class CommentActions {
+  const CommentActions({
+    required this.onUpvote,
+    required this.onReply,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final ValueChanged<Comment> onUpvote;
+  final ValueChanged<Comment> onReply;
+  final ValueChanged<Comment> onEdit;
+  final ValueChanged<Comment> onDelete;
+}
 
 class CommentTile extends StatelessWidget {
   const CommentTile({
     super.key,
     required this.comment,
-    required this.allComments,
-    this.depth = 0,
+    required this.actions,
+    required this.currentUserId,
   });
 
   final Comment comment;
-  final List<Comment> allComments;
-  final int depth;
+  final CommentActions actions;
+  final int? currentUserId;
 
   @override
   Widget build(BuildContext context) {
-    final replies = allComments.where((c) => c.parentId == comment.id).toList();
+    final accent = context.arcade.tierList;
+    final mine = comment.authorId == currentUserId;
 
-    return Padding(
-      padding: EdgeInsets.only(left: depth * 16.0, top: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          // One level of replies, matching the API.
+          padding: EdgeInsets.only(
+            left: comment.parentId == null ? 0 : 24,
+            bottom: 12,
+          ),
+          child: ArcadeTile(
             key: Key('comment-${comment.id}'),
-            width: double.infinity,
+            accent: accent,
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(12),
-            ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  comment.author,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
+                Text(comment.author, style: context.arcadeText.titleSmall),
                 const SizedBox(height: 4),
                 Text(comment.body),
-                const SizedBox(height: 4),
-                Text(
-                  '${comment.score} pts',
-                  style: const TextStyle(fontSize: 12, color: Colors.white54),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    UpvoteButton(
+                      key: Key('comment-upvote-${comment.id}'),
+                      score: comment.score,
+                      active: comment.isUpvotedByMe,
+                      onTap: () => actions.onUpvote(comment),
+                    ),
+                    if (comment.parentId == null)
+                      ArcadeIconTile(
+                        key: Key('comment-reply-${comment.id}'),
+                        icon: Icons.reply,
+                        label: 'Reply',
+                        accent: accent,
+                        onTap: () => actions.onReply(comment),
+                      ),
+                    if (mine) ...[
+                      ArcadeIconTile(
+                        key: Key('comment-edit-${comment.id}'),
+                        icon: Icons.edit_outlined,
+                        label: 'Edit comment',
+                        accent: accent,
+                        onTap: () => actions.onEdit(comment),
+                      ),
+                      ArcadeIconTile(
+                        key: Key('comment-delete-${comment.id}'),
+                        icon: Icons.delete_outline,
+                        label: 'Delete comment',
+                        accent: accent,
+                        onTap: () => actions.onDelete(comment),
+                      ),
+                    ],
+                  ],
                 ),
               ],
             ),
           ),
-          for (final reply in replies)
-            CommentTile(
-              comment: reply,
-              allComments: allComments,
-              depth: depth + 1,
-            ),
-        ],
-      ),
+        ),
+        for (final reply in comment.replies)
+          CommentTile(
+            comment: reply,
+            actions: actions,
+            currentUserId: currentUserId,
+          ),
+      ],
     );
   }
 }

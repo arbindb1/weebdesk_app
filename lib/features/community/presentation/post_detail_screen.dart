@@ -1,126 +1,269 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme/arcade_theme.dart';
 import '../../../core/auth/application/auth_controller.dart';
-import '../../../core/auth/presentation/auth_gate.dart';
-import '../application/community_feed_controller.dart';
+import '../../../core/ui/arcade_button.dart';
+import '../../../core/ui/arcade_icon_tile.dart';
+import '../../../core/ui/arcade_screen_header.dart';
+import '../../../core/ui/arcade_sheet.dart';
+import '../../tier_list/data/tier_list_repository.dart';
+import '../../tier_list/presentation/widgets/tier_list_form_sheet.dart';
 import '../application/post_comments_controller.dart';
-import '../domain/community_post.dart';
+import '../application/post_store.dart';
+import '../domain/comment.dart';
+import '../domain/tier_list_post.dart';
+import 'community_actions.dart';
+import 'widgets/comment_composer.dart';
 import 'widgets/comment_tile.dart';
-import 'widgets/flair_chip.dart';
+import 'widgets/tier_board.dart';
+import 'widgets/upvote_button.dart';
 
 class PostDetailScreen extends ConsumerStatefulWidget {
   const PostDetailScreen({super.key, required this.postId});
 
-  final String postId;
+  final int postId;
 
   @override
   ConsumerState<PostDetailScreen> createState() => _PostDetailScreenState();
 }
 
 class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
-  final _commentController = TextEditingController();
+  final _input = TextEditingController();
+  final _inputFocus = FocusNode();
+  Comment? _replyingTo;
+  Comment? _editing;
+  bool _sending = false;
+
+  PostCommentsController get _comments =>
+      ref.read(postCommentsControllerProvider(widget.postId).notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    // Cached from an earlier visit: refetch. A new provider loads itself.
+    if (ref.exists(postCommentsControllerProvider(widget.postId))) {
+      Future.microtask(_comments.load);
+    }
+  }
 
   @override
   void dispose() {
-    _commentController.dispose();
+    _input.dispose();
+    _inputFocus.dispose();
     super.dispose();
   }
 
-  Future<void> _submitComment() async {
-    final body = _commentController.text.trim();
-    if (body.isEmpty) return;
-
-    final authed = await ensureAuthenticated(
-      context,
-      ref,
-      message: 'Sign in to comment.',
-    );
-    if (!authed) return;
-
-    final author = ref.read(authControllerProvider).username ?? 'Guest';
-    await ref
-        .read(postCommentsControllerProvider(widget.postId).notifier)
-        .addComment(author: author, body: body);
-    ref.read(communityFeedControllerProvider.notifier).bumpCommentCount(widget.postId);
-    _commentController.clear();
+  void _compose({Comment? replyingTo, Comment? editing}) {
+    setState(() {
+      _replyingTo = replyingTo;
+      _editing = editing;
+      _input.text = editing?.body ?? '';
+    });
+    if (replyingTo != null || editing != null) _inputFocus.requestFocus();
   }
 
-  static CommunityPost? _findPost(List<CommunityPost> posts, String id) {
-    for (final post in posts) {
-      if (post.id == id) return post;
-    }
-    return null;
+  Future<void> _submit() async {
+    final body = _input.text.trim();
+    if (body.isEmpty || _sending) return;
+    setState(() => _sending = true);
+
+    final editing = _editing;
+    final replyingTo = _replyingTo;
+    final sent = await runCommunityWrite(
+      context,
+      ref,
+      signInMessage: 'Sign in to comment.',
+      action: () => editing != null
+          ? _comments.editComment(editing.id, body)
+          : _comments.addComment(body, parentId: replyingTo?.id),
+    );
+
+    if (!mounted) return;
+    setState(() => _sending = false);
+    // A failed send keeps the draft.
+    if (sent) _compose();
+  }
+
+  Future<void> _deleteComment(Comment comment) async {
+    if (!await confirmDelete(context, 'comment') || !mounted) return;
+    final deleted = await runCommunityWrite(
+      context,
+      ref,
+      signInMessage: 'Sign in to delete.',
+      action: () => _comments.deleteComment(comment),
+    );
+    // Drop a reply or edit that targeted the removed comment.
+    if (deleted && mounted) _compose();
+  }
+
+  Future<void> _editPost(TierListPost post) async {
+    await showArcadeSheet<bool>(
+      context,
+      TierListFormSheet(
+        heading: 'Edit tier list',
+        submitLabel: 'Save',
+        initialTitle: post.title,
+        initialDescription: post.description ?? '',
+        onSubmit: (title, description) async {
+          final updated = await ref
+              .read(tierListRepositoryProvider)
+              .update(
+                post.id,
+                title: title,
+                description: description,
+                items: post.items,
+              );
+          ref.read(postStoreProvider.notifier).upsertAll([updated]);
+        },
+      ),
+    );
+  }
+
+  Future<void> _deletePost(TierListPost post) async {
+    if (!await confirmDelete(context, 'tier list') || !mounted) return;
+    final navigator = Navigator.of(context);
+    final store = ref.read(postStoreProvider.notifier);
+    final deleted = await runCommunityWrite(
+      context,
+      ref,
+      signInMessage: 'Sign in to delete.',
+      action: () => ref.read(tierListRepositoryProvider).delete(post.id),
+    );
+    if (!deleted) return;
+    await navigator.maybePop();
+    store.remove(post.id);
+  }
+
+  void _upvotePost() {
+    runCommunityWrite(
+      context,
+      ref,
+      signInMessage: 'Sign in to vote.',
+      action: () =>
+          ref.read(postStoreProvider.notifier).toggleUpvote(widget.postId),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final feedState = ref.watch(communityFeedControllerProvider);
-    final post = _findPost(feedState.posts, widget.postId);
-    final commentsState = ref.watch(postCommentsControllerProvider(widget.postId));
-
-    if (post == null) {
-      return const Scaffold(body: Center(child: Text('Post not found')));
-    }
-
-    final topLevelComments =
-        commentsState.comments.where((c) => c.parentId == null).toList();
+    final post = ref.watch(
+      postStoreProvider.select((posts) => posts[widget.postId]),
+    );
+    final state = ref.watch(postCommentsControllerProvider(widget.postId));
+    final userId = ref.watch(authControllerProvider).user?.id;
+    final t = context.arcade;
+    final actions = CommentActions(
+      onUpvote: (comment) => runCommunityWrite(
+        context,
+        ref,
+        signInMessage: 'Sign in to vote.',
+        action: () => _comments.toggleUpvote(comment),
+      ),
+      onReply: (comment) => _compose(replyingTo: comment),
+      onEdit: (comment) => _compose(editing: comment),
+      onDelete: _deleteComment,
+    );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Post')),
       body: SafeArea(
         child: Column(
           children: [
+            ArcadeScreenHeader(
+              title: 'Post',
+              eyebrow: post == null ? null : 'u/${post.author}',
+              accent: t.tierList,
+              actions: [
+                if (post != null && post.authorId == userId) ...[
+                  ArcadeIconTile(
+                    key: const Key('post-edit-button'),
+                    icon: Icons.edit_outlined,
+                    label: 'Edit tier list',
+                    accent: t.tierList,
+                    onTap: () => _editPost(post),
+                  ),
+                  ArcadeIconTile(
+                    key: const Key('post-delete-button'),
+                    icon: Icons.delete_outline,
+                    label: 'Delete tier list',
+                    accent: t.tierList,
+                    onTap: () => _deletePost(post),
+                  ),
+                ],
+              ],
+            ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.symmetric(horizontal: t.gutter),
                 children: [
-                  FlairChip(flair: post.flair),
-                  const SizedBox(height: 8),
-                  Text(post.title, style: Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height: 8),
-                  Text(post.body),
-                  const SizedBox(height: 16),
-                  const Divider(),
-                  Text('Comments', style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  if (commentsState.isLoading)
+                  if (post != null) ..._postBody(post),
+                  if (state.isLoading && state.comments.isEmpty)
                     const Center(child: CircularProgressIndicator())
-                  else if (topLevelComments.isEmpty)
-                    const Text('No comments yet. Be the first!')
-                  else
-                    for (final comment in topLevelComments)
-                      CommentTile(comment: comment, allComments: commentsState.comments),
+                  else if (state.error != null) ...[
+                    Text(state.error!, textAlign: TextAlign.center),
+                    const SizedBox(height: 12),
+                    ArcadeButton(
+                      label: 'Retry',
+                      accent: t.tierList,
+                      variant: ArcadeButtonVariant.outline,
+                      onPressed: _comments.load,
+                    ),
+                  ] else if (state.comments.isEmpty)
+                    const Text('No comments yet. Be the first!'),
+                  for (final comment in state.comments)
+                    CommentTile(
+                      comment: comment,
+                      currentUserId: userId,
+                      actions: actions,
+                    ),
                 ],
               ),
             ),
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        key: const Key('comment-input'),
-                        controller: _commentController,
-                        decoration: const InputDecoration(
-                          hintText: 'Add a comment...',
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      key: const Key('comment-submit-button'),
-                      onPressed: _submitComment,
-                      icon: const Icon(Icons.send),
-                    ),
-                  ],
-                ),
+            if (post != null)
+              CommentComposer(
+                controller: _input,
+                focusNode: _inputFocus,
+                replyingTo: _replyingTo,
+                editing: _editing,
+                onSubmit: _sending ? null : _submit,
+                onCancel: _compose,
               ),
-            ),
           ],
         ),
       ),
     );
+  }
+
+  List<Widget> _postBody(TierListPost post) {
+    final text = context.arcadeText;
+
+    return [
+      Text(post.title.toUpperCase(), style: text.titleLarge),
+      if (post.description != null) ...[
+        const SizedBox(height: 8),
+        Text(post.description!),
+      ],
+      const SizedBox(height: 12),
+      TierBoard(entries: post.items),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          UpvoteButton(
+            key: const Key('post-detail-upvote'),
+            score: post.score,
+            active: post.isUpvotedByMe,
+            onTap: _upvotePost,
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              '${post.commentCount} COMMENTS',
+              style: text.titleLarge,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+    ];
   }
 }

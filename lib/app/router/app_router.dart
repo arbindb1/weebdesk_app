@@ -47,7 +47,8 @@ final appRouter = GoRouter(
                 GoRoute(
                   path: 'post/:postId',
                   builder: (context, state) => PostDetailScreen(
-                    postId: state.pathParameters['postId']!,
+                    // A malformed id falls through to the API's 404.
+                    postId: int.tryParse(state.pathParameters['postId']!) ?? 0,
                   ),
                 ),
               ],

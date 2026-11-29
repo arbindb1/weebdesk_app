@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme/arcade_theme.dart';
+import '../../../../core/ui/arcade_button.dart';
 import '../../domain/feed_sort.dart';
 
 class SortTabs extends StatelessWidget {
@@ -10,18 +12,26 @@ class SortTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.arcade;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: EdgeInsets.fromLTRB(t.gutter, 0, t.gutter, 12),
       child: Row(
+        spacing: 8,
         children: [
           for (final sort in FeedSort.values)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: ChoiceChip(
-                key: Key('sort-${sort.name}'),
-                label: Text(sort.label),
+            Expanded(
+              child: Semantics(
                 selected: selected == sort,
-                onSelected: (_) => onChanged(sort),
+                child: ArcadeButton(
+                  key: Key('sort-${sort.name}'),
+                  label: sort.label,
+                  accent: t.tierList,
+                  variant: selected == sort
+                      ? ArcadeButtonVariant.filled
+                      : ArcadeButtonVariant.outline,
+                  onPressed: () => onChanged(sort),
+                ),
               ),
             ),
         ],

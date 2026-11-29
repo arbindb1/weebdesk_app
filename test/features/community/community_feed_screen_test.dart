@@ -1,79 +1,109 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:weebdesk_app/features/community/presentation/community_feed_screen.dart';
-
+import '../../test_utils/community_app.dart';
+import '../../test_utils/fake_api.dart';
 import '../../test_utils/hive_test_setup.dart';
+import '../../test_utils/screen_sizes.dart';
 
-Widget _wrap() {
-  return const ProviderScope(
-    child: MaterialApp(home: CommunityFeedScreen()),
-  );
-}
+const _vote = 'POST /api/v1/tier-lists/1/votes';
 
 void main() {
   setUp(initTestHive);
   tearDown(tearDownTestHive);
 
-  testWidgets(
-    'upvoting without signing in shows the auth sheet, then applies after sign-in',
-    (tester) async {
-      await tester.pumpWidget(_wrap());
+  for (final (size, scale) in [
+    (kDesignSize, 1.0),
+    (kSmallSize, 1.0),
+    (kSmallSize, 1.3),
+  ]) {
+    testWidgets('renders without overflow at $size x$scale', (tester) async {
+      setScreen(tester, size, textScale: scale);
+      await tester.pumpWidget(communityApp(FakeApi()));
       await tester.pumpAndSettle();
 
-      final upvoteButton = find.byKey(const Key('upvote-button-p1'));
-      expect(upvoteButton, findsOneWidget);
-      expect(find.text('128'), findsOneWidget);
+      expect(find.text('Best of the season'), findsOneWidget);
+      expect(find.byType(AppBar), findsNothing);
+      expect(find.byType(Card), findsNothing);
 
-      await tester.tap(upvoteButton);
-      await tester.pumpAndSettle();
+      // The auth sheet must fit too, including the longer register form.
+      await tapAndSettle(tester, 'upvote-button-1');
+      await tapAndSettle(tester, 'auth-mode-toggle');
+      expect(find.byKey(const Key('auth-name-field')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
-      expect(find.byKey(const Key('auth-username-field')), findsOneWidget);
-      expect(find.text('129'), findsNothing);
+  testWidgets('browsing needs no account; voting asks, then applies', (
+    tester,
+  ) async {
+    final api = FakeApi();
+    await tester.pumpWidget(communityApp(api));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('auth-email-field')), findsNothing);
+    expect(find.text('5'), findsOneWidget);
 
-      await tester.enterText(
-        find.byKey(const Key('auth-username-field')),
-        'otaku99',
-      );
-      await tester.tap(find.byKey(const Key('auth-submit-button')));
-      await tester.pumpAndSettle();
+    await tapAndSettle(tester, 'upvote-button-1');
+    expect(find.byKey(const Key('auth-email-field')), findsOneWidget);
+    expect(api.calls, isNot(contains(_vote)));
 
-      expect(find.byKey(const Key('auth-username-field')), findsNothing);
-      expect(find.text('129'), findsOneWidget);
-    },
-  );
+    await signIn(tester);
 
-  testWidgets('creating a post requires signing in first', (tester) async {
-    await tester.pumpWidget(_wrap());
+    expect(find.text('6'), findsOneWidget);
+    expect(api.request(_vote).data, {'value': 1});
+    expect(api.request(_vote).headers['Authorization'], 'Bearer secret-token');
+  });
+
+  testWidgets('a failed vote rolls back and says so', (tester) async {
+    final api = FakeApi()..failures[_vote] = 500;
+    await tester.pumpWidget(communityApp(api));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('create-post-button')));
+    await tapAndSettle(tester, 'upvote-button-1');
+    await signIn(tester);
+
+    expect(find.text('5'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_circle_up_outlined), findsOneWidget);
+    expect(find.text('Something went wrong.'), findsOneWidget);
+  });
+
+  testWidgets('a failed sign-in stays on the sheet with the reason', (
+    tester,
+  ) async {
+    final api = FakeApi()..failures['POST /api/v1/auth/login'] = 422;
+    await tester.pumpWidget(communityApp(api));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('auth-username-field')), findsOneWidget);
-    expect(find.byKey(const Key('create-post-title-field')), findsNothing);
+    await tapAndSettle(tester, 'upvote-button-1');
+    await signIn(tester);
 
-    await tester.enterText(
-      find.byKey(const Key('auth-username-field')),
-      'otaku99',
-    );
-    await tester.tap(find.byKey(const Key('auth-submit-button')));
+    expect(find.byKey(const Key('auth-email-field')), findsOneWidget);
+    expect(find.text('Nope.'), findsOneWidget);
+    expect(api.calls, isNot(contains(_vote)));
+  });
+
+  testWidgets('sort tabs request the matching sort', (tester) async {
+    final api = FakeApi();
+    await tester.pumpWidget(communityApp(api));
     await tester.pumpAndSettle();
+    expect(api.requests.single.queryParameters, {'sort': 'hot'});
 
-    expect(find.byKey(const Key('create-post-title-field')), findsOneWidget);
+    await tapAndSettle(tester, 'sort-newest');
+    expect(api.requests.last.queryParameters, {'sort': 'new'});
 
-    await tester.enterText(
-      find.byKey(const Key('create-post-title-field')),
-      'Hello Community',
-    );
-    await tester.enterText(
-      find.byKey(const Key('create-post-body-field')),
-      'My very first post.',
-    );
-    await tester.tap(find.byKey(const Key('create-post-submit-button')));
+    await tapAndSettle(tester, 'sort-top');
+    expect(api.requests.last.queryParameters, {'sort': 'top'});
+  });
+
+  testWidgets('shows a retry when the feed cannot load', (tester) async {
+    final api = FakeApi()..failures['GET /api/v1/tier-lists'] = 500;
+    await tester.pumpWidget(communityApp(api));
     await tester.pumpAndSettle();
+    expect(find.text('RETRY'), findsOneWidget);
 
-    expect(find.text('Hello Community'), findsOneWidget);
+    api.failures.clear();
+    await tester.tap(find.text('RETRY'));
+    await tester.pumpAndSettle();
+    expect(find.text('Best of the season'), findsOneWidget);
   });
 }

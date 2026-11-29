@@ -3,89 +3,93 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
-import '../../../../core/auth/presentation/auth_gate.dart';
-import '../../application/community_feed_controller.dart';
-import '../../domain/community_post.dart';
-import 'flair_chip.dart';
+import '../../../../core/ui/arcade_pressable.dart';
+import '../../../../core/ui/arcade_tile.dart';
+import '../../application/post_store.dart';
+import '../../domain/tier_list_post.dart';
+import '../community_actions.dart';
+import 'upvote_button.dart';
 
 class PostCard extends ConsumerWidget {
   const PostCard({super.key, required this.post});
 
-  final CommunityPost post;
-
-  Future<void> _handleUpvote(BuildContext context, WidgetRef ref) async {
-    final authed = await ensureAuthenticated(
-      context,
-      ref,
-      message: 'Sign in to vote.',
-    );
-    if (!authed) return;
-    await ref.read(communityFeedControllerProvider.notifier).toggleUpvote(post.id);
-  }
+  final TierListPost post;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Card(
-      key: Key('post-card-${post.id}'),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => context.push('/community/post/${post.id}'),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Column(
+    final text = context.arcadeText;
+
+    // The tile itself is not pressable: it holds two separate targets.
+    return ArcadeTile(
+      accent: context.arcade.tierList,
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          UpvoteButton(
+            key: Key('upvote-button-${post.id}'),
+            score: post.score,
+            active: post.isUpvotedByMe,
+            onTap: () => runCommunityWrite(
+              context,
+              ref,
+              signInMessage: 'Sign in to vote.',
+              action: () =>
+                  ref.read(postStoreProvider.notifier).toggleUpvote(post.id),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: ArcadePressable(
+              key: Key('post-card-${post.id}'),
+              semanticLabel:
+                  '${post.title} by ${post.author}, '
+                  '${post.commentCount} comments',
+              onTap: () => context.push('/community/post/${post.id}'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  IconButton(
-                    key: Key('upvote-button-${post.id}'),
-                    onPressed: () => _handleUpvote(context, ref),
-                    icon: Icon(
-                      post.isUpvotedByMe
-                          ? Icons.arrow_circle_up
-                          : Icons.arrow_circle_up_outlined,
-                      color: post.isUpvotedByMe
-                          ? ArcadeTheme.accentSecondary
-                          : null,
-                    ),
+                  Text(
+                    post.title,
+                    style: text.titleMedium,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  Text('${post.score}'),
-                ],
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    FlairChip(flair: post.flair),
-                    const SizedBox(height: 6),
-                    Text(post.title, style: Theme.of(context).textTheme.titleMedium),
+                  if (post.description != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      post.body,
+                      post.description!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white70),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        const Icon(Icons.chat_bubble_outline, size: 16),
-                        const SizedBox(width: 4),
-                        Text('${post.commentCount}'),
-                        const SizedBox(width: 16),
-                        Text(
-                          'u/${post.author}',
-                          style: const TextStyle(color: Colors.white54),
-                        ),
-                      ],
+                      style: text.bodySmall,
                     ),
                   ],
-                ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.chat_bubble_outline,
+                        size: 16,
+                        color: context.arcade.paperMuted,
+                      ),
+                      const SizedBox(width: 4),
+                      Text('${post.commentCount}', style: text.labelMedium),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Text(
+                          'u/${post.author}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.labelSmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
