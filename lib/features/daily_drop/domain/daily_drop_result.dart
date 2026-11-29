@@ -15,7 +15,10 @@ class DailyDropResult {
     this.answerTitle,
   });
 
-  factory DailyDropResult.fromRound(DailyDropRound round, {String? answerTitle}) {
+  factory DailyDropResult.fromRound(
+    DailyDropRound round, {
+    String? answerTitle,
+  }) {
     final p = round.progress;
     return DailyDropResult(
       puzzleNumber: round.puzzle.number,

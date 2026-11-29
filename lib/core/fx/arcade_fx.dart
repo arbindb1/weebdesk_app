@@ -11,10 +11,12 @@ import 'score_pop.dart';
 /// above [context] and are skipped when animations are disabled.
 abstract final class ArcadeFx {
   /// Right answer: yellow flash, optional floating [label].
-  static void hit(BuildContext context, {String? label}) => of(context).hit(label: label);
+  static void hit(BuildContext context, {String? label}) =>
+      of(context).hit(label: label);
 
   /// Wrong answer: screen shake, red flash, optional [label].
-  static void miss(BuildContext context, {String? label}) => of(context).miss(label: label);
+  static void miss(BuildContext context, {String? label}) =>
+      of(context).miss(label: label);
 
   /// Big moment: confetti shower, optional [label].
   static void celebrate(BuildContext context, {String? label}) =>
@@ -23,8 +25,12 @@ abstract final class ArcadeFx {
   /// Resolve once, use later: survives [context] unmounting across an await
   /// (e.g. a play view replaced by its result view).
   static ArcadeFxHandle of(BuildContext context) {
-    final off = !context.mounted || MediaQuery.maybeDisableAnimationsOf(context) == true;
-    return ArcadeFxHandle._(off ? null : context.findAncestorStateOfType<_ArcadeFxScopeState>());
+    final off =
+        !context.mounted ||
+        MediaQuery.maybeDisableAnimationsOf(context) == true;
+    return ArcadeFxHandle._(
+      off ? null : context.findAncestorStateOfType<_ArcadeFxScopeState>(),
+    );
   }
 }
 
@@ -34,7 +40,8 @@ class ArcadeFxHandle {
 
   final _ArcadeFxScopeState? _scope;
 
-  _ArcadeFxScopeState? get _live => _scope != null && _scope.mounted ? _scope : null;
+  _ArcadeFxScopeState? get _live =>
+      _scope != null && _scope.mounted ? _scope : null;
 
   void hit({String? label}) {
     HapticFeedback.mediumImpact();
@@ -70,7 +77,8 @@ class _Pop {
   final Color color;
 }
 
-class _ArcadeFxScopeState extends State<ArcadeFxScope> with TickerProviderStateMixin {
+class _ArcadeFxScopeState extends State<ArcadeFxScope>
+    with TickerProviderStateMixin {
   late final AnimationController _shake = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 420),
@@ -149,7 +157,9 @@ class _ArcadeFxScopeState extends State<ArcadeFxScope> with TickerProviderStateM
             builder: (context, _) {
               final v = _flash.value;
               if (v == 0 || v == 1) return const SizedBox.shrink();
-              return ColoredBox(color: _flashColor.withValues(alpha: 0.28 * (1 - v)));
+              return ColoredBox(
+                color: _flashColor.withValues(alpha: 0.28 * (1 - v)),
+              );
             },
           ),
         ),

@@ -27,7 +27,10 @@ class DailyDropResultCard extends StatelessWidget {
           const Spacer(),
           Text(
             result.won ? 'Named it in' : 'The drop got me',
-            style: text.labelMedium!.copyWith(color: t.inkMuted, letterSpacing: 1.6),
+            style: text.labelMedium!.copyWith(
+              color: t.inkMuted,
+              letterSpacing: 1.6,
+            ),
           ),
           const SizedBox(height: 4),
           FittedBox(
@@ -53,9 +56,13 @@ class DailyDropResultCard extends StatelessWidget {
           const SizedBox(height: 24),
           Row(
             children: [
-              Expanded(child: _Stat(label: 'Streak', value: '${result.streak}')),
+              Expanded(
+                child: _Stat(label: 'Streak', value: '${result.streak}'),
+              ),
               const SizedBox(width: 12),
-              Expanded(child: _Stat(label: 'Best', value: '${result.bestStreak}')),
+              Expanded(
+                child: _Stat(label: 'Best', value: '${result.bestStreak}'),
+              ),
             ],
           ),
         ],
@@ -73,7 +80,9 @@ class _Masthead extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.arcade;
     final text = context.arcadeText;
-    final number = result.puzzleNumber > 0 ? '#${result.puzzleNumber}' : result.dateKey;
+    final number = result.puzzleNumber > 0
+        ? '#${result.puzzleNumber}'
+        : result.dateKey;
 
     return Row(
       children: [

@@ -31,7 +31,10 @@ class PassportStatBlock extends StatelessWidget {
         children: [
           Text(
             label.toUpperCase(),
-            style: text.labelSmall!.copyWith(color: t.inkMuted, letterSpacing: 1.2),
+            style: text.labelSmall!.copyWith(
+              color: t.inkMuted,
+              letterSpacing: 1.2,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

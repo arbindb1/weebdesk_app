@@ -90,9 +90,15 @@ class DailyDropController extends AutoDisposeAsyncNotifier<DailyDropSession> {
     try {
       result = await ref
           .read(dailyDropRepositoryProvider)
-          .submitGuess(puzzleId: session.puzzle.id, guess: guess, attempt: attempt);
+          .submitGuess(
+            puzzleId: session.puzzle.id,
+            guess: guess,
+            attempt: attempt,
+          );
     } catch (e) {
-      _set(session.copyWith(submitting: false, error: () => apiErrorMessage(e)));
+      _set(
+        session.copyWith(submitting: false, error: () => apiErrorMessage(e)),
+      );
       return GuessOutcome.failed;
     }
 

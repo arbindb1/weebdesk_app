@@ -18,7 +18,9 @@ class ArcadeSectionTitle extends StatelessWidget {
           Flexible(
             child: Text(
               label.toUpperCase(),
-              style: context.arcadeText.headlineSmall!.copyWith(letterSpacing: 0.8),
+              style: context.arcadeText.headlineSmall!.copyWith(
+                letterSpacing: 0.8,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

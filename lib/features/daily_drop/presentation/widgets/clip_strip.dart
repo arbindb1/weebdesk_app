@@ -104,7 +104,9 @@ class _ClipButton extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   clip.label.toUpperCase(),
-                  style: context.arcadeText.headlineMedium!.copyWith(color: fg).tabular,
+                  style: context.arcadeText.headlineMedium!
+                      .copyWith(color: fg)
+                      .tabular,
                 ),
               ],
             ),

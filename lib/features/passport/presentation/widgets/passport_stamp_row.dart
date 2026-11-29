@@ -56,7 +56,11 @@ class _Stamp extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(earned ? Icons.check_rounded : Icons.lock_outline, size: 18, color: foreground),
+              Icon(
+                earned ? Icons.check_rounded : Icons.lock_outline,
+                size: 18,
+                color: foreground,
+              ),
               const SizedBox(height: 2),
               FittedBox(
                 fit: BoxFit.scaleDown,

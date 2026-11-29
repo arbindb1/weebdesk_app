@@ -26,7 +26,9 @@ class PassportCard extends StatelessWidget {
 
     return Padding(
       key: const Key('passport-card'),
-      padding: compact ? const EdgeInsets.all(24) : ShareCardFrame.contentPadding,
+      padding: compact
+          ? const EdgeInsets.all(24)
+          : ShareCardFrame.contentPadding,
       child: Column(
         mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,7 +45,9 @@ class PassportCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '#${stats.guestCode}  ·  ${stats.rankTitle.toUpperCase()}',
-            style: text.labelMedium!.copyWith(color: t.inkMuted, letterSpacing: 1.2).tabular,
+            style: text.labelMedium!
+                .copyWith(color: t.inkMuted, letterSpacing: 1.2)
+                .tabular,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -89,9 +93,7 @@ class _CardMasthead extends StatelessWidget {
           ),
           child: Text(
             status,
-            style: text.labelMedium!
-                .copyWith(color: t.ink)
-                .tabular,
+            style: text.labelMedium!.copyWith(color: t.ink).tabular,
           ),
         ),
       ],
@@ -115,7 +117,11 @@ class _StatGrid extends StatelessWidget {
       children: [
         Row(
           children: [
-            cell('Streak', '${stats.currentStreak} / best ${stats.bestStreak}', t.dailyDrop),
+            cell(
+              'Streak',
+              '${stats.currentStreak} / best ${stats.bestStreak}',
+              t.dailyDrop,
+            ),
             const SizedBox(width: 12),
             cell('MAL Clash best', '${stats.malClashHighScore}', t.malClash),
           ],

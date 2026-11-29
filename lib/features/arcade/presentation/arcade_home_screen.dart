@@ -136,7 +136,7 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
           when s.posterSnipe.isFinished &&
               s.posterSnipe.dateKey == s.dailyDrop.dateKey =>
         'Done today',
-      ArcadeMode.aniGrid
+      ArcadeMode.aniGrid || ArcadeMode.characterWordle
           when s.bonus(mode.name).lastCompletedDateKey == s.dailyDrop.dateKey =>
         'Done today',
       _ => 'Play',

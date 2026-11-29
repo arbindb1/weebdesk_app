@@ -32,7 +32,9 @@ class _PlayViewState extends ConsumerState<PlayView> {
     super.dispose();
   }
 
-  Future<void> _run(Future<GuessOutcome> Function(DailyDropController c) action) async {
+  Future<void> _run(
+    Future<GuessOutcome> Function(DailyDropController c) action,
+  ) async {
     final controller = ref.read(dailyDropControllerProvider.notifier);
     // Resolved before the await: a finished round replaces this view.
     final fx = ArcadeFx.of(context);
@@ -66,7 +68,8 @@ class _PlayViewState extends ConsumerState<PlayView> {
     final audio = ref.watch(dailyDropAudioProvider(puzzle));
     final audioCtl = ref.read(dailyDropAudioProvider(puzzle).notifier);
     // Guessing waits for the current clip so a load failure never costs a try.
-    final canGuess = !widget.session.submitting &&
+    final canGuess =
+        !widget.session.submitting &&
         (!round.hasClips || audio.isReady(round.unlockedClipIndex));
 
     return Column(

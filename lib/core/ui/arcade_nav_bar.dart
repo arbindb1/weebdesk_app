@@ -4,7 +4,11 @@ import '../../app/theme/arcade_theme.dart';
 import 'arcade_pressable.dart';
 
 class ArcadeNavItem {
-  const ArcadeNavItem({required this.icon, required this.activeIcon, required this.label});
+  const ArcadeNavItem({
+    required this.icon,
+    required this.activeIcon,
+    required this.label,
+  });
 
   final IconData icon;
   final IconData activeIcon;
@@ -30,7 +34,9 @@ class ArcadeNavBar extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: t.canvas,
-        border: Border(top: BorderSide(color: t.ink, width: t.borderWidth)),
+        border: Border(
+          top: BorderSide(color: t.ink, width: t.borderWidth),
+        ),
       ),
       child: SafeArea(
         top: false,
@@ -55,7 +61,11 @@ class ArcadeNavBar extends StatelessWidget {
 }
 
 class _NavButton extends StatelessWidget {
-  const _NavButton({required this.item, required this.selected, required this.onTap});
+  const _NavButton({
+    required this.item,
+    required this.selected,
+    required this.onTap,
+  });
 
   final ArcadeNavItem item;
   final bool selected;
@@ -79,7 +89,11 @@ class _NavButton extends StatelessWidget {
               color: selected ? t.dailyDrop : Colors.transparent,
               borderRadius: BorderRadius.circular(17),
             ),
-            child: Icon(selected ? item.activeIcon : item.icon, color: color, size: 24),
+            child: Icon(
+              selected ? item.activeIcon : item.icon,
+              color: color,
+              size: 24,
+            ),
           ),
           const SizedBox(height: 4),
           Text(

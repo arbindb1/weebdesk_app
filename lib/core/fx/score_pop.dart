@@ -21,7 +21,8 @@ class ScorePop extends StatefulWidget {
   State<ScorePop> createState() => _ScorePopState();
 }
 
-class _ScorePopState extends State<ScorePop> with SingleTickerProviderStateMixin {
+class _ScorePopState extends State<ScorePop>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: ScorePop.duration,
@@ -33,8 +34,10 @@ class _ScorePopState extends State<ScorePop> with SingleTickerProviderStateMixin
     TweenSequenceItem(tween: ConstantTween(1.0), weight: 60),
   ]).animate(CurvedAnimation(parent: _c, curve: Curves.easeOut));
 
-  late final Animation<double> _rise = Tween(begin: 0.0, end: -70.0)
-      .animate(CurvedAnimation(parent: _c, curve: Curves.easeOutCubic));
+  late final Animation<double> _rise = Tween(
+    begin: 0.0,
+    end: -70.0,
+  ).animate(CurvedAnimation(parent: _c, curve: Curves.easeOutCubic));
 
   late final Animation<double> _fade = CurvedAnimation(
     parent: _c,

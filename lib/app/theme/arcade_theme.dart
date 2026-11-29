@@ -18,6 +18,12 @@ abstract final class ArcadePalette {
   static const Color chronoDrop = Color(0xFFFF8FD0);
   static const Color posterSnipe = Color(0xFFB5E655);
   static const Color aniGrid = Color(0xFF7FA7FF);
+  static const Color characterWordle = Color(0xFFFFA987);
+
+  // Hint tiles: exact / close / miss. Always paired with an icon.
+  static const Color hintExact = Color(0xFF56E39F);
+  static const Color hintClose = Color(0xFFFFD93D);
+  static const Color hintMiss = Color(0xFFD5D8DD);
 }
 
 /// Design tokens exposed through [ThemeData.extensions].
@@ -38,6 +44,10 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     required this.chronoDrop,
     required this.posterSnipe,
     required this.aniGrid,
+    required this.characterWordle,
+    required this.hintExact,
+    required this.hintClose,
+    required this.hintMiss,
     required this.radius,
     required this.borderWidth,
     required this.gutter,
@@ -59,6 +69,10 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     chronoDrop: ArcadePalette.chronoDrop,
     posterSnipe: ArcadePalette.posterSnipe,
     aniGrid: ArcadePalette.aniGrid,
+    characterWordle: ArcadePalette.characterWordle,
+    hintExact: ArcadePalette.hintExact,
+    hintClose: ArcadePalette.hintClose,
+    hintMiss: ArcadePalette.hintMiss,
     radius: 16,
     borderWidth: 3,
     gutter: 16,
@@ -98,6 +112,14 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
   /// Cornflower blue.
   final Color aniGrid;
 
+  /// Peach.
+  final Color characterWordle;
+
+  /// Hint tile fills: green exact, yellow close, gray miss.
+  final Color hintExact;
+  final Color hintClose;
+  final Color hintMiss;
+
   /// Corner radius for tiles, buttons, sheets.
   final double radius;
 
@@ -135,6 +157,10 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     Color? chronoDrop,
     Color? posterSnipe,
     Color? aniGrid,
+    Color? characterWordle,
+    Color? hintExact,
+    Color? hintClose,
+    Color? hintMiss,
     double? radius,
     double? borderWidth,
     double? gutter,
@@ -155,6 +181,10 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
       chronoDrop: chronoDrop ?? this.chronoDrop,
       posterSnipe: posterSnipe ?? this.posterSnipe,
       aniGrid: aniGrid ?? this.aniGrid,
+      characterWordle: characterWordle ?? this.characterWordle,
+      hintExact: hintExact ?? this.hintExact,
+      hintClose: hintClose ?? this.hintClose,
+      hintMiss: hintMiss ?? this.hintMiss,
       radius: radius ?? this.radius,
       borderWidth: borderWidth ?? this.borderWidth,
       gutter: gutter ?? this.gutter,
@@ -180,6 +210,10 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
       chronoDrop: Color.lerp(chronoDrop, other.chronoDrop, t)!,
       posterSnipe: Color.lerp(posterSnipe, other.posterSnipe, t)!,
       aniGrid: Color.lerp(aniGrid, other.aniGrid, t)!,
+      characterWordle: Color.lerp(characterWordle, other.characterWordle, t)!,
+      hintExact: Color.lerp(hintExact, other.hintExact, t)!,
+      hintClose: Color.lerp(hintClose, other.hintClose, t)!,
+      hintMiss: Color.lerp(hintMiss, other.hintMiss, t)!,
       radius: lerpDouble(radius, other.radius, t)!,
       borderWidth: lerpDouble(borderWidth, other.borderWidth, t)!,
       gutter: lerpDouble(gutter, other.gutter, t)!,

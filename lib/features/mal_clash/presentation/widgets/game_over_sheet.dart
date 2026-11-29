@@ -28,8 +28,7 @@ class _GameOverSheetState extends ConsumerState<GameOverSheet> {
   /// Inline, because a snackbar would sit behind the sheet.
   String? _status;
 
-  String get _fileName =>
-      datedPngName('mal_clash', ref.read(clockProvider)());
+  String get _fileName => datedPngName('mal_clash', ref.read(clockProvider)());
 
   Future<void> _export(Future<String?> Function(Uint8List bytes) use) async {
     if (_busy) return;

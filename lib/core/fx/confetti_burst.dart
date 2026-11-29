@@ -65,7 +65,9 @@ class _ConfettiPainter extends CustomPainter {
 
   static List<_Piece> _make(List<Color> colors, int seed) {
     final r = Random(seed);
-    return [for (var i = 0; i < _count; i++) _Piece(r, colors[i % colors.length])];
+    return [
+      for (var i = 0; i < _count; i++) _Piece(r, colors[i % colors.length]),
+    ];
   }
 
   @override

@@ -17,13 +17,16 @@ class DailyDropAudioState {
   /// Clip currently audible, if any.
   final int? playingIndex;
 
-  bool isReady(int index) => index < loads.length && loads[index] == ClipLoad.ready;
+  bool isReady(int index) =>
+      index < loads.length && loads[index] == ClipLoad.ready;
 
-  DailyDropAudioState copyWith({List<ClipLoad>? loads, int? Function()? playing}) =>
-      DailyDropAudioState(
-        loads: loads ?? this.loads,
-        playingIndex: playing == null ? playingIndex : playing(),
-      );
+  DailyDropAudioState copyWith({
+    List<ClipLoad>? loads,
+    int? Function()? playing,
+  }) => DailyDropAudioState(
+    loads: loads ?? this.loads,
+    playingIndex: playing == null ? playingIndex : playing(),
+  );
 }
 
 /// Owns one player per clip (1s, 2s, 4s), pre-buffered when the puzzle opens.
@@ -60,7 +63,9 @@ class DailyDropAudioController
     for (final (i, _) in puzzle.clips.indexed) {
       final player = create();
       _players.add(player);
-      _subs.add(player.audibleStream.listen((audible) => _onAudible(i, audible)));
+      _subs.add(
+        player.audibleStream.listen((audible) => _onAudible(i, audible)),
+      );
     }
     for (var i = 0; i < puzzle.clips.length; i++) {
       unawaited(_load(i));

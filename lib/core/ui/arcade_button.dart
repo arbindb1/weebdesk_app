@@ -63,7 +63,10 @@ class ArcadeButton extends StatelessWidget {
                 if (loading)
                   SizedBox.square(
                     dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2.5, color: t.ink),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: t.ink,
+                    ),
                   )
                 else if (icon != null)
                   Icon(icon, size: 22, color: foreground),

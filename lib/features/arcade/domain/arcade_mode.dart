@@ -17,7 +17,11 @@ enum ArcadeMode {
 
   /// Post-v1 mode: daily completion, streak, and best Rarity Score are its
   /// `bonusModes` entry.
-  aniGrid(label: 'AniGrid', isAvailable: true);
+  aniGrid(label: 'AniGrid', isAvailable: true),
+
+  /// Post-v1 mode: daily completion, streak, and best score (7 minus guesses
+  /// used on a win) are its `bonusModes` entry.
+  characterWordle(label: 'Character Wordle', isAvailable: true);
 
   const ArcadeMode({required this.label, required this.isAvailable});
 

@@ -83,7 +83,11 @@ class _PassportScreenState extends ConsumerState<PassportScreen> {
       title: 'Passport',
       accent: t.dailyDrop,
     );
-    final actions = PassportActions(busy: _busy, onSave: _save, onShare: _share);
+    final actions = PassportActions(
+      busy: _busy,
+      onSave: _save,
+      onShare: _share,
+    );
 
     return Scaffold(
       body: SafeArea(

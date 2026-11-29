@@ -38,7 +38,9 @@ class ComboFlame extends StatelessWidget {
     return Semantics(
       label: visible ? 'Combo $combo' : null,
       child: AnimatedSwitcher(
-        duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 260),
+        duration: reduceMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 260),
         transitionBuilder: (child, animation) => ScaleTransition(
           scale: CurvedAnimation(parent: animation, curve: Curves.elasticOut),
           child: child,

@@ -65,7 +65,10 @@ class _DailyDropBody extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: ResultView(
-          result: DailyDropResult.fromRound(round, answerTitle: session.answer?.title),
+          result: DailyDropResult.fromRound(
+            round,
+            answerTitle: session.answer?.title,
+          ),
         ),
       );
     }

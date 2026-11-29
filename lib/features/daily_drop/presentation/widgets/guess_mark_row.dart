@@ -20,7 +20,8 @@ class GuessMarkRow extends StatelessWidget {
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final fit = (constraints.maxWidth - _gap * (marks.length - 1)) / marks.length;
+          final fit =
+              (constraints.maxWidth - _gap * (marks.length - 1)) / marks.length;
           final side = fit.clamp(16.0, maxSquare);
           return Row(
             mainAxisSize: MainAxisSize.min,
@@ -54,9 +55,19 @@ class _MarkSquare extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.arcade;
     final (fill, border, icon, iconColor) = switch (mark) {
-      GuessMark.correct => (t.dailyDrop, t.dailyDrop, Icons.check_rounded, t.ink),
+      GuessMark.correct => (
+        t.dailyDrop,
+        t.dailyDrop,
+        Icons.check_rounded,
+        t.ink,
+      ),
       GuessMark.wrong => (t.surface, t.ink, Icons.close_rounded, t.ink),
-      GuessMark.skipped => (t.surface, t.inkMuted, Icons.skip_next_rounded, t.inkMuted),
+      GuessMark.skipped => (
+        t.surface,
+        t.inkMuted,
+        Icons.skip_next_rounded,
+        t.inkMuted,
+      ),
       GuessMark.unused => (
         t.surface,
         t.inkMuted.withValues(alpha: 0.3),
@@ -73,7 +84,9 @@ class _MarkSquare extends StatelessWidget {
         borderRadius: t.borderRadius,
         border: Border.all(color: border, width: t.borderWidth),
       ),
-      child: icon == null ? null : Icon(icon, size: side * 0.6, color: iconColor),
+      child: icon == null
+          ? null
+          : Icon(icon, size: side * 0.6, color: iconColor),
     );
   }
 }

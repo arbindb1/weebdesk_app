@@ -38,7 +38,10 @@ class _ClueTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: t.surface,
         borderRadius: t.borderRadius,
-        border: Border.all(color: t.inkMuted.withValues(alpha: 0.3), width: t.borderWidth),
+        border: Border.all(
+          color: t.inkMuted.withValues(alpha: 0.3),
+          width: t.borderWidth,
+        ),
       ),
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -46,7 +49,10 @@ class _ClueTile extends StatelessWidget {
         children: [
           Text(
             clue.label.toUpperCase(),
-            style: text.labelMedium!.copyWith(color: t.inkMuted, letterSpacing: 1.4),
+            style: text.labelMedium!.copyWith(
+              color: t.inkMuted,
+              letterSpacing: 1.4,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

@@ -67,9 +67,7 @@ class _Segment extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Text(
             stat.label.toUpperCase(),
-            style: context.arcadeText.labelMedium!.copyWith(
-              color: t.ink,
-            ),
+            style: context.arcadeText.labelMedium!.copyWith(color: t.ink),
           ),
         ),
       ),

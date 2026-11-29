@@ -28,10 +28,7 @@ class CharacterAvatar extends StatelessWidget {
     );
 
     return Container(
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: t.borderRadius,
-      ),
+      decoration: BoxDecoration(color: t.surface, borderRadius: t.borderRadius),
       foregroundDecoration: BoxDecoration(
         borderRadius: t.borderRadius,
         border: Border.all(color: t.ink, width: t.borderWidth),

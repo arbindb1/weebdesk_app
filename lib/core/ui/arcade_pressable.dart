@@ -46,7 +46,9 @@ class _ArcadePressableState extends State<ArcadePressable> {
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final scale = _pressed && !reduceMotion ? ArcadePressable.pressedScale : 1.0;
+    final scale = _pressed && !reduceMotion
+        ? ArcadePressable.pressedScale
+        : 1.0;
 
     return Semantics(
       button: true,

@@ -61,10 +61,7 @@ class MalClashScreen extends ConsumerWidget {
               accent: t.malClash,
               actions: [StreakCounter(streak: run.streak, best: best)],
             ),
-            StatSwitcher(
-              selected: run.stat,
-              onSelected: controller.selectStat,
-            ),
+            StatSwitcher(selected: run.stat, onSelected: controller.selectStat),
             Expanded(
               child: switch (run.phase) {
                 ClashPhase.loading => Center(
