@@ -1,0 +1,97 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive/hive.dart';
+
+import '../hive_boxes.dart';
+import '../models/streak_model.dart';
+import 'arcade_state.dart';
+import 'arcade_state_migrations.dart';
+import 'date_key.dart';
+
+/// The only reader/writer of arcade progress. Stores one versioned JSON
+/// string under [stateKey] in a `Box<String>`.
+class ArcadeStateRepository {
+  ArcadeStateRepository({
+    required Box<String> box,
+    required Clock clock,
+    Box<StreakModel>? legacyStreakBox,
+  }) : _box = box,
+       _clock = clock,
+       _legacyBox = legacyStreakBox;
+
+  static const String stateKey = 'arcade_state';
+  static const String backupKey = 'arcade_state_corrupt_backup';
+  static const String legacyStreakKey = 'current';
+
+  final Box<String> _box;
+  final Clock _clock;
+  final Box<StreakModel>? _legacyBox;
+
+  bool _readOnly = false;
+
+  /// True when the stored schema is newer than this app; writes are skipped.
+  bool get isReadOnly => _readOnly;
+
+  /// Reads, migrates, and applies the daily reset. Persists if anything changed.
+  ArcadeState load() {
+    final now = _clock();
+    final raw = _box.get(stateKey);
+    var state = const ArcadeState();
+    var dirty = true;
+
+    if (raw == null) {
+      state = ArcadeState.fromJson(
+        ArcadeStateMigrations.v1FromLegacy(_readLegacy(), now),
+      );
+    } else {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is! Map) throw const FormatException('Not a JSON object');
+        final json = decoded.cast<String, Object?>();
+        final version = json['schemaVersion'];
+        if (version is num && version > kArcadeSchemaVersion) {
+          _readOnly = true;
+          return ArcadeState.fromJson(json);
+        }
+        final upgraded = ArcadeStateMigrations.upgrade(json);
+        state = ArcadeState.fromJson(upgraded);
+        dirty = !identical(upgraded, json);
+      } catch (_) {
+        unawaited(_box.put(backupKey, raw));
+        state = const ArcadeState();
+      }
+    }
+
+    final next = state.rolledOver(now).withPassportEvaluated(now);
+    if (dirty || !identical(next, state)) unawaited(save(next));
+    return next;
+  }
+
+  Future<void> save(ArcadeState state) async {
+    if (_readOnly) return;
+    await _box.put(stateKey, jsonEncode(state.toJson()));
+  }
+
+  LegacyStreak? _readLegacy() {
+    final box = _legacyBox;
+    if (box == null || !box.isOpen) return null;
+    final model = box.get(legacyStreakKey);
+    if (model == null) return null;
+    return LegacyStreak(
+      currentStreak: model.currentStreak,
+      lastPlayedDate: model.lastPlayedDate,
+    );
+  }
+}
+
+final arcadeStateRepositoryProvider = Provider<ArcadeStateRepository>((ref) {
+  return ArcadeStateRepository(
+    box: Hive.box<String>(HiveBoxes.arcadeState),
+    clock: ref.watch(clockProvider),
+    legacyStreakBox: Hive.isBoxOpen(HiveBoxes.streak)
+        ? Hive.box<StreakModel>(HiveBoxes.streak)
+        : null,
+  );
+});

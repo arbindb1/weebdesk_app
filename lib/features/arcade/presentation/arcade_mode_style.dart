@@ -1,0 +1,48 @@
+import 'package:flutter/material.dart';
+
+import '../../../app/theme/arcade_theme.dart';
+import '../../../core/storage/arcade_state/arcade_state.dart';
+import '../domain/arcade_mode.dart';
+
+/// Per-mode accent, copy, and passport mapping.
+extension ArcadeModeStyle on ArcadeMode {
+  Color accent(ArcadeTokens t) => switch (this) {
+    ArcadeMode.dailyDrop => t.dailyDrop,
+    ArcadeMode.malClash => t.malClash,
+    ArcadeMode.arena1v1 => t.arena,
+    ArcadeMode.redFlagScanner => t.redFlag,
+    ArcadeMode.tierList => t.tierList,
+  };
+
+  String get tagline => switch (this) {
+    ArcadeMode.dailyDrop => 'Name the opening in 1s, 2s, 4s.',
+    ArcadeMode.malClash => 'Higher or lower on MAL score.',
+    ArcadeMode.arena1v1 => 'Bracket your faves down to one.',
+    ArcadeMode.redFlagScanner => 'Get your anime red flags diagnosed.',
+    ArcadeMode.tierList => 'Rank the season, S to F.',
+  };
+
+  String? get route => switch (this) {
+    ArcadeMode.malClash => '/arcade/mal-clash',
+    ArcadeMode.redFlagScanner => '/arcade/red-flag-scanner',
+    ArcadeMode.tierList => '/arcade/tier-list',
+    ArcadeMode.dailyDrop || ArcadeMode.arena1v1 => null,
+  };
+
+  PassportStamp? get stamp => switch (this) {
+    ArcadeMode.dailyDrop => PassportStamp.dailyDrop,
+    ArcadeMode.malClash => PassportStamp.malClash,
+    ArcadeMode.arena1v1 => PassportStamp.arena,
+    ArcadeMode.redFlagScanner => PassportStamp.redFlag,
+    ArcadeMode.tierList => null,
+  };
+}
+
+extension PassportStampMode on PassportStamp {
+  ArcadeMode get mode => switch (this) {
+    PassportStamp.dailyDrop => ArcadeMode.dailyDrop,
+    PassportStamp.malClash => ArcadeMode.malClash,
+    PassportStamp.arena => ArcadeMode.arena1v1,
+    PassportStamp.redFlag => ArcadeMode.redFlagScanner,
+  };
+}
