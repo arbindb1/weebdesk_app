@@ -9,7 +9,11 @@ enum ArcadeMode {
   blindRank(label: 'Blind Rank 5', isAvailable: true),
 
   /// Post-v1 mode: best run streak is its `bonusModes` high score.
-  chronoDrop(label: 'ChronoDrop', isAvailable: true);
+  chronoDrop(label: 'ChronoDrop', isAvailable: true),
+
+  /// Post-v1 mode: today's round is `ArcadeState.posterSnipe`, its streak a
+  /// `bonusModes` entry.
+  posterSnipe(label: 'Poster Snipe', isAvailable: true);
 
   const ArcadeMode({required this.label, required this.isAvailable});
 

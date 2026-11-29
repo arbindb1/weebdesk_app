@@ -50,6 +50,38 @@ class ArcadeStateController extends Notifier<ArcadeState> {
   Future<void> recordBonusRun(String modeId, {int? score}) =>
       _commit((s, now) => s.withBonusRun(modeId, now, score: score));
 
+  Future<void> openPosterPuzzle({
+    required String puzzleId,
+    required int number,
+    required String? imageUrl,
+  }) => _commit(
+    (s, now) => s.withPosterPuzzle(
+      puzzleId: puzzleId,
+      number: number,
+      imageUrl: imageUrl,
+      now: now,
+    ),
+  );
+
+  /// Saves a Poster Snipe guess and, when it ends the round, the daily
+  /// completion and streak in the same write.
+  Future<void> recordPosterGuess({
+    required String modeId,
+    required String guess,
+    required bool correct,
+    required int maxAttempts,
+    String? answerTitle,
+  }) => _commit(
+    (s, now) => s.withPosterGuess(
+      modeId: modeId,
+      guess: guess,
+      correct: correct,
+      maxAttempts: maxAttempts,
+      answerTitle: answerTitle,
+      now: now,
+    ),
+  );
+
   Future<void> saveRedFlagResult(String archetypeId) =>
       _commit((s, now) => s.withRedFlagResult(archetypeId, now));
 }

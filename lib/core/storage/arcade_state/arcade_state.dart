@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'date_key.dart';
 
 /// Current on-disk schema version.
-const int kArcadeSchemaVersion = 2;
+const int kArcadeSchemaVersion = 3;
 
 enum DailyDropStatus { playing, won, lost }
 
@@ -223,6 +223,61 @@ class BonusModeState {
   };
 }
 
+/// Today's Poster Snipe round. Enough is stored to show a finished round
+/// offline. The streak lives in [ArcadeState.bonusModes].
+@immutable
+class PosterSnipeState {
+  const PosterSnipeState({
+    this.dateKey,
+    this.puzzleId,
+    this.puzzleNumber = 0,
+    this.imageUrl,
+    this.answerTitle,
+    this.guesses = const [],
+    this.status = DailyDropStatus.playing,
+  });
+
+  factory PosterSnipeState.fromJson(Map<String, Object?> json) {
+    final rawGuesses = json['guesses'];
+    return PosterSnipeState(
+      dateKey: _str(json['dateKey']),
+      puzzleId: _str(json['puzzleId']),
+      puzzleNumber: _int(json['puzzleNumber']),
+      imageUrl: _str(json['imageUrl']),
+      answerTitle: _str(json['answerTitle']),
+      guesses: rawGuesses is List
+          ? List.unmodifiable(rawGuesses.whereType<String>())
+          : const [],
+      status: DailyDropStatus.values.firstWhere(
+        (s) => s.name == json['status'],
+        orElse: () => DailyDropStatus.playing,
+      ),
+    );
+  }
+
+  final String? dateKey;
+  final String? puzzleId;
+  final int puzzleNumber;
+  final String? imageUrl;
+  final String? answerTitle;
+
+  /// An empty string is a skip.
+  final List<String> guesses;
+  final DailyDropStatus status;
+
+  bool get isFinished => status != DailyDropStatus.playing;
+
+  Map<String, Object?> toJson() => {
+    'dateKey': dateKey,
+    'puzzleId': puzzleId,
+    'puzzleNumber': puzzleNumber,
+    'imageUrl': imageUrl,
+    'answerTitle': answerTitle,
+    'guesses': guesses,
+    'status': status.name,
+  };
+}
+
 @immutable
 class PassportState {
   const PassportState({this.unlocked = false, this.unlockedAt});
@@ -252,6 +307,7 @@ class ArcadeState {
     this.redFlag = const RedFlagState(),
     this.passport = const PassportState(),
     this.bonusModes = const {},
+    this.posterSnipe = const PosterSnipeState(),
   });
 
   factory ArcadeState.fromJson(Map<String, Object?> json) => ArcadeState(
@@ -265,6 +321,7 @@ class ArcadeState {
       for (final e in _map(json['bonusModes']).entries)
         e.key: BonusModeState.fromJson(_map(e.value)),
     }),
+    posterSnipe: PosterSnipeState.fromJson(_map(json['posterSnipe'])),
   );
 
   final int schemaVersion;
@@ -276,6 +333,7 @@ class ArcadeState {
 
   /// Progress for post-v1 modes, keyed by mode id (e.g. `blindRank`).
   final Map<String, BonusModeState> bonusModes;
+  final PosterSnipeState posterSnipe;
 
   BonusModeState bonus(String modeId) =>
       bonusModes[modeId] ?? const BonusModeState();
@@ -288,6 +346,7 @@ class ArcadeState {
     'redFlag': redFlag.toJson(),
     'passport': passport.toJson(),
     'bonusModes': {for (final e in bonusModes.entries) e.key: e.value.toJson()},
+    'posterSnipe': posterSnipe.toJson(),
   };
 
   // ---- Derived ----
@@ -320,6 +379,7 @@ class ArcadeState {
     RedFlagState? redFlag,
     PassportState? passport,
     Map<String, BonusModeState>? bonusModes,
+    PosterSnipeState? posterSnipe,
   }) {
     return ArcadeState(
       schemaVersion: schemaVersion,
@@ -329,6 +389,7 @@ class ArcadeState {
       redFlag: redFlag ?? this.redFlag,
       passport: passport ?? this.passport,
       bonusModes: bonusModes ?? this.bonusModes,
+      posterSnipe: posterSnipe ?? this.posterSnipe,
     );
   }
 
@@ -419,6 +480,64 @@ class ArcadeState {
       modeId: bonus(modeId).completed(now, score: score),
     }),
   );
+
+  /// Stores today's poster. Attempts already used today carry over if the
+  /// puzzle changed, and a finished or later-dated round is never replaced.
+  ArcadeState withPosterPuzzle({
+    required String puzzleId,
+    required int number,
+    required String? imageUrl,
+    required DateTime now,
+  }) {
+    final today = dateKeyOf(now);
+    final stored = posterSnipe.dateKey;
+    if (stored != null && stored.compareTo(today) > 0) return this;
+    final sameDay = stored == today;
+    if (sameDay && posterSnipe.isFinished) return this;
+    return _with(
+      posterSnipe: PosterSnipeState(
+        dateKey: today,
+        puzzleId: puzzleId,
+        puzzleNumber: number,
+        imageUrl: imageUrl,
+        guesses: sameDay ? posterSnipe.guesses : const [],
+      ),
+    );
+  }
+
+  /// Records one guess. The round ends when [correct] or on the
+  /// [maxAttempts]th guess, which also counts the day toward [modeId]'s streak.
+  ArcadeState withPosterGuess({
+    required String modeId,
+    required String guess,
+    required bool correct,
+    required int maxAttempts,
+    required DateTime now,
+    String? answerTitle,
+  }) {
+    final round = posterSnipe;
+    if (round.isFinished || round.dateKey != dateKeyOf(now)) return this;
+    final guesses = List<String>.unmodifiable([...round.guesses, guess]);
+    final status = correct
+        ? DailyDropStatus.won
+        : guesses.length >= maxAttempts
+        ? DailyDropStatus.lost
+        : DailyDropStatus.playing;
+    final next = _with(
+      posterSnipe: PosterSnipeState(
+        dateKey: round.dateKey,
+        puzzleId: round.puzzleId,
+        puzzleNumber: round.puzzleNumber,
+        imageUrl: round.imageUrl,
+        answerTitle: answerTitle,
+        guesses: guesses,
+        status: status,
+      ),
+    );
+    return status == DailyDropStatus.playing
+        ? next
+        : next.withBonusRun(modeId, now);
+  }
 
   /// Unlocks the passport once every stamp is earned. Never re-locks.
   ArcadeState withPassportEvaluated(DateTime now) {

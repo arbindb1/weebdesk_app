@@ -14,6 +14,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.tierList => t.tierList,
     ArcadeMode.blindRank => t.blindRank,
     ArcadeMode.chronoDrop => t.chronoDrop,
+    ArcadeMode.posterSnipe => t.posterSnipe,
   };
 
   IconData get icon => switch (this) {
@@ -24,6 +25,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.tierList => Icons.leaderboard_rounded,
     ArcadeMode.blindRank => Icons.visibility_off_rounded,
     ArcadeMode.chronoDrop => Icons.timeline_rounded,
+    ArcadeMode.posterSnipe => Icons.image_search_rounded,
   };
 
   String get tagline => switch (this) {
@@ -34,6 +36,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.tierList => 'Rank the season, S to F.',
     ArcadeMode.blindRank => 'Lock a top 5 before you see what is next.',
     ArcadeMode.chronoDrop => 'Drop anime onto the timeline in order.',
+    ArcadeMode.posterSnipe => 'Name the anime from a blurred poster.',
   };
 
   String? get route => switch (this) {
@@ -44,6 +47,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.arena1v1 => '/arcade/arena',
     ArcadeMode.blindRank => '/arcade/blind-rank',
     ArcadeMode.chronoDrop => '/arcade/chrono-drop',
+    ArcadeMode.posterSnipe => '/arcade/poster-snipe',
   };
 
   PassportStamp? get stamp => switch (this) {
@@ -53,7 +57,8 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.redFlagScanner => PassportStamp.redFlag,
     ArcadeMode.tierList ||
     ArcadeMode.blindRank ||
-    ArcadeMode.chronoDrop => null,
+    ArcadeMode.chronoDrop ||
+    ArcadeMode.posterSnipe => null,
   };
 }
 

@@ -131,6 +131,11 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
         'Ranked ${s.bonus(mode.name).plays}x',
       ArcadeMode.chronoDrop when s.bonus(mode.name).highScore > 0 =>
         'Best ${s.bonus(mode.name).highScore}',
+      // `dailyDrop.dateKey` is always rolled to today.
+      ArcadeMode.posterSnipe
+          when s.posterSnipe.isFinished &&
+              s.posterSnipe.dateKey == s.dailyDrop.dateKey =>
+        'Done today',
       _ => 'Play',
     };
   }

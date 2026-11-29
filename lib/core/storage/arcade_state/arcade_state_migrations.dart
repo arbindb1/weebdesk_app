@@ -14,7 +14,10 @@ class LegacyStreak {
 /// Pure schema migrations. Add `vN -> vN+1` steps to [_steps] with a test.
 abstract final class ArcadeStateMigrations {
   /// Keyed by source version; each step returns JSON at version + 1.
-  static final Map<int, JsonMap Function(JsonMap)> _steps = {1: v1ToV2};
+  static final Map<int, JsonMap Function(JsonMap)> _steps = {
+    1: v1ToV2,
+    2: v2ToV3,
+  };
 
   /// v2 adds an extensible `bonusModes` map (mode id -> streak, high score,
   /// daily completion key). Every v1 section is carried over untouched.
@@ -24,6 +27,15 @@ abstract final class ArcadeStateMigrations {
         ? json['bonusModes']
         : <String, Object?>{},
     'schemaVersion': 2,
+  };
+
+  /// v3 adds the `posterSnipe` round. Everything else is carried over.
+  static JsonMap v2ToV3(JsonMap json) => {
+    ...json,
+    'posterSnipe': json['posterSnipe'] is Map
+        ? json['posterSnipe']
+        : <String, Object?>{},
+    'schemaVersion': 3,
   };
 
   /// Builds the first v1 state, importing the legacy streak so existing users

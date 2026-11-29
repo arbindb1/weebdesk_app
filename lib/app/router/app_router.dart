@@ -13,6 +13,7 @@ import '../../features/community/presentation/post_detail_screen.dart';
 import '../../features/daily_drop/presentation/daily_drop_screen.dart';
 import '../../features/mal_clash/presentation/mal_clash_screen.dart';
 import '../../features/passport/presentation/passport_screen.dart';
+import '../../features/poster_snipe/presentation/poster_snipe_screen.dart';
 import '../../features/red_flag_scanner/presentation/red_flag_scanner_screen.dart';
 import '../../features/tier_list/presentation/tier_list_screen.dart';
 
@@ -56,6 +57,10 @@ final appRouter = GoRouter(
                 GoRoute(
                   path: 'chrono-drop',
                   builder: (context, state) => const ChronoDropScreen(),
+                ),
+                GoRoute(
+                  path: 'poster-snipe',
+                  builder: (context, state) => const PosterSnipeScreen(),
                 ),
               ],
             ),

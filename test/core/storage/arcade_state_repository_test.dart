@@ -169,7 +169,7 @@ void main() {
 
       final state = repo().load();
 
-      expect(state.schemaVersion, 2);
+      expect(state.schemaVersion, kArcadeSchemaVersion);
       expect(state.dailyDrop.streak, 7);
       expect(state.dailyDrop.bestStreak, 11);
       expect(state.dailyDrop.guesses, ['naruto']);
@@ -177,9 +177,28 @@ void main() {
       expect(state.arena.championId, 'frieren');
       expect(state.redFlag.archetypeId, 'yandere');
       expect(state.bonusModes, isEmpty);
-      expect(stored()['schemaVersion'], 2);
+      expect(stored()['schemaVersion'], kArcadeSchemaVersion);
       expect(stored()['bonusModes'], isEmpty);
       expect((stored()['dailyDrop'] as Map)['streak'], 7);
+    });
+  });
+
+  group('v2 -> v3 migration', () {
+    test('adds an empty posterSnipe round and keeps v2 data', () {
+      final input = <String, Object?>{
+        'schemaVersion': 2,
+        'malClash': {'highScore': 23},
+        'bonusModes': {
+          'blindRank': {'plays': 2},
+        },
+      };
+      final out = ArcadeStateMigrations.v2ToV3(input);
+
+      expect(out['schemaVersion'], 3);
+      expect(out['posterSnipe'], isEmpty);
+      expect(out['malClash'], input['malClash']);
+      expect(out['bonusModes'], input['bonusModes']);
+      expect(input.containsKey('posterSnipe'), isFalse);
     });
   });
 

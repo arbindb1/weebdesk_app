@@ -16,6 +16,7 @@ abstract final class ArcadePalette {
   static const Color tierList = Color(0xFFB69CFF);
   static const Color blindRank = Color(0xFF56E39F);
   static const Color chronoDrop = Color(0xFFFF8FD0);
+  static const Color posterSnipe = Color(0xFFB5E655);
 }
 
 /// Design tokens exposed through [ThemeData.extensions].
@@ -34,6 +35,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     required this.tierList,
     required this.blindRank,
     required this.chronoDrop,
+    required this.posterSnipe,
     required this.radius,
     required this.borderWidth,
     required this.gutter,
@@ -53,6 +55,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     tierList: ArcadePalette.tierList,
     blindRank: ArcadePalette.blindRank,
     chronoDrop: ArcadePalette.chronoDrop,
+    posterSnipe: ArcadePalette.posterSnipe,
     radius: 16,
     borderWidth: 3,
     gutter: 16,
@@ -85,6 +88,9 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
 
   /// Bubblegum pink.
   final Color chronoDrop;
+
+  /// Lime.
+  final Color posterSnipe;
 
   /// Corner radius for tiles, buttons, sheets.
   final double radius;
@@ -121,6 +127,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     Color? tierList,
     Color? blindRank,
     Color? chronoDrop,
+    Color? posterSnipe,
     double? radius,
     double? borderWidth,
     double? gutter,
@@ -139,6 +146,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
       tierList: tierList ?? this.tierList,
       blindRank: blindRank ?? this.blindRank,
       chronoDrop: chronoDrop ?? this.chronoDrop,
+      posterSnipe: posterSnipe ?? this.posterSnipe,
       radius: radius ?? this.radius,
       borderWidth: borderWidth ?? this.borderWidth,
       gutter: gutter ?? this.gutter,
@@ -162,6 +170,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
       tierList: Color.lerp(tierList, other.tierList, t)!,
       blindRank: Color.lerp(blindRank, other.blindRank, t)!,
       chronoDrop: Color.lerp(chronoDrop, other.chronoDrop, t)!,
+      posterSnipe: Color.lerp(posterSnipe, other.posterSnipe, t)!,
       radius: lerpDouble(radius, other.radius, t)!,
       borderWidth: lerpDouble(borderWidth, other.borderWidth, t)!,
       gutter: lerpDouble(gutter, other.gutter, t)!,
