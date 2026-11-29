@@ -28,7 +28,7 @@ class UpvoteButton extends StatelessWidget {
         children: [
           Icon(
             active ? Icons.arrow_circle_up : Icons.arrow_circle_up_outlined,
-            color: active ? t.tierList : t.paperMuted,
+            color: active ? t.tierList : t.inkMuted,
           ),
           Text('$score', style: context.arcadeText.labelLarge!.tabular),
         ],

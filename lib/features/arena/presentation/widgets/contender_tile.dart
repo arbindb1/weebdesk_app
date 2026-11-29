@@ -45,14 +45,14 @@ class ContenderTile extends StatelessWidget {
           scale: status == ContenderStatus.advances ? 1.02 : 1,
           child: Container(
             decoration: BoxDecoration(
-              color: t.inkRaised,
+              color: t.surface,
               borderRadius: t.borderRadius,
             ),
             // Foreground, so the art never covers the border.
             foregroundDecoration: BoxDecoration(
               borderRadius: t.borderRadius,
               border: Border.all(
-                color: t.arena,
+                color: t.ink,
                 width: chosen ? 4 : t.borderWidth,
               ),
             ),
@@ -68,7 +68,7 @@ class ContenderTile extends StatelessWidget {
                   right: 0,
                   bottom: 0,
                   child: Container(
-                    color: t.ink.withValues(alpha: 0.85),
+                    color: t.surface,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 8,
@@ -100,7 +100,7 @@ class _Art extends StatelessWidget {
     final fallback = Icon(
       Icons.movie_outlined,
       size: 48,
-      color: context.arcade.paperMuted,
+      color: context.arcade.inkMuted,
     );
     if (url == null) return fallback;
     return CachedNetworkImage(

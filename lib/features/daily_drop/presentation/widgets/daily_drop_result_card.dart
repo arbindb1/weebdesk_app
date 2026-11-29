@@ -27,7 +27,7 @@ class DailyDropResultCard extends StatelessWidget {
           const Spacer(),
           Text(
             result.won ? 'Named it in' : 'The drop got me',
-            style: text.labelMedium!.copyWith(color: t.dailyDrop, letterSpacing: 1.6),
+            style: text.labelMedium!.copyWith(color: t.inkMuted, letterSpacing: 1.6),
           ),
           const SizedBox(height: 4),
           FittedBox(
@@ -89,11 +89,11 @@ class _Masthead extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
             borderRadius: t.borderRadius,
-            border: Border.all(color: t.dailyDrop, width: t.borderWidth),
+            border: Border.all(color: t.ink, width: t.borderWidth),
           ),
           child: Text(
             number,
-            style: text.labelMedium!.copyWith(color: t.dailyDrop).tabular,
+            style: text.labelMedium!.copyWith(color: t.ink).tabular,
           ),
         ),
       ],

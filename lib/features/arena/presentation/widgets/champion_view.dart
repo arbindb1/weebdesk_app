@@ -32,7 +32,7 @@ class ChampionView extends StatelessWidget {
                 child: DecoratedBox(
                   position: DecorationPosition.foreground,
                   decoration: BoxDecoration(
-                    border: Border.all(color: t.arena, width: 2),
+                    border: Border.all(color: t.ink, width: 2),
                   ),
                   child: ShareCardFrame(child: card),
                 ),

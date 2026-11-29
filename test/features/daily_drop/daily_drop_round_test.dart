@@ -33,6 +33,34 @@ void main() {
     expect(round(['a', '']).nextUnlock, 'Studio');
   });
 
+  test('a clip-less puzzle starts with the first clue shown', () {
+    final puzzle = DailyDropPuzzle.fromJson({
+      'id': '2026-11-29',
+      'clips': <Object>[],
+      'clues': [
+        {'type': 'metadata', 'label': 'Format', 'value': 'TV'},
+        {'type': 'metadata', 'label': 'Title', 'value': '___'},
+      ],
+      'max_guesses': 2,
+    });
+    DailyDropRound r(List<String> g) => DailyDropRound(
+      puzzle: puzzle,
+      progress: DailyDropState(dateKey: '2026-11-29', guesses: g),
+    );
+
+    expect(r([]).hasClips, isFalse);
+    expect(r([]).unlockedClipIndex, 0);
+    expect(r([]).revealedClueCount, 1);
+    expect(r(['a']).revealedClueCount, 2);
+  });
+
+  test('a puzzle with neither clips nor clues is rejected', () {
+    expect(
+      () => DailyDropPuzzle.fromJson({'id': 'x', 'clips': <Object>[], 'clues': <Object>[]}),
+      throwsFormatException,
+    );
+  });
+
   test('finished round reveals everything', () {
     final r = round(['x'], status: DailyDropStatus.won);
     expect(r.unlockedClipIndex, 2);

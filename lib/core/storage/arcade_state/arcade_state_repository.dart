@@ -43,7 +43,9 @@ class ArcadeStateRepository {
 
     if (raw == null) {
       state = ArcadeState.fromJson(
-        ArcadeStateMigrations.v1FromLegacy(_readLegacy(), now),
+        ArcadeStateMigrations.upgrade(
+          ArcadeStateMigrations.v1FromLegacy(_readLegacy(), now),
+        ),
       );
     } else {
       try {

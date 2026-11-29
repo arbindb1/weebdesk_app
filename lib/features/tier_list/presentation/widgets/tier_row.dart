@@ -38,7 +38,7 @@ class TierRow extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 72),
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: t.paperMuted.withValues(alpha: 0.25)),
+          bottom: BorderSide(color: t.inkMuted.withValues(alpha: 0.25)),
         ),
         color: rank.color.withValues(alpha: highlighted ? 0.15 : 0),
       ),

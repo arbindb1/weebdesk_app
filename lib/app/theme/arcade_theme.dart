@@ -4,30 +4,34 @@ import 'package:flutter/material.dart';
 
 /// Raw palette. Widgets read colors through [ArcadeTokens], never these hexes.
 abstract final class ArcadePalette {
-  static const Color ink = Color(0xFF0B0B12);
-  static const Color inkRaised = Color(0xFF15151F);
-  static const Color paper = Color(0xFFF4F1E8);
-  static const Color paperMuted = Color(0xFFA5A2B3);
-  static const Color dailyDrop = Color(0xFFC6FF3D);
-  static const Color malClash = Color(0xFF00E5FF);
-  static const Color arena = Color(0xFFFF8A1F);
-  static const Color redFlag = Color(0xFFFF3B5C);
-  static const Color tierList = Color(0xFFA970FF);
+  static const Color canvas = Color(0xFFFBF8EF);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color ink = Color(0xFF141414);
+  static const Color inkMuted = Color(0xFF5E5E66);
+  static const Color divider = Color(0xFFD5D8DD);
+  static const Color dailyDrop = Color(0xFFFFD93D);
+  static const Color malClash = Color(0xFF5BC8F7);
+  static const Color arena = Color(0xFFFF8442);
+  static const Color redFlag = Color(0xFFFF6B7A);
+  static const Color tierList = Color(0xFFB69CFF);
+  static const Color blindRank = Color(0xFF56E39F);
 }
 
 /// Design tokens exposed through [ThemeData.extensions].
 @immutable
 class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
   const ArcadeTokens({
+    required this.canvas,
+    required this.surface,
     required this.ink,
-    required this.inkRaised,
-    required this.paper,
-    required this.paperMuted,
+    required this.inkMuted,
+    required this.divider,
     required this.dailyDrop,
     required this.malClash,
     required this.arena,
     required this.redFlag,
     required this.tierList,
+    required this.blindRank,
     required this.radius,
     required this.borderWidth,
     required this.gutter,
@@ -35,71 +39,98 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
   });
 
   static const ArcadeTokens standard = ArcadeTokens(
+    canvas: ArcadePalette.canvas,
+    surface: ArcadePalette.surface,
     ink: ArcadePalette.ink,
-    inkRaised: ArcadePalette.inkRaised,
-    paper: ArcadePalette.paper,
-    paperMuted: ArcadePalette.paperMuted,
+    inkMuted: ArcadePalette.inkMuted,
+    divider: ArcadePalette.divider,
     dailyDrop: ArcadePalette.dailyDrop,
     malClash: ArcadePalette.malClash,
     arena: ArcadePalette.arena,
     redFlag: ArcadePalette.redFlag,
     tierList: ArcadePalette.tierList,
-    radius: 6,
-    borderWidth: 1.5,
+    blindRank: ArcadePalette.blindRank,
+    radius: 16,
+    borderWidth: 3,
     gutter: 16,
-    offset: 4,
+    offset: 6,
   );
 
+  /// Screen background.
+  final Color canvas;
+
+  /// Tiles, sheets, cards.
+  final Color surface;
+
+  /// Text, borders, hard shadows, and text on accent fills.
   final Color ink;
-  final Color inkRaised;
-  final Color paper;
-  final Color paperMuted;
+
+  /// Secondary text.
+  final Color inkMuted;
+
+  /// Section rules and list separators.
+  final Color divider;
+
   final Color dailyDrop;
   final Color malClash;
   final Color arena;
   final Color redFlag;
   final Color tierList;
 
+  /// Mint green.
+  final Color blindRank;
+
   /// Corner radius for tiles, buttons, sheets.
   final double radius;
 
-  /// Hairline border width; depth comes from borders, not blur.
+  /// Chunky ink outline width.
   final double borderWidth;
 
   /// Screen side padding.
   final double gutter;
 
-  /// Flat offset-block depth.
+  /// Hard offset-shadow depth.
   final double offset;
 
   BorderRadius get borderRadius => BorderRadius.circular(radius);
 
+  Border get outline => Border.all(color: ink, width: borderWidth);
+
+  /// Solid, unblurred ink block offset down-right.
+  List<BoxShadow> get hardShadow => [
+    BoxShadow(color: ink, offset: Offset(offset, offset)),
+  ];
+
   @override
   ArcadeTokens copyWith({
+    Color? canvas,
+    Color? surface,
     Color? ink,
-    Color? inkRaised,
-    Color? paper,
-    Color? paperMuted,
+    Color? inkMuted,
+    Color? divider,
     Color? dailyDrop,
     Color? malClash,
     Color? arena,
     Color? redFlag,
     Color? tierList,
+    Color? blindRank,
     double? radius,
     double? borderWidth,
     double? gutter,
     double? offset,
   }) {
     return ArcadeTokens(
+      canvas: canvas ?? this.canvas,
+      surface: surface ?? this.surface,
       ink: ink ?? this.ink,
-      inkRaised: inkRaised ?? this.inkRaised,
-      paper: paper ?? this.paper,
-      paperMuted: paperMuted ?? this.paperMuted,
+      inkMuted: inkMuted ?? this.inkMuted,
+      divider: divider ?? this.divider,
       dailyDrop: dailyDrop ?? this.dailyDrop,
       malClash: malClash ?? this.malClash,
       arena: arena ?? this.arena,
       redFlag: redFlag ?? this.redFlag,
       tierList: tierList ?? this.tierList,
+      blindRank: blindRank ?? this.blindRank,
       radius: radius ?? this.radius,
       borderWidth: borderWidth ?? this.borderWidth,
       gutter: gutter ?? this.gutter,
@@ -111,15 +142,17 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
   ArcadeTokens lerp(ThemeExtension<ArcadeTokens>? other, double t) {
     if (other is! ArcadeTokens) return this;
     return ArcadeTokens(
+      canvas: Color.lerp(canvas, other.canvas, t)!,
+      surface: Color.lerp(surface, other.surface, t)!,
       ink: Color.lerp(ink, other.ink, t)!,
-      inkRaised: Color.lerp(inkRaised, other.inkRaised, t)!,
-      paper: Color.lerp(paper, other.paper, t)!,
-      paperMuted: Color.lerp(paperMuted, other.paperMuted, t)!,
+      inkMuted: Color.lerp(inkMuted, other.inkMuted, t)!,
+      divider: Color.lerp(divider, other.divider, t)!,
       dailyDrop: Color.lerp(dailyDrop, other.dailyDrop, t)!,
       malClash: Color.lerp(malClash, other.malClash, t)!,
       arena: Color.lerp(arena, other.arena, t)!,
       redFlag: Color.lerp(redFlag, other.redFlag, t)!,
       tierList: Color.lerp(tierList, other.tierList, t)!,
+      blindRank: Color.lerp(blindRank, other.blindRank, t)!,
       radius: lerpDouble(radius, other.radius, t)!,
       borderWidth: lerpDouble(borderWidth, other.borderWidth, t)!,
       gutter: lerpDouble(gutter, other.gutter, t)!,
@@ -145,19 +178,13 @@ abstract final class ArcadeTheme {
   static const String displayFont = 'BarlowCondensed';
   static const String bodyFont = 'SpaceGrotesk';
 
-  // Legacy aliases for screens not yet restyled. Prefer [ArcadeTokens].
-  static const Color background = ArcadePalette.ink;
-  static const Color surface = ArcadePalette.inkRaised;
-  static const Color accent = ArcadePalette.tierList;
-  static const Color accentSecondary = ArcadePalette.malClash;
-
   static TextTheme _textTheme(ArcadeTokens t) {
     TextStyle display(double size) => TextStyle(
       fontFamily: displayFont,
       fontWeight: FontWeight.w800,
       fontSize: size,
       height: 0.95,
-      color: t.paper,
+      color: t.ink,
     );
     TextStyle body(double size, FontWeight weight, Color color) => TextStyle(
       fontFamily: bodyFont,
@@ -175,76 +202,81 @@ abstract final class ArcadeTheme {
       headlineMedium: display(32),
       headlineSmall: display(24),
       titleLarge: display(20),
-      titleMedium: body(15, FontWeight.w700, t.paper),
-      titleSmall: body(12, FontWeight.w700, t.paper),
-      bodyLarge: body(15, FontWeight.w400, t.paper),
-      bodyMedium: body(15, FontWeight.w400, t.paper),
-      bodySmall: body(12, FontWeight.w400, t.paperMuted),
-      labelLarge: body(15, FontWeight.w700, t.paper),
-      labelMedium: body(12, FontWeight.w700, t.paper),
-      labelSmall: body(12, FontWeight.w500, t.paperMuted),
+      titleMedium: body(15, FontWeight.w700, t.ink),
+      titleSmall: body(12, FontWeight.w700, t.ink),
+      bodyLarge: body(15, FontWeight.w400, t.ink),
+      bodyMedium: body(15, FontWeight.w400, t.ink),
+      bodySmall: body(12, FontWeight.w400, t.inkMuted),
+      labelLarge: body(15, FontWeight.w700, t.ink),
+      labelMedium: body(12, FontWeight.w700, t.ink),
+      labelSmall: body(12, FontWeight.w500, t.inkMuted),
     );
   }
 
-  static final ThemeData dark = _buildDark();
+  static final ThemeData light = _build();
 
-  static ThemeData _buildDark() {
+  static ThemeData _build() {
     const t = ArcadeTokens.standard;
-    final colorScheme = const ColorScheme.dark().copyWith(
-      primary: t.paper,
-      onPrimary: t.ink,
-      secondary: t.malClash,
+    final colorScheme = const ColorScheme.light().copyWith(
+      primary: t.ink,
+      onPrimary: t.surface,
+      secondary: t.dailyDrop,
       onSecondary: t.ink,
-      surface: t.inkRaised,
-      onSurface: t.paper,
+      surface: t.surface,
+      onSurface: t.ink,
       error: t.redFlag,
       onError: t.ink,
     );
     final shape = RoundedRectangleBorder(
       borderRadius: t.borderRadius,
-      side: BorderSide(color: t.paperMuted.withValues(alpha: 0.25), width: t.borderWidth),
+      side: BorderSide(color: t.ink, width: t.borderWidth),
     );
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       fontFamily: bodyFont,
-      scaffoldBackgroundColor: t.ink,
-      canvasColor: t.ink,
+      scaffoldBackgroundColor: t.canvas,
+      canvasColor: t.canvas,
       colorScheme: colorScheme,
       textTheme: _textTheme(t),
       extensions: const [t],
-      appBarTheme: AppBarTheme(
-        backgroundColor: t.ink,
-        foregroundColor: t.paper,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-      ),
-      cardTheme: CardThemeData(color: t.inkRaised, elevation: 0, shape: shape),
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
+      dividerColor: t.divider,
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: t.ink),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: t.inkRaised,
-        shape: shape,
+        backgroundColor: t.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(t.radius)),
+          side: BorderSide(color: t.ink, width: t.borderWidth),
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: t.paper,
+        backgroundColor: t.surface,
         contentTextStyle: TextStyle(
           fontFamily: bodyFont,
           color: t.ink,
-          fontWeight: FontWeight.w500,
-        ),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: t.borderRadius),
-      ),
-      bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor: t.inkRaised,
-        selectedItemColor: t.paper,
-        unselectedItemColor: t.paperMuted,
-        selectedLabelStyle: const TextStyle(
-          fontFamily: bodyFont,
           fontWeight: FontWeight.w700,
         ),
-        type: BottomNavigationBarType.fixed,
+        behavior: SnackBarBehavior.floating,
+        shape: shape,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: t.surface,
+        border: OutlineInputBorder(
+          borderRadius: t.borderRadius,
+          borderSide: BorderSide(color: t.ink, width: t.borderWidth),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: t.borderRadius,
+          borderSide: BorderSide(color: t.ink, width: t.borderWidth),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: t.borderRadius,
+          borderSide: BorderSide(color: t.ink, width: t.borderWidth + 1),
+        ),
       ),
     );
   }

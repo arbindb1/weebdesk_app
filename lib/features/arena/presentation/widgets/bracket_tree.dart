@@ -27,7 +27,7 @@ class BracketTree extends StatelessWidget {
             sizes: [for (final c in columns) c.length],
             nodeWidth: width,
             joint: _joint,
-            color: t.paperMuted,
+            color: t.inkMuted,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,10 +84,10 @@ class _Node extends StatelessWidget {
       alignment: Alignment.centerLeft,
       padding: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
-        color: champion ? t.arena : t.inkRaised,
+        color: champion ? t.arena : t.surface,
         borderRadius: t.borderRadius,
         border: Border.all(
-          color: advanced || champion ? t.arena : t.paperMuted,
+          color: advanced || champion ? t.arena : t.inkMuted,
           width: t.borderWidth,
         ),
       ),
@@ -97,7 +97,7 @@ class _Node extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: context.arcadeText.labelSmall!.copyWith(
           height: 1.1,
-          color: champion ? t.ink : (advanced ? t.paper : t.paperMuted),
+          color: champion ? t.ink : (advanced ? t.ink : t.inkMuted),
         ),
       ),
     );

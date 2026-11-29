@@ -55,13 +55,13 @@ class _MarkSquare extends StatelessWidget {
     final t = context.arcade;
     final (fill, border, icon, iconColor) = switch (mark) {
       GuessMark.correct => (t.dailyDrop, t.dailyDrop, Icons.check_rounded, t.ink),
-      GuessMark.wrong => (t.inkRaised, t.paper, Icons.close_rounded, t.paper),
-      GuessMark.skipped => (t.ink, t.paperMuted, Icons.skip_next_rounded, t.paperMuted),
+      GuessMark.wrong => (t.surface, t.ink, Icons.close_rounded, t.ink),
+      GuessMark.skipped => (t.surface, t.inkMuted, Icons.skip_next_rounded, t.inkMuted),
       GuessMark.unused => (
-        t.inkRaised,
-        t.paperMuted.withValues(alpha: 0.3),
+        t.surface,
+        t.inkMuted.withValues(alpha: 0.3),
         null,
-        t.paperMuted,
+        t.inkMuted,
       ),
     };
 

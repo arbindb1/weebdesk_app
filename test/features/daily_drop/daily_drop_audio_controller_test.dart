@@ -32,6 +32,12 @@ void main() {
       'https://cdn.test/2s.mp3',
       'https://cdn.test/4s.mp3',
     ]);
+    // Each player stops at its clip length, so one full theme can serve all.
+    expect(factory.players.map((p) => p.end), const [
+      Duration(seconds: 1),
+      Duration(seconds: 2),
+      Duration(seconds: 4),
+    ]);
     expect(c.read(dailyDropAudioProvider(puzzle)).loads, everyElement(ClipLoad.ready));
   });
 

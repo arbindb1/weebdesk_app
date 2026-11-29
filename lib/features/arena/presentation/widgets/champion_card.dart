@@ -50,12 +50,12 @@ class ChampionCard extends StatelessWidget {
                 Container(
                   width: 80,
                   decoration: BoxDecoration(
-                    color: t.inkRaised,
+                    color: t.surface,
                     borderRadius: t.borderRadius,
                   ),
                   foregroundDecoration: BoxDecoration(
                     borderRadius: t.borderRadius,
-                    border: Border.all(color: t.arena, width: 3),
+                    border: Border.all(color: t.ink, width: 3),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: art == null
@@ -75,7 +75,7 @@ class ChampionCard extends StatelessWidget {
                       Text(
                         'CHAMPION',
                         style: text.labelMedium!.copyWith(
-                          color: t.arena,
+                          color: t.inkMuted,
                           letterSpacing: 1.6,
                         ),
                       ),

@@ -36,9 +36,9 @@ class _ClueTile extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: t.inkRaised,
+        color: t.surface,
         borderRadius: t.borderRadius,
-        border: Border.all(color: t.paperMuted.withValues(alpha: 0.3), width: t.borderWidth),
+        border: Border.all(color: t.inkMuted.withValues(alpha: 0.3), width: t.borderWidth),
       ),
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -46,7 +46,7 @@ class _ClueTile extends StatelessWidget {
         children: [
           Text(
             clue.label.toUpperCase(),
-            style: text.labelMedium!.copyWith(color: t.dailyDrop, letterSpacing: 1.4),
+            style: text.labelMedium!.copyWith(color: t.inkMuted, letterSpacing: 1.4),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -99,7 +99,7 @@ class _ClueImage extends StatelessWidget {
         ? Transform.scale(scale: clue.zoom, child: image)
         // Fills the character's shape with a flat color.
         : ColorFiltered(
-            colorFilter: ColorFilter.mode(t.paper, BlendMode.srcIn),
+            colorFilter: ColorFilter.mode(t.ink, BlendMode.srcIn),
             child: image,
           );
 
@@ -108,7 +108,7 @@ class _ClueImage extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: 16 / 9,
         child: ColoredBox(
-          color: t.ink,
+          color: t.surface,
           child: Semantics(
             image: true,
             label: zoomed ? 'Zoomed-in frame' : 'Character silhouette',

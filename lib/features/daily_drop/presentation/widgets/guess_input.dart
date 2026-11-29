@@ -39,13 +39,13 @@ class GuessInput extends StatelessWidget {
         if (error != null) ...[
           Row(
             children: [
-              Icon(Icons.error_outline, size: 16, color: t.paper),
+              Icon(Icons.error_outline, size: 16, color: t.ink),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   error!,
                   key: const Key('guess-error'),
-                  style: text.bodySmall!.copyWith(color: t.paper),
+                  style: text.bodySmall!.copyWith(color: t.ink),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),

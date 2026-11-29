@@ -94,7 +94,7 @@ class _GameOverSheetState extends ConsumerState<GameOverSheet> {
         Text(
           'Streak ${run.streak}${run.isNewBest ? ' · New best!' : ''}',
           key: const Key('mal-clash-final-streak'),
-          style: text.titleMedium!.copyWith(color: t.malClash).tabular,
+          style: text.titleMedium!.copyWith(color: t.ink).tabular,
         ),
         const SizedBox(height: 16),
         SizedBox(

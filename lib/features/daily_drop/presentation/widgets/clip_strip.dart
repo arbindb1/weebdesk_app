@@ -70,7 +70,7 @@ class _ClipButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.arcade;
     final filled = current && !locked;
-    final fg = filled ? t.ink : t.paper;
+    final fg = filled ? t.ink : t.ink;
 
     final (VoidCallback? onTap, String action) = locked
         ? (null, 'locked')
@@ -87,10 +87,10 @@ class _ClipButton extends StatelessWidget {
         aspectRatio: 1,
         child: Container(
           decoration: BoxDecoration(
-            color: filled ? t.dailyDrop : t.inkRaised,
+            color: filled ? t.dailyDrop : t.surface,
             borderRadius: t.borderRadius,
             border: Border.all(
-              color: locked ? t.paperMuted.withValues(alpha: 0.3) : t.dailyDrop,
+              color: locked ? t.inkMuted.withValues(alpha: 0.3) : t.dailyDrop,
               width: t.borderWidth,
             ),
           ),

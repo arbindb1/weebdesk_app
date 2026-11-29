@@ -24,19 +24,19 @@ class GuessHistory extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 28,
-                  child: Text('${i + 1}', style: text.labelMedium!.copyWith(color: t.paperMuted).tabular),
+                  child: Text('${i + 1}', style: text.labelMedium!.copyWith(color: t.inkMuted).tabular),
                 ),
                 Icon(
                   guess == kSkipGuess ? Icons.skip_next_rounded : Icons.close_rounded,
                   size: 18,
-                  color: t.paperMuted,
+                  color: t.inkMuted,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     guess == kSkipGuess ? 'Skipped' : guess,
                     style: guess == kSkipGuess
-                        ? text.bodyMedium!.copyWith(color: t.paperMuted)
+                        ? text.bodyMedium!.copyWith(color: t.inkMuted)
                         : text.bodyMedium!.copyWith(decoration: TextDecoration.lineThrough),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

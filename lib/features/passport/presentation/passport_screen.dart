@@ -9,6 +9,7 @@ import '../../../core/sharing/share_card_frame.dart';
 import '../../../core/sharing/share_card_renderer.dart';
 import '../../../core/storage/arcade_state/date_key.dart';
 import '../../../core/ui/arcade_header.dart';
+import '../../../core/ui/arcade_tile.dart';
 import '../application/passport_controller.dart';
 import '../domain/passport_stats.dart';
 import 'widgets/passport_actions.dart';
@@ -122,7 +123,8 @@ class _PassportScreenState extends ConsumerState<PassportScreen> {
   }
 }
 
-/// The export widget itself, scaled to fit.
+/// Compact card in a chunky tile, scaled down only when space is short.
+/// The exported PNG still uses the full 9:16 [ShareCardFrame] layout.
 class _CardPreview extends StatelessWidget {
   const _CardPreview({required this.stats});
 
@@ -130,21 +132,14 @@ class _CardPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.arcade;
     return Center(
-      child: AspectRatio(
-        aspectRatio: 9 / 16,
-        child: DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: BoxDecoration(
-            borderRadius: t.borderRadius,
-            border: Border.all(color: t.dailyDrop, width: t.borderWidth),
-          ),
-          child: ClipRRect(
-            borderRadius: t.borderRadius,
-            child: FittedBox(
-              child: ShareCardFrame(child: PassportCard(stats: stats)),
-            ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ArcadeTile(
+          padding: EdgeInsets.zero,
+          child: SizedBox(
+            width: PassportCard.width,
+            child: PassportCard(stats: stats, compact: true),
           ),
         ),
       ),

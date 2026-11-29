@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
+import '../../../../core/fx/arcade_fx.dart';
 import '../../application/daily_drop_audio_controller.dart';
 import '../../application/daily_drop_controller.dart';
 import '../../domain/daily_drop_round.dart';
@@ -34,12 +34,16 @@ class _PlayViewState extends ConsumerState<PlayView> {
 
   Future<void> _run(Future<GuessOutcome> Function(DailyDropController c) action) async {
     final controller = ref.read(dailyDropControllerProvider.notifier);
+    // Resolved before the await: a finished round replaces this view.
+    final fx = ArcadeFx.of(context);
     final outcome = await action(controller);
     switch (outcome) {
       case GuessOutcome.correct:
-        HapticFeedback.mediumImpact();
-      case GuessOutcome.wrong || GuessOutcome.lost:
-        HapticFeedback.heavyImpact();
+        fx.celebrate(label: 'Nailed it!');
+      case GuessOutcome.wrong:
+        fx.miss(label: 'Not quite');
+      case GuessOutcome.lost:
+        fx.miss(label: 'So close!');
       case GuessOutcome.failed || GuessOutcome.ignored:
         return;
     }
@@ -62,8 +66,8 @@ class _PlayViewState extends ConsumerState<PlayView> {
     final audio = ref.watch(dailyDropAudioProvider(puzzle));
     final audioCtl = ref.read(dailyDropAudioProvider(puzzle).notifier);
     // Guessing waits for the current clip so a load failure never costs a try.
-    final canGuess =
-        !widget.session.submitting && audio.isReady(round.unlockedClipIndex);
+    final canGuess = !widget.session.submitting &&
+        (!round.hasClips || audio.isReady(round.unlockedClipIndex));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -73,19 +77,21 @@ class _PlayViewState extends ConsumerState<PlayView> {
             padding: EdgeInsets.symmetric(horizontal: t.gutter),
             children: [
               Text(
-                'Name the opening',
+                round.hasClips ? 'Name the opening' : 'Name the anime',
                 style: text.displayLarge,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 16),
-              ClipStrip(
-                clips: puzzle.clips,
-                audio: audio,
-                unlockedIndex: round.unlockedClipIndex,
-                onPlay: audioCtl.play,
-                onRetry: audioCtl.retry,
-              ),
+              if (round.hasClips) ...[
+                const SizedBox(height: 16),
+                ClipStrip(
+                  clips: puzzle.clips,
+                  audio: audio,
+                  unlockedIndex: round.unlockedClipIndex,
+                  onPlay: audioCtl.play,
+                  onRetry: audioCtl.retry,
+                ),
+              ],
               if (round.revealedClues.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 CluePanel(clues: round.revealedClues),

@@ -1,57 +1,40 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../domain/trope_prompt.dart';
+import '../../../core/network/dio_client.dart';
+import '../../../core/network/json.dart';
+import '../domain/scan_character.dart';
+import '../domain/scan_result.dart';
 
-/// Stubbed trope prompt source; swap for a Dio-backed call once the
-/// backend endpoint exists.
+/// Red Flag Scanner API. `X-Guest-UUID` is attached by [dioClientProvider].
 class RedFlagRepository {
-  static const List<TropePrompt> _prompts = [
-    TropePrompt(
-      id: 'harem-indecision',
-      animeTitle: 'Generic Harem Anime',
-      description:
-          'Lead can never commit to any love interest across 3 seasons.',
-      isRedFlag: true,
-    ),
-    TropePrompt(
-      id: 'found-family',
-      animeTitle: 'Slice of Life Classic',
-      description: 'Side characters slowly become a found family.',
-      isRedFlag: false,
-    ),
-    TropePrompt(
-      id: 'possessive-childhood-friend',
-      animeTitle: 'School Drama',
-      description:
-          'Childhood friend monitors who the protagonist talks to.',
-      isRedFlag: true,
-    ),
-    TropePrompt(
-      id: 'mentor-sacrifice',
-      animeTitle: 'Shonen Battle Series',
-      description: 'Mentor sacrifices themselves to motivate the hero.',
-      isRedFlag: false,
-    ),
-    TropePrompt(
-      id: 'gaslighting-rival',
-      animeTitle: 'Psychological Thriller',
-      description: 'Rival rewrites events to make the lead doubt reality.',
-      isRedFlag: true,
-    ),
-    TropePrompt(
-      id: 'rival-to-friend',
-      animeTitle: 'Sports Anime',
-      description: 'Rival grows into a genuine training partner over time.',
-      isRedFlag: false,
-    ),
-  ];
+  RedFlagRepository(this._dio);
 
-  List<TropePrompt> fetchPrompts() {
-    final shuffled = [..._prompts]..shuffle();
-    return shuffled;
+  static const String _base = '/api/v1/arcade/red-flag';
+  static const String charactersPath = '$_base/characters';
+  static const String scanPath = '$_base/scan';
+
+  final Dio _dio;
+
+  /// The server currently ignores `search` and returns a random handful, so
+  /// callers must also filter what they get back.
+  Future<List<ScanCharacter>> fetchCharacters({String search = ''}) async {
+    final response = await _dio.get<Json>(
+      charactersPath,
+      queryParameters: {if (search.isNotEmpty) 'search': search},
+    );
+    return dataList(response.data).map(ScanCharacter.fromJson).toList();
+  }
+
+  Future<ScanResult> scan(List<int> characterIds) async {
+    final response = await _dio.post<Json>(
+      scanPath,
+      data: {'character_ids': characterIds},
+    );
+    return ScanResult.fromJson(dataObject(response.data));
   }
 }
 
 final redFlagRepositoryProvider = Provider<RedFlagRepository>((ref) {
-  return RedFlagRepository();
+  return RedFlagRepository(ref.watch(dioClientProvider));
 });

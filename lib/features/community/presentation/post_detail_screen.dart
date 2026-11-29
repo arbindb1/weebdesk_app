@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/arcade_theme.dart';
 import '../../../core/auth/application/auth_controller.dart';
-import '../../../core/ui/arcade_button.dart';
+import '../../../core/ui/arcade_error_card.dart';
 import '../../../core/ui/arcade_icon_tile.dart';
 import '../../../core/ui/arcade_screen_header.dart';
 import '../../../core/ui/arcade_sheet.dart';
@@ -199,16 +199,13 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                   if (post != null) ..._postBody(post),
                   if (state.isLoading && state.comments.isEmpty)
                     const Center(child: CircularProgressIndicator())
-                  else if (state.error != null) ...[
-                    Text(state.error!, textAlign: TextAlign.center),
-                    const SizedBox(height: 12),
-                    ArcadeButton(
-                      label: 'Retry',
+                  else if (state.error != null)
+                    ArcadeErrorCard(
+                      message: state.error!,
                       accent: t.tierList,
-                      variant: ArcadeButtonVariant.outline,
-                      onPressed: _comments.load,
-                    ),
-                  ] else if (state.comments.isEmpty)
+                      onRetry: _comments.load,
+                    )
+                  else if (state.comments.isEmpty)
                     const Text('No comments yet. Be the first!'),
                   for (final comment in state.comments)
                     CommentTile(

@@ -4,8 +4,9 @@ import 'package:just_audio/just_audio.dart';
 
 /// One opening-theme clip. Behind an interface so tests can count disposals.
 abstract interface class ClipPlayer {
-  /// Buffers [url]. Completes once the clip can play.
-  Future<void> load(String url);
+  /// Buffers [url]. Completes once the clip can play. Playback stops at
+  /// [end], so a full opening theme can serve as a 1s/2s/4s clip.
+  Future<void> load(String url, {Duration? end});
 
   /// Restarts from zero. Returns without waiting for playback to end.
   void replay();
@@ -20,20 +21,31 @@ abstract interface class ClipPlayer {
 
 typedef ClipPlayerFactory = ClipPlayer Function();
 
-/// `just_audio` implementation. Uses a locally cached file when one exists
-/// and streams only on a cache miss.
+/// `just_audio` implementation.
+///
+/// With [end]: streams and clips (only the first seconds are fetched).
+/// Without: uses a locally cached file when one exists, streaming on a miss.
 class JustAudioClipPlayer implements ClipPlayer {
   final AudioPlayer _player = AudioPlayer();
 
   @override
-  Future<void> load(String url) async {
+  Future<void> load(String url, {Duration? end}) async {
     final uri = Uri.parse(url);
-    // The lock-caching source writes to disk; unsupported on web. It is the
-    // only built-in cache-then-stream source in just_audio, hence the ignore.
-    final source = kIsWeb
-        ? AudioSource.uri(uri)
-        // ignore: experimental_member_use
-        : LockCachingAudioSource(uri);
+    final AudioSource source;
+    if (end != null) {
+      source = ClippingAudioSource(
+        child: AudioSource.uri(uri),
+        start: Duration.zero,
+        end: end,
+      );
+    } else if (kIsWeb) {
+      source = AudioSource.uri(uri);
+    } else {
+      // The lock-caching source writes to disk; unsupported on web. It is the
+      // only built-in cache-then-stream source in just_audio, hence the ignore.
+      // ignore: experimental_member_use
+      source = LockCachingAudioSource(uri);
+    }
     await _player.setAudioSource(source, preload: true);
   }
 

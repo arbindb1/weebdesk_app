@@ -128,7 +128,7 @@ class _CardPreview extends StatelessWidget {
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(
             borderRadius: t.borderRadius,
-            border: Border.all(color: t.dailyDrop, width: t.borderWidth),
+            border: Border.all(color: t.ink, width: t.borderWidth),
           ),
           child: ClipRRect(
             borderRadius: t.borderRadius,

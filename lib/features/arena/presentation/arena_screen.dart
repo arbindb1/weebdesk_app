@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/arcade_theme.dart';
+import '../../../core/fx/arcade_fx.dart';
 import '../../../core/ui/arcade_screen_header.dart';
 import '../application/arena_controller.dart';
 import '../application/arena_run_state.dart';
@@ -22,9 +22,9 @@ class ArenaScreen extends ConsumerWidget {
     ref.listen(arenaControllerProvider, (previous, next) {
       if (previous?.phase == next.phase) return;
       if (next.phase == ArenaPhase.advancing) {
-        HapticFeedback.mediumImpact();
+        ArcadeFx.hit(context, label: 'Advances!');
       } else if (next.phase == ArenaPhase.champion) {
-        HapticFeedback.heavyImpact();
+        ArcadeFx.celebrate(context, label: 'Champion!');
       }
     });
 

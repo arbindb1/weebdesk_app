@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'date_key.dart';
 
 /// Current on-disk schema version.
-const int kArcadeSchemaVersion = 1;
+const int kArcadeSchemaVersion = 2;
 
 enum DailyDropStatus { playing, won, lost }
 
@@ -150,6 +150,79 @@ class RedFlagState {
   };
 }
 
+/// Generic progress for arcade modes added after v1, keyed by mode id in
+/// [ArcadeState.bonusModes]. New modes need no schema bump.
+@immutable
+class BonusModeState {
+  const BonusModeState({
+    this.plays = 0,
+    this.streak = 0,
+    this.bestStreak = 0,
+    this.highScore = 0,
+    this.lastCompletedDateKey,
+  });
+
+  factory BonusModeState.fromJson(Map<String, Object?> json) => BonusModeState(
+    plays: _int(json['plays']),
+    streak: _int(json['streak']),
+    bestStreak: _int(json['bestStreak']),
+    highScore: _int(json['highScore']),
+    lastCompletedDateKey: _str(json['lastCompletedDateKey']),
+  );
+
+  final int plays;
+
+  /// Consecutive local days with at least one completion.
+  final int streak;
+  final int bestStreak;
+  final int highScore;
+
+  /// Daily completion key (`yyyy-MM-dd`, local).
+  final String? lastCompletedDateKey;
+
+  bool completedOn(DateTime now) => lastCompletedDateKey == dateKeyOf(now);
+
+  /// Records one finished run. Same day keeps the streak; yesterday extends
+  /// it; a gap restarts at 1; a clock rollback grants no streak.
+  BonusModeState completed(DateTime now, {int? score}) {
+    final today = dateKeyOf(now);
+    final last = lastCompletedDateKey;
+    final rolledBack = last != null && today.compareTo(last) < 0;
+    final nextStreak = rolledBack || last == today
+        ? streak
+        : (last == yesterdayKeyOf(now) ? streak + 1 : 1);
+    final s = score ?? 0;
+    return BonusModeState(
+      plays: plays + 1,
+      streak: nextStreak,
+      bestStreak: nextStreak > bestStreak ? nextStreak : bestStreak,
+      highScore: s > highScore ? s : highScore,
+      lastCompletedDateKey: rolledBack ? last : today,
+    );
+  }
+
+  /// Zeroes the streak once a full day was missed.
+  BonusModeState rolledOver(DateTime now) {
+    final last = lastCompletedDateKey;
+    if (streak == 0 || last == null) return this;
+    if (last.compareTo(yesterdayKeyOf(now)) >= 0) return this;
+    return BonusModeState(
+      plays: plays,
+      bestStreak: bestStreak,
+      highScore: highScore,
+      lastCompletedDateKey: last,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'plays': plays,
+    'streak': streak,
+    'bestStreak': bestStreak,
+    'highScore': highScore,
+    'lastCompletedDateKey': lastCompletedDateKey,
+  };
+}
+
 @immutable
 class PassportState {
   const PassportState({this.unlocked = false, this.unlockedAt});
@@ -178,6 +251,7 @@ class ArcadeState {
     this.arena = const ArenaState(),
     this.redFlag = const RedFlagState(),
     this.passport = const PassportState(),
+    this.bonusModes = const {},
   });
 
   factory ArcadeState.fromJson(Map<String, Object?> json) => ArcadeState(
@@ -187,6 +261,10 @@ class ArcadeState {
     arena: ArenaState.fromJson(_map(json['arena'])),
     redFlag: RedFlagState.fromJson(_map(json['redFlag'])),
     passport: PassportState.fromJson(_map(json['passport'])),
+    bonusModes: Map.unmodifiable({
+      for (final e in _map(json['bonusModes']).entries)
+        e.key: BonusModeState.fromJson(_map(e.value)),
+    }),
   );
 
   final int schemaVersion;
@@ -196,6 +274,12 @@ class ArcadeState {
   final RedFlagState redFlag;
   final PassportState passport;
 
+  /// Progress for post-v1 modes, keyed by mode id (e.g. `blindRank`).
+  final Map<String, BonusModeState> bonusModes;
+
+  BonusModeState bonus(String modeId) =>
+      bonusModes[modeId] ?? const BonusModeState();
+
   Map<String, Object?> toJson() => {
     'schemaVersion': schemaVersion,
     'dailyDrop': dailyDrop.toJson(),
@@ -203,6 +287,7 @@ class ArcadeState {
     'arena': arena.toJson(),
     'redFlag': redFlag.toJson(),
     'passport': passport.toJson(),
+    'bonusModes': {for (final e in bonusModes.entries) e.key: e.value.toJson()},
   };
 
   // ---- Derived ----
@@ -234,6 +319,7 @@ class ArcadeState {
     ArenaState? arena,
     RedFlagState? redFlag,
     PassportState? passport,
+    Map<String, BonusModeState>? bonusModes,
   }) {
     return ArcadeState(
       schemaVersion: schemaVersion,
@@ -242,6 +328,7 @@ class ArcadeState {
       arena: arena ?? this.arena,
       redFlag: redFlag ?? this.redFlag,
       passport: passport ?? this.passport,
+      bonusModes: bonusModes ?? this.bonusModes,
     );
   }
 
@@ -250,7 +337,9 @@ class ArcadeState {
   ArcadeState rolledOver(DateTime now) {
     if (isClockRolledBack(now)) return this;
     final today = dateKeyOf(now);
-    var daily = dailyDrop.dateKey == today ? dailyDrop : dailyDrop.startDay(today);
+    var daily = dailyDrop.dateKey == today
+        ? dailyDrop
+        : dailyDrop.startDay(today);
 
     final lastWin = daily.lastWinDateKey;
     if (daily.streak > 0 &&
@@ -258,7 +347,18 @@ class ArcadeState {
         lastWin.compareTo(yesterdayKeyOf(now)) < 0) {
       daily = daily.copyWith(streak: 0);
     }
-    return identical(daily, dailyDrop) ? this : _with(dailyDrop: daily);
+
+    final bonus = {
+      for (final e in bonusModes.entries) e.key: e.value.rolledOver(now),
+    };
+    final bonusChanged = bonus.entries.any(
+      (e) => !identical(e.value, bonusModes[e.key]),
+    );
+    if (identical(daily, dailyDrop) && !bonusChanged) return this;
+    return _with(
+      dailyDrop: daily,
+      bonusModes: bonusChanged ? Map.unmodifiable(bonus) : null,
+    );
   }
 
   ArcadeState withDailyPuzzle(String puzzleId) {
@@ -292,7 +392,9 @@ class ArcadeState {
       dailyDrop: dailyDrop.copyWith(
         status: DailyDropStatus.won,
         streak: streak,
-        bestStreak: streak > dailyDrop.bestStreak ? streak : dailyDrop.bestStreak,
+        bestStreak: streak > dailyDrop.bestStreak
+            ? streak
+            : dailyDrop.bestStreak,
         lastWinDateKey: today,
       ),
     );
@@ -303,11 +405,20 @@ class ArcadeState {
     return _with(malClash: MalClashState(highScore: score));
   }
 
-  ArcadeState withArenaChampion(String championId, DateTime now) =>
-      _with(arena: ArenaState(championId: championId, decidedAt: now));
+  ArcadeState withArenaChampion(String championId, DateTime now) => _with(
+    arena: ArenaState(championId: championId, decidedAt: now),
+  );
 
-  ArcadeState withRedFlagResult(String archetypeId, DateTime now) =>
-      _with(redFlag: RedFlagState(archetypeId: archetypeId, diagnosedAt: now));
+  ArcadeState withRedFlagResult(String archetypeId, DateTime now) => _with(
+    redFlag: RedFlagState(archetypeId: archetypeId, diagnosedAt: now),
+  );
+
+  ArcadeState withBonusRun(String modeId, DateTime now, {int? score}) => _with(
+    bonusModes: Map.unmodifiable({
+      ...bonusModes,
+      modeId: bonus(modeId).completed(now, score: score),
+    }),
+  );
 
   /// Unlocks the passport once every stamp is earned. Never re-locks.
   ArcadeState withPassportEvaluated(DateTime now) {

@@ -38,6 +38,7 @@ class FakeClipPlayer implements ClipPlayer {
   final _audible = StreamController<bool>.broadcast();
 
   String? url;
+  Duration? end;
   int loads = 0;
   int replays = 0;
   int pauses = 0;
@@ -46,9 +47,10 @@ class FakeClipPlayer implements ClipPlayer {
   bool get hasListener => _audible.hasListener;
 
   @override
-  Future<void> load(String url) async {
+  Future<void> load(String url, {Duration? end}) async {
     loads++;
     this.url = url;
+    this.end = end;
     await gate?.future;
     if (failLoad) throw Exception('load failed');
   }

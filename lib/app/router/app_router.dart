@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/fx/arcade_fx.dart';
+import '../../core/ui/arcade_nav_bar.dart';
+
 import '../../features/arcade/presentation/arcade_home_screen.dart';
 import '../../features/arena/presentation/arena_screen.dart';
+import '../../features/blind_rank/presentation/blind_rank_screen.dart';
 import '../../features/community/presentation/community_feed_screen.dart';
 import '../../features/community/presentation/post_detail_screen.dart';
 import '../../features/daily_drop/presentation/daily_drop_screen.dart';
@@ -43,6 +47,10 @@ final appRouter = GoRouter(
                 GoRoute(
                   path: 'tier-list',
                   builder: (context, state) => const TierListScreen(),
+                ),
+                GoRoute(
+                  path: 'blind-rank',
+                  builder: (context, state) => const BlindRankScreen(),
                 ),
               ],
             ),
@@ -86,24 +94,27 @@ class _AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: BottomNavigationBar(
+      body: ArcadeFxScope(child: navigationShell),
+      bottomNavigationBar: ArcadeNavBar(
         currentIndex: navigationShell.currentIndex,
         onTap: (index) => navigationShell.goBranch(
           index,
           initialLocation: index == navigationShell.currentIndex,
         ),
         items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.sports_esports_outlined),
+          ArcadeNavItem(
+            icon: Icons.sports_esports_outlined,
+            activeIcon: Icons.sports_esports,
             label: 'Arcade',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.forum_outlined),
+          ArcadeNavItem(
+            icon: Icons.forum_outlined,
+            activeIcon: Icons.forum,
             label: 'Community',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.badge_outlined),
+          ArcadeNavItem(
+            icon: Icons.badge_outlined,
+            activeIcon: Icons.badge,
             label: 'Passport',
           ),
         ],

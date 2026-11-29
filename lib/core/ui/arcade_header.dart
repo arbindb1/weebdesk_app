@@ -40,7 +40,7 @@ class ArcadeHeader extends StatelessWidget {
                 if (eyebrow != null) ...[
                   Text(
                     eyebrow!.toUpperCase(),
-                    style: text.labelMedium!.copyWith(color: accent, letterSpacing: 1.6),
+                    style: text.labelMedium!.copyWith(color: context.arcade.inkMuted, letterSpacing: 1.6),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

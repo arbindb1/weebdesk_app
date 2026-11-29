@@ -13,10 +13,9 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: AniRankApp()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Arcade'), findsWidgets);
+    expect(find.text('ARCADE'), findsWidgets);
     expect(find.text('DAILY DROP'), findsOneWidget);
     expect(find.text('MAL CLASH'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('RED FLAG SCANNER'), 200);
     expect(find.text('RED FLAG SCANNER'), findsOneWidget);
   });
 }

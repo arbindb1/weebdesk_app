@@ -140,7 +140,7 @@ void main() {
           imageSharerProvider.overrideWithValue(export),
         ],
         child: MaterialApp(
-          theme: ArcadeTheme.dark,
+          theme: ArcadeTheme.light,
           home: const MalClashScreen(),
         ),
       ),

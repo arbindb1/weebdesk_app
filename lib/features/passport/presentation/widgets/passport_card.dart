@@ -6,12 +6,18 @@ import '../../domain/passport_stats.dart';
 import 'passport_stamp_row.dart';
 import 'passport_stat_block.dart';
 
-/// Combined Otaku Passport. Pure: renders [stats] only. Designed for the
-/// 360x640 [ShareCardFrame]; wrap in one for preview or export.
+/// Combined Otaku Passport. Pure: renders [stats] only.
+///
+/// Default: fills the 360x640 [ShareCardFrame] for export.
+/// [compact]: content-height card at 360 wide for on-screen preview, without
+/// the story-band padding.
 class PassportCard extends StatelessWidget {
-  const PassportCard({super.key, required this.stats});
+  const PassportCard({super.key, required this.stats, this.compact = false});
+
+  static const double width = 360;
 
   final PassportStats stats;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -20,12 +26,13 @@ class PassportCard extends StatelessWidget {
 
     return Padding(
       key: const Key('passport-card'),
-      padding: ShareCardFrame.contentPadding,
+      padding: compact ? const EdgeInsets.all(24) : ShareCardFrame.contentPadding,
       child: Column(
+        mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _CardMasthead(stats: stats),
-          const Spacer(),
+          if (compact) const SizedBox(height: 28) else const Spacer(),
           Text(
             stats.displayName.toUpperCase(),
             style: text.displayLarge,
@@ -36,7 +43,7 @@ class PassportCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '#${stats.guestCode}  ·  ${stats.rankTitle.toUpperCase()}',
-            style: text.labelMedium!.copyWith(color: t.dailyDrop, letterSpacing: 1.2).tabular,
+            style: text.labelMedium!.copyWith(color: t.inkMuted, letterSpacing: 1.2).tabular,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -76,14 +83,14 @@ class _CardMasthead extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: stats.unlocked ? t.dailyDrop : t.ink,
+            color: stats.unlocked ? t.dailyDrop : t.surface,
             borderRadius: t.borderRadius,
-            border: Border.all(color: t.dailyDrop, width: t.borderWidth),
+            border: Border.all(color: t.ink, width: t.borderWidth),
           ),
           child: Text(
             status,
             style: text.labelMedium!
-                .copyWith(color: stats.unlocked ? t.ink : t.dailyDrop)
+                .copyWith(color: t.ink)
                 .tabular,
           ),
         ),

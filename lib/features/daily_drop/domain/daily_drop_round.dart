@@ -38,8 +38,11 @@ class DailyDropRound {
   /// Each wrong guess unlocks the next clip, then the next clue.
   int get _revealLevel => isFinished ? 1 << 20 : wrongCount;
 
+  bool get hasClips => puzzle.clips.isNotEmpty;
+
+  /// 0 when the puzzle has no clips; callers check [hasClips].
   int get unlockedClipIndex =>
-      _revealLevel.clamp(0, puzzle.clips.length - 1);
+      hasClips ? _revealLevel.clamp(0, puzzle.clips.length - 1) : 0;
 
   int get revealedClueCount =>
       (_revealLevel - (puzzle.clips.length - 1)).clamp(0, puzzle.clues.length);

@@ -52,8 +52,8 @@ class StatCompareCard extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                t.ink.withValues(alpha: 0.35),
-                t.ink.withValues(alpha: 0.92),
+                t.surface.withValues(alpha: 0.2),
+                t.surface.withValues(alpha: 0.94),
               ],
             ),
           ),
@@ -146,8 +146,8 @@ class _Cover extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.arcade;
     final fallback = ColoredBox(
-      color: t.inkRaised,
-      child: Icon(Icons.image_not_supported_outlined, color: t.paperMuted),
+      color: t.surface,
+      child: Icon(Icons.image_not_supported_outlined, color: t.inkMuted),
     );
     final url = this.url;
     if (url == null) return fallback;
@@ -157,7 +157,7 @@ class _Cover extends StatelessWidget {
       fit: BoxFit.cover,
       // Cover art is portrait; keep faces in the wide crop.
       alignment: const Alignment(0, -0.4),
-      placeholder: (_, _) => ColoredBox(color: t.inkRaised),
+      placeholder: (_, _) => ColoredBox(color: t.surface),
       errorWidget: (_, _, _) => fallback,
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
+import '../../../../core/fx/combo_flame.dart';
 
 /// Live run length, with the personal best underneath.
 class StreakCounter extends StatelessWidget {
@@ -30,10 +31,11 @@ class StreakCounter extends StatelessWidget {
             child: Text(
               '$streak',
               key: ValueKey(streak),
-              style: text.headlineMedium!.copyWith(color: t.malClash).tabular,
+              style: text.headlineMedium!.copyWith(color: t.ink).tabular,
             ),
           ),
           Text('BEST $best', style: text.labelSmall!.tabular),
+          ComboFlame(combo: streak),
         ],
       ),
     );

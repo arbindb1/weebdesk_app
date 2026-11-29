@@ -35,7 +35,7 @@ class RoundIndicator extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: match.winnerId != null ? t.arena : null,
                     border: Border.all(
-                      color: i == run.matchIndex ? t.arena : t.paperMuted,
+                      color: i == run.matchIndex ? t.arena : t.inkMuted,
                     ),
                   ),
                 ),

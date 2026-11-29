@@ -46,6 +46,10 @@ class ArcadeStateController extends Notifier<ArcadeState> {
   Future<void> crownArenaChampion(String championId) =>
       _commit((s, now) => s.withArenaChampion(championId, now));
 
+  /// Records a finished run of a post-v1 mode (see [ArcadeState.bonusModes]).
+  Future<void> recordBonusRun(String modeId, {int? score}) =>
+      _commit((s, now) => s.withBonusRun(modeId, now, score: score));
+
   Future<void> saveRedFlagResult(String archetypeId) =>
       _commit((s, now) => s.withRedFlagResult(archetypeId, now));
 }

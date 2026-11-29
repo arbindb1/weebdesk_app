@@ -70,7 +70,7 @@ class PostCard extends ConsumerWidget {
                       Icon(
                         Icons.chat_bubble_outline,
                         size: 16,
-                        color: context.arcade.paperMuted,
+                        color: context.arcade.inkMuted,
                       ),
                       const SizedBox(width: 4),
                       Text('${post.commentCount}', style: text.labelMedium),

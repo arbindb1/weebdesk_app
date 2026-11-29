@@ -22,7 +22,7 @@ class UnrankedPool extends StatelessWidget {
         height: 88,
         width: double.infinity,
         padding: const EdgeInsets.all(8),
-        color: t.inkRaised,
+        color: t.surface,
         child: items.isEmpty
             ? const Center(child: Text('Drag anime here to unrank'))
             : SingleChildScrollView(

@@ -26,7 +26,7 @@ class ArcadeIconTile extends StatelessWidget {
       enabled: onTap != null,
       onTap: onTap,
       padding: const EdgeInsets.all(11),
-      child: Icon(icon, size: 24, color: context.arcade.paper),
+      child: Icon(icon, size: 24, color: context.arcade.ink),
     );
   }
 }

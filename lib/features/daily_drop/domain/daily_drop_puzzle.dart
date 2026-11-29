@@ -90,11 +90,14 @@ class DailyDropPuzzle {
     final clips =
         (json['clips'] as List).cast<Json>().map(DropClip.fromJson).toList()
           ..sort((a, b) => a.durationMs.compareTo(b.durationMs));
-    if (clips.isEmpty) throw const FormatException('Puzzle has no clips');
     final clues = ((json['clues'] as List?) ?? const [])
         .cast<Json>()
         .map(DropClue.fromJson)
         .toList();
+    // No clips means a picture/text-clue puzzle; it still needs something.
+    if (clips.isEmpty && clues.isEmpty) {
+      throw const FormatException('Puzzle has no clips or clues');
+    }
     final fallbackMax = clips.length + clues.length;
     return DailyDropPuzzle(
       id: '${json['id']}',

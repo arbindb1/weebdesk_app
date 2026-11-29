@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/arcade_theme.dart';
 import '../../../core/auth/presentation/auth_gate.dart';
 import '../../../core/ui/arcade_button.dart';
+import '../../../core/ui/arcade_error_card.dart';
 import '../../../core/ui/arcade_icon_tile.dart';
 import '../../../core/ui/arcade_screen_header.dart';
 import '../../../core/ui/arcade_sheet.dart';
@@ -84,21 +85,10 @@ class TierListScreen extends ConsumerWidget {
               const Expanded(child: Center(child: CircularProgressIndicator()))
             else if (state.error != null)
               Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.all(t.gutter),
-                    child: Column(
-                      children: [
-                        Text(state.error!, textAlign: TextAlign.center),
-                        const SizedBox(height: 16),
-                        ArcadeButton(
-                          label: 'Retry',
-                          accent: accent,
-                          onPressed: controller.reset,
-                        ),
-                      ],
-                    ),
-                  ),
+                child: ArcadeErrorView(
+                  message: state.error!,
+                  accent: accent,
+                  onRetry: controller.reset,
                 ),
               )
             else ...[

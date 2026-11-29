@@ -69,7 +69,7 @@ void main() {
         imageSaverProvider.overrideWithValue(saver),
         imageSharerProvider.overrideWithValue(sharer),
       ],
-      child: MaterialApp(theme: ArcadeTheme.dark, home: const PassportScreen()),
+      child: MaterialApp(theme: ArcadeTheme.light, home: const PassportScreen()),
     );
   }
 
@@ -86,7 +86,6 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byKey(const Key('passport-card')), findsOneWidget);
       expect(find.text('0/4 STAMPS'), findsOneWidget);
-      expect(find.byKey(const Key('share-watermark')), findsOneWidget);
     });
   }
 

@@ -24,7 +24,7 @@ void main() {
   });
 
   Widget wrap(Widget child) => MaterialApp(
-    theme: ArcadeTheme.dark,
+    theme: ArcadeTheme.light,
     home: Scaffold(body: Center(child: child)),
   );
 
@@ -71,7 +71,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(platformCalls.where((c) => c.method == 'HapticFeedback.vibrate'), isEmpty);
-    expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 0.4);
+    expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 1.0);
+    final box = tester.widget<Container>(
+      find.descendant(of: find.byType(ArcadeButton), matching: find.byType(Container)).first,
+    );
+    expect((box.decoration! as BoxDecoration).boxShadow, isNull);
   });
 
   testWidgets('button meets 48x48 minimum hit area', (tester) async {

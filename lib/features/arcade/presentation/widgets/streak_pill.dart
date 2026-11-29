@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
 
-/// Live daily streak badge.
+/// Live daily streak badge: white pill, ink outline, hard shadow.
 class StreakPill extends StatelessWidget {
   const StreakPill({super.key, required this.streak});
 
@@ -12,27 +12,32 @@ class StreakPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.arcade;
     final active = streak > 0;
-    final color = active ? t.dailyDrop : t.paperMuted;
 
     return Semantics(
       label: '$streak day streak',
       excludeSemantics: true,
       child: Container(
         key: const Key('streak-pill'),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        margin: EdgeInsets.only(right: t.offset, bottom: t.offset),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: active ? t.dailyDrop.withValues(alpha: 0.12) : t.inkRaised,
+          color: t.surface,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: color, width: t.borderWidth),
+          border: t.outline,
+          boxShadow: t.hardShadow,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.local_fire_department_rounded, size: 16, color: color),
+            Icon(
+              Icons.local_fire_department_rounded,
+              size: 22,
+              color: active ? t.arena : t.inkMuted,
+            ),
             const SizedBox(width: 4),
             Text(
               '$streak DAY${streak == 1 ? '' : 'S'}',
-              style: context.arcadeText.labelMedium!.copyWith(color: color).tabular,
+              style: context.arcadeText.labelLarge!.tabular,
               maxLines: 1,
             ),
           ],

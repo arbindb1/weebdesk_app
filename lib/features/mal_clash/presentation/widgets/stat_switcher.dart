@@ -59,16 +59,16 @@ class _Segment extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 6),
         decoration: BoxDecoration(
-          color: selected ? t.malClash : t.ink,
+          color: selected ? t.malClash : t.surface,
           borderRadius: t.borderRadius,
-          border: Border.all(color: t.malClash, width: t.borderWidth),
+          border: Border.all(color: t.ink, width: t.borderWidth),
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
             stat.label.toUpperCase(),
             style: context.arcadeText.labelMedium!.copyWith(
-              color: selected ? t.ink : t.malClash,
+              color: t.ink,
             ),
           ),
         ),

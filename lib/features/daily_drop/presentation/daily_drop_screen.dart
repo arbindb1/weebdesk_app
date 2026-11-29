@@ -5,7 +5,7 @@ import '../../../app/theme/arcade_theme.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/storage/arcade_state/arcade_state.dart';
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
-import '../../../core/ui/arcade_button.dart';
+import '../../../core/ui/arcade_error_card.dart';
 import '../../../core/ui/arcade_screen_header.dart';
 import '../application/daily_drop_controller.dart';
 import '../domain/daily_drop_result.dart';
@@ -47,8 +47,10 @@ class _DailyDropBody extends ConsumerWidget {
 
     return switch (async) {
       AsyncData(:final value) => _content(value, progress),
-      AsyncError(:final error) => _LoadError(
+      AsyncError(:final error) => ArcadeErrorView(
         message: apiErrorMessage(error),
+        accent: context.arcade.dailyDrop,
+        retryKey: const Key('daily-drop-retry'),
         onRetry: () => ref.invalidate(dailyDropControllerProvider),
       ),
       _ => Center(
@@ -68,39 +70,5 @@ class _DailyDropBody extends ConsumerWidget {
       );
     }
     return PlayView(round: round, session: session);
-  }
-}
-
-class _LoadError extends StatelessWidget {
-  const _LoadError({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.arcade;
-    return Padding(
-      padding: EdgeInsets.all(t.gutter),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: context.arcadeText.bodyMedium,
-          ),
-          const SizedBox(height: 16),
-          ArcadeButton(
-            key: const Key('daily-drop-retry'),
-            label: 'Retry',
-            icon: Icons.refresh_rounded,
-            accent: t.dailyDrop,
-            onPressed: onRetry,
-          ),
-        ],
-      ),
-    );
   }
 }

@@ -16,7 +16,7 @@ class StatValue extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.arcade;
     final style = context.arcadeText.displayLarge!
-        .copyWith(color: t.malClash)
+        .copyWith(color: t.ink)
         .tabular;
     final value = this.value;
     if (value == null) return Text('?', style: style);

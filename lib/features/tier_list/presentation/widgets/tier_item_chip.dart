@@ -59,7 +59,7 @@ class _ChipContent extends StatelessWidget {
       width: 64,
       height: 64,
       margin: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: t.ink, borderRadius: t.borderRadius),
+      decoration: BoxDecoration(color: t.surface, borderRadius: t.borderRadius),
       clipBehavior: Clip.antiAlias,
       child: url == null
           ? title

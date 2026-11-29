@@ -44,13 +44,15 @@ class PassportProgressTile extends StatelessWidget {
               ),
               Icon(
                 unlocked ? Icons.verified_rounded : Icons.arrow_forward_rounded,
-                color: accent,
+                color: t.ink,
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
-            unlocked ? 'Unlocked. Share your card.' : 'Clear modes to stamp your Otaku Passport.',
+            unlocked
+                ? 'Unlocked. Share your card.'
+                : 'Clear modes to stamp your Otaku Passport.',
             style: text.bodySmall,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -64,9 +66,9 @@ class PassportProgressTile extends StatelessWidget {
                   child: Container(
                     height: 6,
                     decoration: BoxDecoration(
-                      color: i < progress ? accent : t.ink,
+                      color: i < progress ? accent : t.divider,
                       borderRadius: BorderRadius.circular(2),
-                      border: Border.all(color: accent.withValues(alpha: 0.5)),
+                      border: Border.all(color: t.ink),
                     ),
                   ),
                 ),

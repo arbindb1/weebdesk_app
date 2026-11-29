@@ -9,11 +9,15 @@ class ArcadePressable extends StatefulWidget {
     required this.child,
     required this.semanticLabel,
     this.onTap,
+    this.dimWhenDisabled = true,
   });
 
   final Widget child;
   final String semanticLabel;
   final VoidCallback? onTap;
+
+  /// False when the child draws its own disabled look.
+  final bool dimWhenDisabled;
 
   static const double pressedScale = 0.96;
   static const Duration downDuration = Duration(milliseconds: 80);
@@ -70,7 +74,7 @@ class _ArcadePressableState extends State<ArcadePressable> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             child: Opacity(
-              opacity: _enabled ? 1 : 0.4,
+              opacity: _enabled || !widget.dimWhenDisabled ? 1 : 0.4,
               child: AnimatedScale(
                 scale: scale,
                 duration: reduceMotion

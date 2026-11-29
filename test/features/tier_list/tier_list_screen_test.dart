@@ -15,7 +15,7 @@ const _publish = 'POST /api/v1/tier-lists';
 
 Widget _wrap(FakeApi api) => ProviderScope(
   overrides: api.overrides,
-  child: MaterialApp(theme: ArcadeTheme.dark, home: const TierListScreen()),
+  child: MaterialApp(theme: ArcadeTheme.light, home: const TierListScreen()),
 );
 
 Finder _item(int id) => find.byKey(Key('tier-item-$id'));

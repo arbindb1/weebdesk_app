@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/arcade_theme.dart';
 import '../../../core/auth/application/auth_controller.dart';
 import '../../../core/ui/arcade_button.dart';
+import '../../../core/ui/arcade_error_card.dart';
 import '../../../core/ui/arcade_icon_tile.dart';
 import '../../../core/ui/arcade_screen_header.dart';
 import '../application/community_feed_controller.dart';
@@ -53,25 +54,22 @@ class CommunityFeedScreen extends ConsumerWidget {
                       child: ListView(
                         key: const Key('community-feed-list'),
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: EdgeInsets.symmetric(horizontal: t.gutter),
+                        padding: EdgeInsets.fromLTRB(t.gutter, 16, t.gutter, 0),
                         children: [
                           for (final post in posts)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 16),
                               child: PostCard(post: post),
                             ),
-                          if (state.error != null) ...[
-                            Text(state.error!, textAlign: TextAlign.center),
-                            const SizedBox(height: 12),
-                            ArcadeButton(
-                              label: 'Retry',
+                          if (state.error != null)
+                            ArcadeErrorCard(
+                              message: state.error!,
                               accent: t.tierList,
-                              variant: ArcadeButtonVariant.outline,
-                              onPressed: state.hasMore
+                              onRetry: state.hasMore
                                   ? controller.loadMore
                                   : controller.refresh,
-                            ),
-                          ] else if (posts.isEmpty)
+                            )
+                          else if (posts.isEmpty)
                             const Text(
                               'No tier lists yet. Be the first!',
                               textAlign: TextAlign.center,

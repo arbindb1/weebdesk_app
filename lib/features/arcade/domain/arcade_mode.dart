@@ -3,7 +3,10 @@ enum ArcadeMode {
   malClash(label: 'MAL Clash', isAvailable: true),
   arena1v1(label: '1v1 Arena', isAvailable: true),
   redFlagScanner(label: 'Red Flag Scanner', isAvailable: true),
-  tierList(label: 'Tier List', isAvailable: true);
+  tierList(label: 'Tier List', isAvailable: true),
+
+  /// Post-v1 mode: progress lives in `ArcadeState.bonusModes[name]`.
+  blindRank(label: 'Blind Rank 5', isAvailable: true);
 
   const ArcadeMode({required this.label, required this.isAvailable});
 

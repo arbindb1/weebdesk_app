@@ -18,7 +18,7 @@ class AniRankApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'AniRank',
-      theme: ArcadeTheme.dark,
+      theme: ArcadeTheme.light,
       routerConfig: appRouter,
     );
   }

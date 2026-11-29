@@ -73,7 +73,11 @@ class DailyDropAudioController
   Future<void> _load(int index) async {
     var result = ClipLoad.ready;
     try {
-      await _players[index].load(arg.clips[index].url);
+      final clip = arg.clips[index];
+      await _players[index].load(
+        clip.url,
+        end: Duration(milliseconds: clip.durationMs),
+      );
     } catch (_) {
       result = ClipLoad.error;
     }

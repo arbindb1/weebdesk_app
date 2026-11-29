@@ -1,58 +1,75 @@
 ---
 name: aniarcade-flutter-ui
-description: Use when building or restyling any Flutter screen or widget in this app - dark-arcade editorial theme, per-mode accents, typography, custom pressable tiles, and small-screen layout rules.
+description: Use when building or restyling any Flutter screen or widget in this app - light, playful neo-brutalist theme (cream canvas, chunky ink outlines, hard offset shadows, bright fills), typography, custom pressable tiles, and small-screen layout rules.
 ---
 
 # AniArcade Flutter UI
 
-Look: arcade cabinet meets magazine spread. Dark only, no theme toggle.
+Look: light-hearted neo-brutalist quiz app. Cream page, white cards with thick
+black outlines and solid black offset shadows, bright candy fills, bold
+uppercase headings. Light only, no theme toggle.
+
 ## Color tokens
-Define in `lib/app/theme/arcade_theme.dart`. No hex literals in widgets.
+Defined in `lib/app/theme/arcade_theme.dart` (`context.arcade`). No hex literals in widgets.
 
 | Token | Hex | Use |
 |---|---|---|
-| `ink` | `#0B0B12` | screen background |
-| `inkRaised` | `#15151F` | tiles, sheets |
-| `paper` | `#F4F1E8` | primary text |
-| `paperMuted` | `#A5A2B3` | secondary text |
-| `dailyDrop` | `#C6FF3D` | lime |
-| `malClash` | `#00E5FF` | cyan |
-| `arena` | `#FF8A1F` | orange |
-| `redFlag` | `#FF3B5C` | red |
-| `tierList` | `#A970FF` | violet |
+| `canvas` | `#FBF8EF` | screen background |
+| `surface` | `#FFFFFF` | tiles, sheets, list cards |
+| `ink` | `#141414` | all text, outlines, hard shadows |
+| `inkMuted` | `#5E5E66` | secondary text, eyebrows, inactive nav |
+| `divider` | `#D5D8DD` | section rules, list separators |
+| `dailyDrop` | `#FFD93D` | sunny yellow (also active-nav pill) |
+| `malClash` | `#5BC8F7` | sky blue |
+| `arena` | `#FF8442` | orange |
+| `redFlag` | `#FF6B7A` | coral |
+| `tierList` | `#B69CFF` | lavender |
 
-- One accent per screen, taken from its `ArcadeMode`. Never mix mode accents (the mode picker is the exception).
-- Text on an accent fill is `ink`.
+- Accents are **fills only** (hero cards, primary buttons, icon squares, pills). Text and icons on any fill are `ink`. Never use an accent as text color on canvas — it fails contrast.
+- One accent per screen from its `ArcadeMode`; the home grid is the exception.
 - Never rely on color alone for right/wrong; add an icon or label.
+
 ## Type
 - Display: Barlow Condensed 800, uppercase, line height 0.95.
-- Body and numbers: Space Grotesk 400/500/700; tabular figures for scores and timers.
-- Bundle font files as assets. No runtime font fetching.
-- Scale: 48 hero, 32 title, 20 heading, 15 body, 12 label. Use `TextTheme` styles only.
-## Shape and layout
-- 4pt spacing grid; 16 screen gutter.
-- Corner radius 6. Depth comes from 1.5px borders and flat offset blocks, not blurred shadows.
-- Left-align headlines; let one oversized element lead each screen.
+- Body/numbers: Space Grotesk 400/500/700; tabular figures for scores and timers.
+- Bundled font assets only. `TextTheme` styles only.
+
+## Shape and depth
+- Radius 16. Outline `t.outline` (3px ink). Shadow `t.hardShadow` (solid ink, 6px down-right, no blur).
+- Reserve `t.offset` margin right/bottom so the shadow is not clipped.
+- Section headings: `ArcadeSectionTitle` ("QUICK PLAY" + thin divider rule).
+- Tags: `ArcadeChipLabel` (ink block, white uppercase text).
+- Lists: one white outlined card with `divider` separators between rows; leading icon in a small rounded accent square with an ink outline.
+- 4pt grid, 16 gutter. Generous whitespace; let one hero card lead each screen.
+
+## Building blocks (`lib/core/ui/`)
+`ArcadeTile` (white, or `filled: true` + `accent`), `ArcadeButton` (accent fill, ink text, hard shadow), `ArcadeHeader`, `ArcadeScreenHeader`, `ArcadeIconTile`, `ArcadeSectionTitle`, `ArcadeChipLabel`, `ArcadeNavBar` (ink top rule, yellow pill on active item, uppercase labels), `ArcadeErrorCard` / `ArcadeErrorView` (every load/network error — never bare text + button), `ArcadeFooterMark`.
+
 ## Banned
-- `Card`, `AppBar`, `SliverAppBar`, `ElevatedButton`, `FilledButton`, `OutlinedButton`.
-- Default ripple/splash as press feedback.
-- Use instead: `ArcadeHeader`, `ArcadeTile`, `ArcadeButton` in `lib/core/ui/`.
-- Existing screens still use stock widgets: replace them when you touch that screen.
+- `Card`, `AppBar`, `SliverAppBar`, `ElevatedButton`, `FilledButton`, `OutlinedButton`, `BottomNavigationBar`.
+- Blurred/elevation shadows, gradients as decoration, default ripple/splash.
+- Dark scrims over art: use a white panel or white fade with ink text.
+
 ## Pressables
-Every tappable tile or button goes through one shared pressable:
-- Scale to 0.96 on tap down (80ms), back on up/cancel (140ms, `Curves.easeOutBack`).
-- `HapticFeedback.selectionClick()` on tap; `mediumImpact()` on correct, `heavyImpact()` on wrong.
-- Minimum hit area 48x48.
-- Wrap in `Semantics(button: true, label: ...)`; support keyboard/focus activation.
-- Disabled: 40% opacity, no scale, no haptic.
-- Respect `MediaQuery.disableAnimationsOf(context)`.
+Every tappable goes through `ArcadePressable`:
+- Scale 0.96 on down (80ms), back on up (140ms, `Curves.easeOutBack`).
+- `HapticFeedback.selectionClick()` on tap; `mediumImpact()` correct, `heavyImpact()` wrong.
+- Min hit area 48x48; `Semantics(button: true, label: ...)`; keyboard activation.
+- Disabled: 40% opacity, no scale, no haptic. Respect `MediaQuery.disableAnimationsOf`.
+
 ## Responsive
-- Every screen body sits in `SafeArea`.
-- Design at 390x844. Must not overflow at 360x640 or 320x568.
-- Size with `LayoutBuilder`, `Flexible`, `AspectRatio`; no fixed screen-height values.
-- Scroll when height is short; keep the primary action reachable.
-- `FittedBox` or `maxLines` + ellipsis for long anime titles.
-- Must survive text scale 1.3.
+- `SafeArea` on every body. Design 390x844; no overflow at 360x640 or 320x568; survive text scale 1.3.
+- `LayoutBuilder`/`Flexible`/`AspectRatio`; no fixed screen heights. Scroll when short.
+- `FittedBox` or `maxLines` + ellipsis for long titles.
+
 ## Done check
-- Widget test each new screen at 390x844 and 320x568 with no overflow exceptions.
-- `flutter analyze` is clean.
+- Widget test each new screen at 390x844 and 320x568 with no overflow.
+- `flutter analyze` clean.
+
+## Game feel (`lib/core/fx/`)
+- Every right/wrong/big moment goes through `ArcadeFx`, never raw `HapticFeedback`:
+  `ArcadeFx.hit(context, label: '+1')` (yellow flash), `.miss(...)` (shake + red flash),
+  `.celebrate(...)` (confetti). Labels are short and playful ("Nope!", "Nailed it!").
+- Across an `await` that may replace the view, resolve first: `final fx = ArcadeFx.of(context);`.
+- `ArcadeFxScope` wraps the shell body in `app_router.dart`; without it only haptics fire.
+- Streak counters show `ComboFlame` (appears at 2, heats up at 5 and 10).

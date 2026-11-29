@@ -86,7 +86,7 @@ void main() {
     addTearDown(container.dispose);
     return UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(theme: ArcadeTheme.dark, home: const DailyDropScreen()),
+      child: MaterialApp(theme: ArcadeTheme.light, home: const DailyDropScreen()),
     );
   }
 

@@ -22,7 +22,7 @@ class ShareCardFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = ArcadeTheme.dark;
+    final theme = ArcadeTheme.light;
     final tokens = theme.extension<ArcadeTokens>()!;
 
     return MediaQuery(
@@ -41,7 +41,7 @@ class ShareCardFrame extends StatelessWidget {
             child: SizedBox.fromSize(
               size: logicalSize,
               child: ColoredBox(
-                color: tokens.ink,
+                color: tokens.canvas,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -56,7 +56,7 @@ class ShareCardFrame extends StatelessWidget {
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         style: theme.textTheme.labelMedium!.copyWith(
-                          color: tokens.paperMuted,
+                          color: tokens.inkMuted,
                           letterSpacing: 2,
                         ),
                       ),

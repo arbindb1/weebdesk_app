@@ -30,7 +30,7 @@ Widget communityApp(FakeApi api, {String location = '/community'}) {
   );
   return ProviderScope(
     overrides: api.overrides,
-    child: MaterialApp.router(theme: ArcadeTheme.dark, routerConfig: router),
+    child: MaterialApp.router(theme: ArcadeTheme.light, routerConfig: router),
   );
 }
 

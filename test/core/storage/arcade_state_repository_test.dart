@@ -24,7 +24,8 @@ void main() {
   );
 
   Map<String, Object?> stored() =>
-      jsonDecode(box.get(ArcadeStateRepository.stateKey)!) as Map<String, Object?>;
+      jsonDecode(box.get(ArcadeStateRepository.stateKey)!)
+          as Map<String, Object?>;
 
   setUp(() async {
     await initTestHive();
@@ -53,12 +54,15 @@ void main() {
     test('imports the legacy StreakModel streak', () async {
       await legacy.put(
         ArcadeStateRepository.legacyStreakKey,
-        StreakModel(currentStreak: 12, lastPlayedDate: DateTime(2026, 11, 28, 21)),
+        StreakModel(
+          currentStreak: 12,
+          lastPlayedDate: DateTime(2026, 11, 28, 21),
+        ),
       );
 
       final state = repo().load();
 
-      expect(state.schemaVersion, 1);
+      expect(state.schemaVersion, kArcadeSchemaVersion);
       expect(state.dailyDrop.streak, 12);
       expect(state.dailyDrop.bestStreak, 12);
       expect(state.dailyDrop.lastWinDateKey, '2026-11-28');
@@ -98,11 +102,140 @@ void main() {
       );
       await box.put(
         ArcadeStateRepository.stateKey,
-        jsonEncode(const ArcadeState(malClash: MalClashState(highScore: 7)).toJson()),
+        jsonEncode(
+          const ArcadeState(malClash: MalClashState(highScore: 7)).toJson(),
+        ),
       );
       final state = repo().load();
       expect(state.dailyDrop.streak, 0);
       expect(state.malClash.highScore, 7);
+    });
+  });
+
+  group('v1 -> v2 migration', () {
+    // A realistic v1 payload as written by the previous app version.
+    Map<String, Object?> v1Json() => {
+      'schemaVersion': 1,
+      'dailyDrop': {
+        'dateKey': '2026-11-29',
+        'puzzleId': 'p9',
+        'guesses': ['naruto'],
+        'clipStage': 1,
+        'status': 'playing',
+        'streak': 7,
+        'bestStreak': 11,
+        'lastWinDateKey': '2026-11-28',
+      },
+      'malClash': {'highScore': 23},
+      'arena': {
+        'championId': 'frieren',
+        'decidedAt': '2026-11-20T10:00:00.000',
+      },
+      'redFlag': {'archetypeId': 'yandere', 'diagnosedAt': null},
+      'passport': {'unlocked': false, 'unlockedAt': null},
+    };
+
+    test('pure step adds an empty bonusModes map and keeps v1 data', () {
+      final input = v1Json();
+      final out = ArcadeStateMigrations.v1ToV2(input);
+
+      expect(out['schemaVersion'], 2);
+      expect(out['bonusModes'], isEmpty);
+      for (final key in input.keys.where((k) => k != 'schemaVersion')) {
+        expect(out[key], input[key], reason: key);
+      }
+      expect(input['schemaVersion'], 1, reason: 'input is not mutated');
+      expect(input.containsKey('bonusModes'), isFalse);
+    });
+
+    test('keeps a bonusModes map that is already present', () {
+      final out = ArcadeStateMigrations.v1ToV2({
+        ...v1Json(),
+        'bonusModes': {
+          'blindRank': {'plays': 2},
+        },
+      });
+      expect((out['bonusModes'] as Map)['blindRank'], {'plays': 2});
+    });
+
+    test('upgrade runs v1 -> v2', () {
+      final out = ArcadeStateMigrations.upgrade(v1Json());
+      expect(out['schemaVersion'], kArcadeSchemaVersion);
+      expect(out['bonusModes'], isA<Map>());
+    });
+
+    test('repository loads a stored v1 state without resetting it', () async {
+      await box.put(ArcadeStateRepository.stateKey, jsonEncode(v1Json()));
+
+      final state = repo().load();
+
+      expect(state.schemaVersion, 2);
+      expect(state.dailyDrop.streak, 7);
+      expect(state.dailyDrop.bestStreak, 11);
+      expect(state.dailyDrop.guesses, ['naruto']);
+      expect(state.malClash.highScore, 23);
+      expect(state.arena.championId, 'frieren');
+      expect(state.redFlag.archetypeId, 'yandere');
+      expect(state.bonusModes, isEmpty);
+      expect(stored()['schemaVersion'], 2);
+      expect(stored()['bonusModes'], isEmpty);
+      expect((stored()['dailyDrop'] as Map)['streak'], 7);
+    });
+  });
+
+  group('bonus modes', () {
+    const id = 'blindRank';
+
+    test(
+      'streak extends on consecutive days, holds same day, resets on gap',
+      () {
+        var s = const ArcadeState().withBonusRun(id, now, score: 3);
+        expect(s.bonus(id).plays, 1);
+        expect(s.bonus(id).streak, 1);
+        expect(s.bonus(id).highScore, 3);
+        expect(s.bonus(id).completedOn(now), isTrue);
+
+        s = s.withBonusRun(id, now.add(const Duration(hours: 2)), score: 1);
+        expect(s.bonus(id).plays, 2);
+        expect(s.bonus(id).streak, 1);
+        expect(s.bonus(id).highScore, 3);
+
+        final tomorrow = DateTime(2026, 11, 30, 9);
+        s = s.withBonusRun(id, tomorrow);
+        expect(s.bonus(id).streak, 2);
+        expect(s.bonus(id).bestStreak, 2);
+
+        final later = DateTime(2026, 12, 3, 9);
+        expect(s.rolledOver(later).bonus(id).streak, 0);
+        expect(s.rolledOver(later).bonus(id).bestStreak, 2);
+        expect(s.withBonusRun(id, later).bonus(id).streak, 1);
+      },
+    );
+
+    test('clock rollback grants no streak', () {
+      final s = const ArcadeState().withBonusRun(id, now);
+      final past = DateTime(2026, 11, 28, 9);
+      final back = s.withBonusRun(id, past).bonus(id);
+      expect(back.streak, 1);
+      expect(back.lastCompletedDateKey, '2026-11-29');
+    });
+
+    test('rollover with no bonus changes keeps identity', () {
+      final s = const ArcadeState().rolledOver(now).withBonusRun(id, now);
+      expect(identical(s.rolledOver(now), s), isTrue);
+      // Next day: streak still alive (completed yesterday), nothing to zero.
+      final tomorrow = DateTime(2026, 11, 30, 9);
+      final next = s.rolledOver(tomorrow);
+      expect(identical(next.bonusModes, s.bonusModes), isTrue);
+    });
+
+    test('round-trips through JSON and survives repository reload', () async {
+      final s = const ArcadeState().withBonusRun(id, now, score: 9);
+      await repo().save(s);
+      final back = repo().load().bonus(id);
+      expect(back.plays, 1);
+      expect(back.highScore, 9);
+      expect(back.lastCompletedDateKey, '2026-11-29');
     });
   });
 
@@ -136,7 +269,10 @@ void main() {
 
     test('same day before midnight changes nothing', () {
       final s = playedToday();
-      expect(identical(s.rolledOver(DateTime(2026, 11, 29, 23, 59)), s), isTrue);
+      expect(
+        identical(s.rolledOver(DateTime(2026, 11, 29, 23, 59)), s),
+        isTrue,
+      );
     });
 
     test('missing a full day zeroes the streak', () {
@@ -198,7 +334,10 @@ void main() {
     });
 
     test('newer schemaVersion is never overwritten', () async {
-      final raw = jsonEncode({'schemaVersion': 99, 'malClash': {'highScore': 5}});
+      final raw = jsonEncode({
+        'schemaVersion': 99,
+        'malClash': {'highScore': 5},
+      });
       await box.put(ArcadeStateRepository.stateKey, raw);
       final r = repo();
       final state = r.load();

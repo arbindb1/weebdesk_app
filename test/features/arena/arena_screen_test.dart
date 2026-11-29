@@ -142,7 +142,7 @@ void main() {
           imageSaverProvider.overrideWithValue(export),
           imageSharerProvider.overrideWithValue(export),
         ],
-        child: MaterialApp(theme: ArcadeTheme.dark, home: const ArenaScreen()),
+        child: MaterialApp(theme: ArcadeTheme.light, home: const ArenaScreen()),
       ),
     );
     await settle(tester);

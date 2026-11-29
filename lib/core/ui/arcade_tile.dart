@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import '../../app/theme/arcade_theme.dart';
 import 'arcade_pressable.dart';
 
-/// Raised tile with a 1.5px accent border and a flat offset block for depth.
+/// Chunky tile: ink outline, hard ink offset shadow, white or accent fill.
 /// Becomes pressable when [onTap] is set.
 class ArcadeTile extends StatelessWidget {
   const ArcadeTile({
     super.key,
     required this.child,
-    required this.accent,
+    this.accent,
+    this.filled = false,
     this.semanticLabel,
     this.onTap,
     this.padding = const EdgeInsets.all(16),
@@ -17,7 +18,10 @@ class ArcadeTile extends StatelessWidget {
   });
 
   final Widget child;
-  final Color accent;
+
+  /// Fill color when [filled]; otherwise unused (tile is white).
+  final Color? accent;
+  final bool filled;
   final String? semanticLabel;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
@@ -29,13 +33,12 @@ class ArcadeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.arcade;
     final surface = Container(
+      margin: EdgeInsets.only(right: t.offset, bottom: t.offset),
       decoration: BoxDecoration(
-        color: t.inkRaised,
+        color: filled && accent != null ? accent : t.surface,
         borderRadius: t.borderRadius,
-        border: Border.all(color: accent, width: t.borderWidth),
-        boxShadow: [
-          BoxShadow(color: accent.withValues(alpha: 0.35), offset: Offset(t.offset, t.offset)),
-        ],
+        border: t.outline,
+        boxShadow: t.hardShadow,
       ),
       padding: padding,
       child: child,

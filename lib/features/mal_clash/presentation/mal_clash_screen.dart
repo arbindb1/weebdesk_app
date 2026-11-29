@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/arcade_theme.dart';
+import '../../../core/fx/arcade_fx.dart';
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
-import '../../../core/ui/arcade_button.dart';
+import '../../../core/ui/arcade_error_card.dart';
 import '../../../core/ui/arcade_screen_header.dart';
 import '../../../core/ui/arcade_sheet.dart';
 import '../application/mal_clash_controller.dart';
@@ -37,10 +37,15 @@ class MalClashScreen extends ConsumerWidget {
     ref.listen(malClashControllerProvider, (previous, next) {
       if (previous?.phase == next.phase) return;
       if (next.phase == ClashPhase.revealed) {
-        next.result!.correct
-            ? HapticFeedback.mediumImpact()
-            : HapticFeedback.heavyImpact();
+        if (!next.result!.correct) {
+          ArcadeFx.miss(context, label: 'Nope!');
+        } else if (next.streak % 5 == 0) {
+          ArcadeFx.celebrate(context, label: '${next.streak} in a row!');
+        } else {
+          ArcadeFx.hit(context, label: '+1');
+        }
       } else if (next.phase == ClashPhase.over) {
+        if (next.isNewBest) ArcadeFx.celebrate(context, label: 'New best!');
         _showGameOver(context, ref);
       }
     });
@@ -65,8 +70,10 @@ class MalClashScreen extends ConsumerWidget {
                 ClashPhase.loading => Center(
                   child: CircularProgressIndicator(color: t.malClash),
                 ),
-                ClashPhase.loadFailed => _LoadError(
+                ClashPhase.loadFailed => ArcadeErrorView(
                   message: run.error!,
+                  accent: t.malClash,
+                  retryKey: const Key('mal-clash-retry'),
                   onRetry: controller.retry,
                 ),
                 _ => ClashSplit(
@@ -75,42 +82,6 @@ class MalClashScreen extends ConsumerWidget {
                   onResults: () => _showGameOver(context, ref),
                 ),
               },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LoadError extends StatelessWidget {
-  const _LoadError({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.arcade;
-    return Center(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.all(t.gutter),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: context.arcadeText.bodyMedium,
-            ),
-            const SizedBox(height: 16),
-            ArcadeButton(
-              key: const Key('mal-clash-retry'),
-              label: 'Retry',
-              icon: Icons.refresh_rounded,
-              accent: t.malClash,
-              onPressed: onRetry,
             ),
           ],
         ),

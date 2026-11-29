@@ -35,7 +35,7 @@ class _Stamp extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.arcade;
     final accent = stamp.mode.accent(t);
-    final foreground = earned ? t.ink : t.paperMuted;
+    final foreground = earned ? t.ink : t.inkMuted;
     final label = stamp.mode.label;
 
     return Semantics(
@@ -45,10 +45,10 @@ class _Stamp extends StatelessWidget {
         aspectRatio: 1,
         child: Container(
           decoration: BoxDecoration(
-            color: earned ? accent : t.ink,
+            color: earned ? accent : t.surface,
             borderRadius: t.borderRadius,
             border: Border.all(
-              color: earned ? accent : t.paperMuted.withValues(alpha: 0.5),
+              color: earned ? t.ink : t.divider,
               width: t.borderWidth,
             ),
           ),
