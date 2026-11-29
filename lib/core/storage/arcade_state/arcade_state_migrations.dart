@@ -17,6 +17,7 @@ abstract final class ArcadeStateMigrations {
   static final Map<int, JsonMap Function(JsonMap)> _steps = {
     1: v1ToV2,
     2: v2ToV3,
+    3: v3ToV4,
   };
 
   /// v2 adds an extensible `bonusModes` map (mode id -> streak, high score,
@@ -36,6 +37,15 @@ abstract final class ArcadeStateMigrations {
         ? json['posterSnipe']
         : <String, Object?>{},
     'schemaVersion': 3,
+  };
+
+  /// v4 adds the `emojiPlot` round. Everything else is carried over.
+  static JsonMap v3ToV4(JsonMap json) => {
+    ...json,
+    'emojiPlot': json['emojiPlot'] is Map
+        ? json['emojiPlot']
+        : <String, Object?>{},
+    'schemaVersion': 4,
   };
 
   /// Builds the first v1 state, importing the legacy streak so existing users

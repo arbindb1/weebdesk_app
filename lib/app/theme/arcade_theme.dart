@@ -20,6 +20,7 @@ abstract final class ArcadePalette {
   static const Color aniGrid = Color(0xFF7FA7FF);
   static const Color characterWordle = Color(0xFFFFA987);
   static const Color connections = Color(0xFFFF9F1C);
+  static const Color emojiPlot = Color(0xFF3FDDC6);
 
   // Connections difficulty tiers, easiest to hardest.
   static const Color groupYellow = Color(0xFFFFD93D);
@@ -56,6 +57,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     required this.hintClose,
     required this.hintMiss,
     required this.connections,
+    required this.emojiPlot,
     required this.groupYellow,
     required this.groupGreen,
     required this.groupBlue,
@@ -86,6 +88,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     hintClose: ArcadePalette.hintClose,
     hintMiss: ArcadePalette.hintMiss,
     connections: ArcadePalette.connections,
+    emojiPlot: ArcadePalette.emojiPlot,
     groupYellow: ArcadePalette.groupYellow,
     groupGreen: ArcadePalette.groupGreen,
     groupBlue: ArcadePalette.groupBlue,
@@ -140,6 +143,9 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
   /// Tangerine.
   final Color connections;
 
+  /// Turquoise.
+  final Color emojiPlot;
+
   /// Connections group banners, easiest (yellow) to hardest (purple).
   final Color groupYellow;
   final Color groupGreen;
@@ -188,6 +194,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     Color? hintClose,
     Color? hintMiss,
     Color? connections,
+    Color? emojiPlot,
     Color? groupYellow,
     Color? groupGreen,
     Color? groupBlue,
@@ -217,6 +224,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
       hintClose: hintClose ?? this.hintClose,
       hintMiss: hintMiss ?? this.hintMiss,
       connections: connections ?? this.connections,
+      emojiPlot: emojiPlot ?? this.emojiPlot,
       groupYellow: groupYellow ?? this.groupYellow,
       groupGreen: groupGreen ?? this.groupGreen,
       groupBlue: groupBlue ?? this.groupBlue,
@@ -251,6 +259,7 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
       hintClose: Color.lerp(hintClose, other.hintClose, t)!,
       hintMiss: Color.lerp(hintMiss, other.hintMiss, t)!,
       connections: Color.lerp(connections, other.connections, t)!,
+      emojiPlot: Color.lerp(emojiPlot, other.emojiPlot, t)!,
       groupYellow: Color.lerp(groupYellow, other.groupYellow, t)!,
       groupGreen: Color.lerp(groupGreen, other.groupGreen, t)!,
       groupBlue: Color.lerp(groupBlue, other.groupBlue, t)!,

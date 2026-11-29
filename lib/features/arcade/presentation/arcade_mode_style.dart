@@ -18,6 +18,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.aniGrid => t.aniGrid,
     ArcadeMode.characterWordle => t.characterWordle,
     ArcadeMode.connections => t.connections,
+    ArcadeMode.emojiPlot => t.emojiPlot,
   };
 
   IconData get icon => switch (this) {
@@ -32,6 +33,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.aniGrid => Icons.grid_on_rounded,
     ArcadeMode.characterWordle => Icons.person_search_rounded,
     ArcadeMode.connections => Icons.hub_rounded,
+    ArcadeMode.emojiPlot => Icons.emoji_emotions_rounded,
   };
 
   String get tagline => switch (this) {
@@ -46,6 +48,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.aniGrid => 'Fill a 3x3 grid. Rarer picks score more.',
     ArcadeMode.characterWordle => 'Find the mystery character in 6 guesses.',
     ArcadeMode.connections => 'Sort 16 anime into 4 secret groups.',
+    ArcadeMode.emojiPlot => 'Name the anime from its emoji plot.',
   };
 
   String? get route => switch (this) {
@@ -60,6 +63,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.aniGrid => '/arcade/anigrid',
     ArcadeMode.characterWordle => '/arcade/character-wordle',
     ArcadeMode.connections => '/arcade/connections',
+    ArcadeMode.emojiPlot => '/arcade/emoji-plot',
   };
 
   PassportStamp? get stamp => switch (this) {
@@ -73,7 +77,8 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.posterSnipe ||
     ArcadeMode.aniGrid ||
     ArcadeMode.characterWordle ||
-    ArcadeMode.connections => null,
+    ArcadeMode.connections ||
+    ArcadeMode.emojiPlot => null,
   };
 }
 

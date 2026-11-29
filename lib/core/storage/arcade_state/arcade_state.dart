@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'date_key.dart';
 
 /// Current on-disk schema version.
-const int kArcadeSchemaVersion = 3;
+const int kArcadeSchemaVersion = 4;
 
 enum DailyDropStatus { playing, won, lost }
 
@@ -12,6 +12,8 @@ enum PassportStamp { dailyDrop, malClash, arena, redFlag }
 
 int _int(Object? v, [int fallback = 0]) => v is num ? v.toInt() : fallback;
 String? _str(Object? v) => v is String ? v : null;
+List<String> _strings(Object? v) =>
+    v is List ? List.unmodifiable(v.whereType<String>()) : const [];
 DateTime? _date(Object? v) => v is String ? DateTime.tryParse(v) : null;
 Map<String, Object?> _map(Object? v) =>
     v is Map ? v.cast<String, Object?>() : const <String, Object?>{};
@@ -278,6 +280,60 @@ class PosterSnipeState {
   };
 }
 
+/// Today's Emoji Plot round. Enough is stored to resume or show it offline.
+/// The streak lives in [ArcadeState.bonusModes].
+@immutable
+class EmojiPlotState {
+  const EmojiPlotState({
+    this.dateKey,
+    this.puzzleId,
+    this.puzzleNumber = 0,
+    this.emojis = const [],
+    this.answerTitle,
+    this.posterUrl,
+    this.guesses = const [],
+    this.status = DailyDropStatus.playing,
+  });
+
+  factory EmojiPlotState.fromJson(Map<String, Object?> json) => EmojiPlotState(
+    dateKey: _str(json['dateKey']),
+    puzzleId: _str(json['puzzleId']),
+    puzzleNumber: _int(json['puzzleNumber']),
+    emojis: _strings(json['emojis']),
+    answerTitle: _str(json['answerTitle']),
+    posterUrl: _str(json['posterUrl']),
+    guesses: _strings(json['guesses']),
+    status: DailyDropStatus.values.firstWhere(
+      (s) => s.name == json['status'],
+      orElse: () => DailyDropStatus.playing,
+    ),
+  );
+
+  final String? dateKey;
+  final String? puzzleId;
+  final int puzzleNumber;
+
+  /// The whole sequence; the screen decides how much of it to show.
+  final List<String> emojis;
+  final String? answerTitle;
+  final String? posterUrl;
+  final List<String> guesses;
+  final DailyDropStatus status;
+
+  bool get isFinished => status != DailyDropStatus.playing;
+
+  Map<String, Object?> toJson() => {
+    'dateKey': dateKey,
+    'puzzleId': puzzleId,
+    'puzzleNumber': puzzleNumber,
+    'emojis': emojis,
+    'answerTitle': answerTitle,
+    'posterUrl': posterUrl,
+    'guesses': guesses,
+    'status': status.name,
+  };
+}
+
 @immutable
 class PassportState {
   const PassportState({this.unlocked = false, this.unlockedAt});
@@ -308,6 +364,7 @@ class ArcadeState {
     this.passport = const PassportState(),
     this.bonusModes = const {},
     this.posterSnipe = const PosterSnipeState(),
+    this.emojiPlot = const EmojiPlotState(),
   });
 
   factory ArcadeState.fromJson(Map<String, Object?> json) => ArcadeState(
@@ -322,6 +379,7 @@ class ArcadeState {
         e.key: BonusModeState.fromJson(_map(e.value)),
     }),
     posterSnipe: PosterSnipeState.fromJson(_map(json['posterSnipe'])),
+    emojiPlot: EmojiPlotState.fromJson(_map(json['emojiPlot'])),
   );
 
   final int schemaVersion;
@@ -334,6 +392,7 @@ class ArcadeState {
   /// Progress for post-v1 modes, keyed by mode id (e.g. `blindRank`).
   final Map<String, BonusModeState> bonusModes;
   final PosterSnipeState posterSnipe;
+  final EmojiPlotState emojiPlot;
 
   BonusModeState bonus(String modeId) =>
       bonusModes[modeId] ?? const BonusModeState();
@@ -347,6 +406,7 @@ class ArcadeState {
     'passport': passport.toJson(),
     'bonusModes': {for (final e in bonusModes.entries) e.key: e.value.toJson()},
     'posterSnipe': posterSnipe.toJson(),
+    'emojiPlot': emojiPlot.toJson(),
   };
 
   // ---- Derived ----
@@ -380,6 +440,7 @@ class ArcadeState {
     PassportState? passport,
     Map<String, BonusModeState>? bonusModes,
     PosterSnipeState? posterSnipe,
+    EmojiPlotState? emojiPlot,
   }) {
     return ArcadeState(
       schemaVersion: schemaVersion,
@@ -390,6 +451,7 @@ class ArcadeState {
       passport: passport ?? this.passport,
       bonusModes: bonusModes ?? this.bonusModes,
       posterSnipe: posterSnipe ?? this.posterSnipe,
+      emojiPlot: emojiPlot ?? this.emojiPlot,
     );
   }
 
@@ -530,6 +592,66 @@ class ArcadeState {
         puzzleNumber: round.puzzleNumber,
         imageUrl: round.imageUrl,
         answerTitle: answerTitle,
+        guesses: guesses,
+        status: status,
+      ),
+    );
+    return status == DailyDropStatus.playing
+        ? next
+        : next.withBonusRun(modeId, now);
+  }
+
+  /// Stores today's emoji puzzle. Attempts already used today carry over if
+  /// the puzzle changed, and a finished or later-dated round is never replaced.
+  ArcadeState withEmojiPuzzle({
+    required String puzzleId,
+    required int number,
+    required List<String> emojis,
+    required DateTime now,
+  }) {
+    final today = dateKeyOf(now);
+    final stored = emojiPlot.dateKey;
+    if (stored != null && stored.compareTo(today) > 0) return this;
+    final sameDay = stored == today;
+    if (sameDay && emojiPlot.isFinished) return this;
+    return _with(
+      emojiPlot: EmojiPlotState(
+        dateKey: today,
+        puzzleId: puzzleId,
+        puzzleNumber: number,
+        emojis: List.unmodifiable(emojis),
+        guesses: sameDay ? emojiPlot.guesses : const [],
+      ),
+    );
+  }
+
+  /// Records one guess. The round ends when [correct] or on the
+  /// [maxAttempts]th guess, which also counts the day toward [modeId]'s streak.
+  ArcadeState withEmojiGuess({
+    required String modeId,
+    required String guess,
+    required bool correct,
+    required int maxAttempts,
+    required DateTime now,
+    String? answerTitle,
+    String? posterUrl,
+  }) {
+    final round = emojiPlot;
+    if (round.isFinished || round.dateKey != dateKeyOf(now)) return this;
+    final guesses = List<String>.unmodifiable([...round.guesses, guess]);
+    final status = correct
+        ? DailyDropStatus.won
+        : guesses.length >= maxAttempts
+        ? DailyDropStatus.lost
+        : DailyDropStatus.playing;
+    final next = _with(
+      emojiPlot: EmojiPlotState(
+        dateKey: round.dateKey,
+        puzzleId: round.puzzleId,
+        puzzleNumber: round.puzzleNumber,
+        emojis: round.emojis,
+        answerTitle: answerTitle,
+        posterUrl: posterUrl,
         guesses: guesses,
         status: status,
       ),

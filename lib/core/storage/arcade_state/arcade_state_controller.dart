@@ -82,6 +82,40 @@ class ArcadeStateController extends Notifier<ArcadeState> {
     ),
   );
 
+  Future<void> openEmojiPuzzle({
+    required String puzzleId,
+    required int number,
+    required List<String> emojis,
+  }) => _commit(
+    (s, now) => s.withEmojiPuzzle(
+      puzzleId: puzzleId,
+      number: number,
+      emojis: emojis,
+      now: now,
+    ),
+  );
+
+  /// Saves an Emoji Plot guess and, when it ends the round, the daily
+  /// completion and streak in the same write.
+  Future<void> recordEmojiGuess({
+    required String modeId,
+    required String guess,
+    required bool correct,
+    required int maxAttempts,
+    String? answerTitle,
+    String? posterUrl,
+  }) => _commit(
+    (s, now) => s.withEmojiGuess(
+      modeId: modeId,
+      guess: guess,
+      correct: correct,
+      maxAttempts: maxAttempts,
+      answerTitle: answerTitle,
+      posterUrl: posterUrl,
+      now: now,
+    ),
+  );
+
   Future<void> saveRedFlagResult(String archetypeId) =>
       _commit((s, now) => s.withRedFlagResult(archetypeId, now));
 }

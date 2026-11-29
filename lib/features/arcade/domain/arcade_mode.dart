@@ -25,7 +25,11 @@ enum ArcadeMode {
 
   /// Post-v1 mode: daily completion, streak, and best score (mistakes left
   /// plus one on a win) are its `bonusModes` entry.
-  connections(label: 'AniConnections', isAvailable: true);
+  connections(label: 'AniConnections', isAvailable: true),
+
+  /// Post-v1 mode: today's round is `ArcadeState.emojiPlot`, its streak a
+  /// `bonusModes` entry.
+  emojiPlot(label: 'Emoji Plot', isAvailable: true);
 
   const ArcadeMode({required this.label, required this.isAvailable});
 

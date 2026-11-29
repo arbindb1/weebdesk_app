@@ -184,6 +184,20 @@ void main() {
   });
 
   group('v2 -> v3 migration', () {
+    test('v3ToV4 adds an empty emojiPlot round and keeps v3 data', () {
+      final input = <String, Object?>{
+        'schemaVersion': 3,
+        'malClash': {'highScore': 9},
+      };
+
+      final out = ArcadeStateMigrations.v3ToV4(input);
+
+      expect(out['schemaVersion'], 4);
+      expect(out['emojiPlot'], isEmpty);
+      expect(out['malClash'], {'highScore': 9});
+      expect(input.containsKey('emojiPlot'), isFalse);
+    });
+
     test('adds an empty posterSnipe round and keeps v2 data', () {
       final input = <String, Object?>{
         'schemaVersion': 2,
