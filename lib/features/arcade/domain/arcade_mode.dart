@@ -41,7 +41,10 @@ enum ArcadeMode {
   keepBenchCut(label: 'Keep Bench Cut', isAvailable: true),
 
   /// Post-v1 mode: votes go to the API; nothing is persisted.
-  wouldYouRather(label: 'Would You Rather', isAvailable: true);
+  wouldYouRather(label: 'Would You Rather', isAvailable: true),
+
+  /// Post-v1 mode: best run streak is its `bonusModes` high score.
+  animeBlitz(label: 'Anime Blitz', isAvailable: true);
 
   const ArcadeMode({required this.label, required this.isAvailable});
 

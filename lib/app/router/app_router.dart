@@ -5,6 +5,7 @@ import '../../core/fx/arcade_fx.dart';
 import '../../core/ui/arcade_nav_bar.dart';
 
 import '../../features/anigrid/presentation/anigrid_screen.dart';
+import '../../features/anime_blitz/presentation/anime_blitz_screen.dart';
 import '../../features/arcade/presentation/arcade_home_screen.dart';
 import '../../features/arena/presentation/arena_screen.dart';
 import '../../features/blind_rank/presentation/blind_rank_screen.dart';
@@ -101,6 +102,10 @@ final appRouter = GoRouter(
                 GoRoute(
                   path: 'would-you-rather',
                   builder: (context, state) => const WouldYouRatherScreen(),
+                ),
+                GoRoute(
+                  path: 'blitz',
+                  builder: (context, state) => const AnimeBlitzScreen(),
                 ),
               ],
             ),

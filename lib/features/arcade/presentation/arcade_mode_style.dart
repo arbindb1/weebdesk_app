@@ -23,6 +23,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.squadBuilder => t.arena,
     ArcadeMode.keepBenchCut => t.chronoDrop,
     ArcadeMode.wouldYouRather => t.redFlag,
+    ArcadeMode.animeBlitz => t.posterSnipe,
   };
 
   IconData get icon => switch (this) {
@@ -42,6 +43,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.squadBuilder => Icons.groups_rounded,
     ArcadeMode.keepBenchCut => Icons.content_cut_rounded,
     ArcadeMode.wouldYouRather => Icons.call_split_rounded,
+    ArcadeMode.animeBlitz => Icons.bolt_rounded,
   };
 
   String get tagline => switch (this) {
@@ -61,6 +63,8 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.squadBuilder => r'Draft a squad of five on a $15 budget.',
     ArcadeMode.keepBenchCut => 'Three characters. One has to go.',
     ArcadeMode.wouldYouRather => 'Pick a side. See where the world stands.',
+    ArcadeMode.animeBlitz =>
+      'Quotes and OPs. Ten seconds each. One miss ends it.',
   };
 
   String? get route => switch (this) {
@@ -80,6 +84,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.squadBuilder => '/arcade/squad-builder',
     ArcadeMode.keepBenchCut => '/arcade/keep-bench-cut',
     ArcadeMode.wouldYouRather => '/arcade/would-you-rather',
+    ArcadeMode.animeBlitz => '/arcade/blitz',
   };
 
   PassportStamp? get stamp => switch (this) {
@@ -98,7 +103,8 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.realOrFake ||
     ArcadeMode.squadBuilder ||
     ArcadeMode.keepBenchCut ||
-    ArcadeMode.wouldYouRather => null,
+    ArcadeMode.wouldYouRather ||
+    ArcadeMode.animeBlitz => null,
   };
 }
 
