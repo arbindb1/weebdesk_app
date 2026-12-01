@@ -15,6 +15,7 @@ import '../../features/community/presentation/community_feed_screen.dart';
 import '../../features/community/presentation/post_detail_screen.dart';
 import '../../features/daily_drop/presentation/daily_drop_screen.dart';
 import '../../features/emoji_plot/presentation/emoji_plot_screen.dart';
+import '../../features/keep_bench_cut/presentation/keep_bench_cut_screen.dart';
 import '../../features/mal_clash/presentation/mal_clash_screen.dart';
 import '../../features/passport/presentation/passport_screen.dart';
 import '../../features/poster_snipe/presentation/poster_snipe_screen.dart';
@@ -91,6 +92,10 @@ final appRouter = GoRouter(
                 GoRoute(
                   path: 'squad-builder',
                   builder: (context, state) => const SquadBuilderScreen(),
+                ),
+                GoRoute(
+                  path: 'keep-bench-cut',
+                  builder: (context, state) => const KeepBenchCutScreen(),
                 ),
               ],
             ),

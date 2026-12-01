@@ -35,7 +35,10 @@ enum ArcadeMode {
   realOrFake(label: 'Real or Fake', isAvailable: true),
 
   /// Post-v1 mode: a sandbox draft; nothing is persisted.
-  squadBuilder(label: 'Squad Builder', isAvailable: true);
+  squadBuilder(label: 'Squad Builder', isAvailable: true),
+
+  /// Post-v1 mode: votes go to the API; nothing is persisted.
+  keepBenchCut(label: 'Keep Bench Cut', isAvailable: true);
 
   const ArcadeMode({required this.label, required this.isAvailable});
 
