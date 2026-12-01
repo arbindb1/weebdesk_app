@@ -11,11 +11,7 @@ enum KbcRole {
 
 /// Share of players (whole percent) who gave a character each role.
 class RoleSplit {
-  const RoleSplit({
-    required this.keep,
-    required this.bench,
-    required this.cut,
-  });
+  const RoleSplit({required this.keep, required this.bench, required this.cut});
 
   factory RoleSplit.fromJson(Map<String, dynamic> json) => RoleSplit(
     keep: (json['keep'] as num).round(),

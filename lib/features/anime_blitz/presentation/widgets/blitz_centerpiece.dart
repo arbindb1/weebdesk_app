@@ -30,6 +30,7 @@ class BlitzCenterpiece extends ConsumerWidget {
         : BlitzQuoteCard(
             quote: q.quote ?? '',
             speaker: q.speaker,
+            imageUrl: q.imageUrl,
             showSpeaker: s.phase == BlitzPhase.reveal,
           );
 

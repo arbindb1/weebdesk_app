@@ -61,7 +61,9 @@ class _WouldYouRatherScreenState extends ConsumerState<WouldYouRatherScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final sharer = ref.read(imageSharerProvider);
     final box = context.findRenderObject() as RenderBox?;
-    final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    final origin = box == null
+        ? null
+        : box.localToGlobal(Offset.zero) & box.size;
     try {
       final bytes = await ref
           .read(shareCardRendererProvider)
@@ -90,6 +92,8 @@ class _WouldYouRatherScreenState extends ConsumerState<WouldYouRatherScreen> {
 
     return Scaffold(
       body: Stack(
+        // Without this the Stack shrinks to the button row.
+        fit: StackFit.expand,
         children: [
           Positioned.fill(
             // The repository never throws, so no data means still loading.
@@ -97,25 +101,29 @@ class _WouldYouRatherScreenState extends ConsumerState<WouldYouRatherScreen> {
                 ? const Center(child: CircularProgressIndicator())
                 : _buildRound(deck),
           ),
-          SafeArea(
-            child: Padding(
-              padding: EdgeInsets.all(context.arcade.gutter / 2),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  WyrIconButton(
-                    icon: Icons.arrow_back,
-                    label: 'Back',
-                    onTap: _back,
-                  ),
-                  if (result != null && choice != null)
+          Align(
+            alignment: Alignment.topCenter,
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: EdgeInsets.all(context.arcade.gutter / 2),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
                     WyrIconButton(
-                      icon: Icons.ios_share,
-                      label: 'Share',
-                      onTap: _sharing ? null : () => _share(result, choice),
+                      icon: Icons.arrow_back,
+                      label: 'Back',
+                      onTap: _back,
                     ),
-                ],
+                    if (result != null && choice != null)
+                      WyrIconButton(
+                        icon: Icons.ios_share,
+                        label: 'Share',
+                        onTap: _sharing ? null : () => _share(result, choice),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

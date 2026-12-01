@@ -1,78 +1,64 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/arcade_theme.dart';
-import '../application/squad_builder_controller.dart';
-import '../domain/squad_scenario.dart';
-import 'widgets/squad_price_row.dart';
-import 'widgets/squad_result_view.dart';
-import 'widgets/squad_tap_target.dart';
-import 'widgets/squad_top_bar.dart';
+import '../../../core/audio/arcade_sfx_service.dart';
+import '../../../core/fx/arcade_fx.dart';
+import '../application/squad_auction_controller.dart';
+import '../domain/auction_models.dart';
+import 'squad_battle_screen.dart';
+import 'widgets/auction/auction_board.dart';
+import 'widgets/auction/auction_lobby.dart';
+import 'widgets/auction/auction_waiting.dart';
 
+/// 1v1 blind-bid squad auction: lobby, wait room, then bidding.
 class SquadBuilderScreen extends ConsumerWidget {
   const SquadBuilderScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.listen(squadBuilderProvider.select((s) => s.isLocked), (_, locked) {
-      if (locked) HapticFeedback.mediumImpact();
+    ref.listen(squadAuctionProvider.select((s) => s.reveal), (_, reveal) {
+      if (reveal == null) return;
+      final won = reveal.wonByYou;
+      ref
+          .read(arcadeSfxServiceProvider)
+          .play(won ? ArcadeSound.win : ArcadeSound.lose);
+      won ? ArcadeFx.hit(context) : ArcadeFx.miss(context);
     });
-    final locked = ref.watch(squadBuilderProvider.select((s) => s.isLocked));
+    ref.listen(squadAuctionProvider.select((s) => s.readyForBattle), (
+      _,
+      ready,
+    ) async {
+      if (!ready) return;
+      final room = ref.read(squadAuctionProvider).room!;
+      final controller = ref.read(squadAuctionProvider.notifier);
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => SquadBattleScreen(room: room)),
+      );
+      if (context.mounted) controller.leave();
+    });
 
-    return Scaffold(
-      body: SafeArea(
-        child: locked ? const SquadResultView() : const _PickView(),
-      ),
+    final (status, code) = ref.watch(
+      squadAuctionProvider.select((s) => (s.room?.status, s.room?.code)),
     );
-  }
-}
+    final leave = ref.read(squadAuctionProvider.notifier).leave;
 
-class _PickView extends ConsumerWidget {
-  const _PickView();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.arcade;
-    final state = ref.watch(squadBuilderProvider);
-    final controller = ref.read(squadBuilderProvider.notifier);
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(t.gutter, 8, t.gutter, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SquadTopBar(title: state.scenario.title, spent: state.spent),
-          const SizedBox(height: 8),
-          // Scrolls only when the five rows do not fit.
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  for (final price in SquadScenario.prices)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: SquadPriceRow(
-                        price: price,
-                        state: state,
-                        onToggle: controller.toggle,
-                      ),
-                    ),
-                ],
-              ),
+    return PopScope(
+      // System back leaves the match first, then the screen.
+      canPop: status == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) leave();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: switch (status) {
+            null => const AuctionLobby(),
+            AuctionStatus.waiting => AuctionWaiting(
+              code: code!,
+              onLeave: leave,
             ),
-          ),
-          const SizedBox(height: 8),
-          SquadTapTarget(
-            label: 'Lock Squad',
-            fill: t.arena,
-            onTap: state.picks.isEmpty ? null : controller.lock,
-            child: Text(
-              'LOCK SQUAD (${state.picks.length}/$kSquadSize)',
-              style: context.arcadeText.labelLarge!.tabular,
-            ),
-          ),
-        ],
+            _ => const AuctionBoard(),
+          },
+        ),
       ),
     );
   }

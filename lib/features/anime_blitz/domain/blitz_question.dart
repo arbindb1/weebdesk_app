@@ -10,6 +10,7 @@ class BlitzQuestion {
     this.audioUrl,
     this.quote,
     this.speaker,
+    this.imageUrl,
   });
 
   static const int choiceCount = 4;
@@ -20,6 +21,9 @@ class BlitzQuestion {
 
   /// Shown only after the answer is revealed; it can give the anime away.
   final String? speaker;
+
+  /// Portrait of whoever said the quote.
+  final String? imageUrl;
   final List<String> choices;
   final int correctIndex;
 
@@ -48,6 +52,7 @@ class BlitzQuestion {
       audioUrl: audio,
       quote: audio == null ? quote : null,
       speaker: _text(raw['speaker']),
+      imageUrl: _httpUrl(raw['image_url']),
       choices: List.unmodifiable(choices),
       correctIndex: i,
     );

@@ -10,6 +10,7 @@ import '../../arcade/domain/arcade_mode.dart';
 import '../application/poster_snipe_controller.dart';
 import '../domain/poster_snipe_result.dart';
 import 'widgets/poster_play_view.dart';
+import 'widgets/poster_practice_view.dart';
 import 'widgets/poster_result_view.dart';
 
 class PosterSnipeScreen extends ConsumerStatefulWidget {
@@ -21,6 +22,7 @@ class PosterSnipeScreen extends ConsumerStatefulWidget {
 
 class _PosterSnipeScreenState extends ConsumerState<PosterSnipeScreen> {
   late final AppLifecycleListener _lifecycle;
+  bool _practice = false;
 
   @override
   void initState() {
@@ -46,11 +48,17 @@ class _PosterSnipeScreenState extends ConsumerState<PosterSnipeScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ArcadeScreenHeader(
-              eyebrow: 'Daily · Poster',
+              eyebrow: _practice ? 'Practice · Poster' : 'Daily · Poster',
               title: ArcadeMode.posterSnipe.label,
               accent: accent,
             ),
-            const Expanded(child: _Body()),
+            Expanded(
+              child: _practice
+                  ? const PosterPracticeView()
+                  : _Body(
+                      onKeepPlaying: () => setState(() => _practice = true),
+                    ),
+            ),
           ],
         ),
       ),
@@ -59,7 +67,9 @@ class _PosterSnipeScreenState extends ConsumerState<PosterSnipeScreen> {
 }
 
 class _Body extends ConsumerWidget {
-  const _Body();
+  const _Body({required this.onKeepPlaying});
+
+  final VoidCallback onKeepPlaying;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,6 +98,8 @@ class _Body extends ConsumerWidget {
     return PosterResultView(
       puzzle: session.puzzle,
       answerTitle: round.answerTitle,
+      // Offline there is only the one bundled puzzle.
+      onKeepPlaying: session.puzzle.isOffline ? null : onKeepPlaying,
       result: PosterSnipeResult(
         puzzleNumber: round.puzzleNumber,
         dateKey: round.dateKey ?? '',

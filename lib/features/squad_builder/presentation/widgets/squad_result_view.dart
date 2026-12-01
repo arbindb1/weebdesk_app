@@ -39,10 +39,7 @@ class _SquadResultViewState extends ConsumerState<SquadResultView> {
     try {
       final bytes = await renderer.renderPng(
         context,
-        SquadShareCard(
-          scenarioTitle: state.scenario.title,
-          picks: state.picks,
-        ),
+        SquadShareCard(scenarioTitle: state.scenario.title, picks: state.picks),
         precache: [
           for (final c in state.picks)
             if (c.imageUrl != null) NetworkImage(c.imageUrl!),

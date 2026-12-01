@@ -53,9 +53,10 @@ class DilemmaSplit extends StatelessWidget {
                 height: heightA,
                 child: DilemmaPanel(
                   text: dilemma.optionA,
+                  imageUrl: dilemma.imageA,
                   color: t.redFlag,
                   // Top inset clears the floating buttons.
-                  padding: EdgeInsets.fromLTRB(24, insets.top + 64, 24, 40),
+                  padding: EdgeInsets.fromLTRB(24, insets.top + 64, 24, 36),
                   percent: revealed
                       ? (dilemma.percentA * progress).round()
                       : null,
@@ -70,8 +71,9 @@ class DilemmaSplit extends StatelessWidget {
                 bottom: 0,
                 child: DilemmaPanel(
                   text: dilemma.optionB,
+                  imageUrl: dilemma.imageB,
                   color: t.malClash,
-                  padding: const EdgeInsets.fromLTRB(24, 40, 24, 16),
+                  padding: const EdgeInsets.fromLTRB(24, 36, 24, 12),
                   percent: revealed
                       ? (dilemma.percentB * progress).round()
                       : null,

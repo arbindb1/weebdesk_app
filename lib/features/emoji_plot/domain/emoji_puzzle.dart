@@ -7,7 +7,7 @@ const int kEmojiSlots = 6;
 const int kEmojiStartRevealed = 3;
 
 /// Guesses per puzzle; each miss opens one more slot.
-const int kEmojiAttempts = 4;
+const int kEmojiAttempts = 6;
 
 /// Ids of bundled offline puzzles start with this.
 const String kLocalEmojiPrefix = 'local-';
@@ -19,11 +19,18 @@ int emojiRevealedFor(int misses) =>
 /// Today's puzzle from `GET /api/v1/arcade/emoji-plot`.
 @immutable
 class EmojiPuzzle {
-  const EmojiPuzzle({required this.id, required this.emojis, this.number = 0});
+  const EmojiPuzzle({
+    required this.id,
+    required this.emojis,
+    this.number = 0,
+    this.attemptsUsed = 0,
+    this.finished = false,
+  });
 
   factory EmojiPuzzle.fromJson(Json json) {
     final id = json['id'];
-    final raw = json['emojis'];
+    // `slots` is all six; `emojis` is only what the server has revealed.
+    final raw = json['slots'] ?? json['emojis'];
     final emojis = raw is List
         ? [
             for (final e in raw)
@@ -37,6 +44,8 @@ class EmojiPuzzle {
       id: '$id',
       number: jsonInt(json['number']),
       emojis: emojis,
+      attemptsUsed: jsonInt(json['attempts_used']),
+      finished: json['finished'] == true,
     );
   }
 
@@ -45,6 +54,10 @@ class EmojiPuzzle {
   /// Public puzzle number; 0 when unknown.
   final int number;
   final List<String> emojis;
+
+  /// The server's view, used to resume or skip practice rounds.
+  final int attemptsUsed;
+  final bool finished;
 }
 
 /// Response of `POST /api/v1/arcade/emoji-plot/guess`.

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/ui/arcade_art.dart';
+
 import '../../../../app/theme/arcade_theme.dart';
 
 /// Bold quote; the speaker appears only once the answer is revealed.
@@ -8,11 +10,13 @@ class BlitzQuoteCard extends StatelessWidget {
     super.key,
     required this.quote,
     this.speaker,
+    this.imageUrl,
     this.showSpeaker = false,
   });
 
   final String quote;
   final String? speaker;
+  final String? imageUrl;
   final bool showSpeaker;
 
   @override
@@ -32,7 +36,10 @@ class BlitzQuoteCard extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.format_quote_rounded, size: 40, color: t.emojiPlot),
+          if (imageUrl != null)
+            ArcadeArt(url: imageUrl, width: 120, height: 150)
+          else
+            Icon(Icons.format_quote_rounded, size: 40, color: t.emojiPlot),
           const SizedBox(height: 4),
           Text(quote, textAlign: TextAlign.center, style: text.headlineMedium),
           const SizedBox(height: 12),

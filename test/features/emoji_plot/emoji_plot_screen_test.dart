@@ -214,13 +214,13 @@ void main() {
     );
   });
 
-  testWidgets('each miss opens one slot; the fourth loses', (tester) async {
+  testWidgets('each miss opens one slot; the last miss loses', (tester) async {
     setScreen(tester, kDesignSize);
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
 
     for (var miss = 0; miss < kEmojiAttempts; miss++) {
-      expect(locked(), findsNWidgets(3 - miss));
+      expect(locked(), findsNWidgets(miss < 3 ? 3 - miss : 0));
       await guess(tester, 'wrong $miss');
     }
 
@@ -260,7 +260,7 @@ void main() {
     expect(state().bonus('emojiPlot').completedOn(now), isTrue);
 
     await scrollToShare(tester);
-    expect(find.text('2/4'), findsOneWidget);
+    expect(find.text('2/6'), findsOneWidget);
     // Spoiler-free: the card never contains the answer.
     expect(
       find.descendant(

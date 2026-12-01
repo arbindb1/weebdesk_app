@@ -114,8 +114,8 @@ class _Portrait extends StatelessWidget {
     final url = character.imageUrl;
 
     return Container(
-      width: 52,
-      height: 52,
+      width: 72,
+      height: 88,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: accent,

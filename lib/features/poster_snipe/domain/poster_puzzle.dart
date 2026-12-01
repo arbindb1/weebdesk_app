@@ -20,7 +20,13 @@ const String kLocalPosterPrefix = 'local-';
 /// Today's puzzle from `GET /api/v1/arcade/poster-snipe`.
 @immutable
 class PosterPuzzle {
-  const PosterPuzzle({required this.id, this.number = 0, this.imageUrl});
+  const PosterPuzzle({
+    required this.id,
+    this.number = 0,
+    this.imageUrl,
+    this.attemptsUsed = 0,
+    this.finished = false,
+  });
 
   factory PosterPuzzle.fromJson(Json json) {
     final id = json['id'];
@@ -32,6 +38,8 @@ class PosterPuzzle {
       id: '$id',
       number: jsonInt(json['number']),
       imageUrl: imageUrl,
+      attemptsUsed: jsonInt(json['attempts_used']),
+      finished: json['finished'] == true,
     );
   }
 
@@ -42,6 +50,10 @@ class PosterPuzzle {
 
   /// The single, unblurred poster. Null for offline puzzles.
   final String? imageUrl;
+
+  /// The server's view, used to resume or skip practice rounds.
+  final int attemptsUsed;
+  final bool finished;
 
   bool get isOffline => id.startsWith(kLocalPosterPrefix);
 }

@@ -29,7 +29,10 @@ class WyrIconButton extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
-          child: SizedBox.square(dimension: 48, child: Icon(icon, color: t.ink)),
+          child: SizedBox.square(
+            dimension: 48,
+            child: Icon(icon, color: t.ink),
+          ),
         ),
       ),
     );

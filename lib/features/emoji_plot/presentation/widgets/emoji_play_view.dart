@@ -21,11 +21,15 @@ class EmojiPlayView extends ConsumerStatefulWidget {
     required this.session,
     required this.emojis,
     required this.guesses,
+    this.onSubmit,
   });
 
   final EmojiPlotSession session;
   final List<String> emojis;
   final List<String> guesses;
+
+  /// Practice rounds judge their own guesses; null uses the daily controller.
+  final Future<EmojiOutcome> Function(String guess)? onSubmit;
 
   /// Below this height (keyboard up) the view scrolls instead of shrinking.
   static const double minHeight = 340;
@@ -80,10 +84,13 @@ class _EmojiPlayViewState extends ConsumerState<EmojiPlayView> {
 
   Future<void> _guess() async {
     _clearSuggestions();
-    final controller = ref.read(emojiPlotControllerProvider.notifier);
+    final text = _input.text.trim();
+    if (text.isEmpty) return;
+    final submit =
+        widget.onSubmit ?? ref.read(emojiPlotControllerProvider.notifier).guess;
     // Resolved before the await: a finished round replaces this view.
     final fx = ArcadeFx.of(context);
-    switch (await controller.guess(_input.text)) {
+    switch (await submit(text)) {
       case EmojiOutcome.correct:
         fx.celebrate(label: 'Nailed it!');
       case EmojiOutcome.wrong:

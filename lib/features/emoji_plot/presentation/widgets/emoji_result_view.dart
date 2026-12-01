@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/sharing/share_card_frame.dart';
+import '../../../../core/ui/arcade_button.dart';
 import '../../../../core/ui/arcade_section_title.dart';
 import '../../../blind_rank/presentation/widgets/card_export_buttons.dart';
 import '../../domain/emoji_plot_result.dart';
@@ -18,12 +19,14 @@ class EmojiResultView extends StatelessWidget {
     required this.result,
     this.answerTitle,
     this.posterUrl,
+    this.onKeepPlaying,
   });
 
   final List<String> emojis;
   final EmojiPlotResult result;
   final String? answerTitle;
   final String? posterUrl;
+  final VoidCallback? onKeepPlaying;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +74,16 @@ class EmojiResultView extends StatelessWidget {
             child: EmojiSlotGrid(emojis: emojis),
           ),
         ),
+        if (onKeepPlaying != null) ...[
+          const SizedBox(height: 16),
+          ArcadeButton(
+            key: const Key('emoji-keep-playing'),
+            label: 'Keep playing',
+            icon: Icons.arrow_forward_rounded,
+            accent: t.emojiPlot,
+            onPressed: onKeepPlaying,
+          ),
+        ],
         const SizedBox(height: 24),
         const ArcadeSectionTitle('Share card'),
         const SizedBox(height: 16),

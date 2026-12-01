@@ -7,10 +7,12 @@ import '../../../core/audio/arcade_sfx_service.dart';
 import '../../../core/storage/arcade_state/arcade_state.dart';
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
 import '../../../core/ui/arcade_footer_mark.dart';
+import '../../../core/ui/arcade_section_title.dart';
 import '../domain/arcade_mode.dart';
 import 'arcade_mode_style.dart';
 import 'widgets/bento_mode_tile.dart';
 import 'widgets/daily_ticket.dart';
+import 'widgets/featured_mode_grid.dart';
 import 'widgets/home_greeting_strip.dart';
 import 'widgets/mode_bento.dart';
 
@@ -63,6 +65,15 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
             ),
             const SizedBox(height: 16),
             _Padded(
+              FeaturedModeGrid(
+                modes: _featured,
+                tileFor: (mode) => _tile(context, mode, arcade),
+              ),
+            ),
+            const SizedBox(height: 28),
+            const _Padded(ArcadeSectionTitle('More games')),
+            const SizedBox(height: 16),
+            _Padded(
               DailyTicket(
                 status: _statusFor(daily, arcade),
                 stamped: arcade.stamps.contains(daily.stamp),
@@ -74,15 +85,10 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
               gutter: gutter,
               modes: [
                 for (final m in ArcadeMode.values)
-                  if (m != daily) m,
+                  if (m != daily && !_featured.contains(m)) m,
               ],
-              tileFor: (mode, {big = false}) => BentoModeTile(
-                mode: mode,
-                big: big,
-                status: _statusFor(mode, arcade),
-                stamped: arcade.stamps.contains(mode.stamp),
-                onTap: _openFor(context, mode),
-              ),
+              tileFor: (mode, {big = false}) =>
+                  _tile(context, mode, arcade, big: big),
             ),
             const SizedBox(height: 28),
             const _Padded(ArcadeFooterMark('AniRank')),
@@ -91,6 +97,32 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
       ),
     );
   }
+
+  /// Shown first, in this order.
+  static const List<ArcadeMode> _featured = [
+    ArcadeMode.wouldYouRather,
+    ArcadeMode.tierList,
+    ArcadeMode.chronoDrop,
+    ArcadeMode.posterSnipe,
+    ArcadeMode.emojiPlot,
+    ArcadeMode.squadBuilder,
+    ArcadeMode.keepBenchCut,
+    ArcadeMode.realOrFake,
+  ];
+
+  Widget _tile(
+    BuildContext context,
+    ArcadeMode mode,
+    ArcadeState arcade, {
+    bool big = false,
+  }) => BentoModeTile(
+    key: Key('mode-${mode.name}'),
+    mode: mode,
+    big: big,
+    status: _statusFor(mode, arcade),
+    stamped: arcade.stamps.contains(mode.stamp),
+    onTap: _openFor(context, mode),
+  );
 
   static VoidCallback? _openFor(BuildContext context, ArcadeMode mode) =>
       mode.isAvailable && mode.route != null

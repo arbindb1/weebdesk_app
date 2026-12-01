@@ -20,8 +20,12 @@ class PosterSnipeRepository {
   final Dio _dio;
 
   /// Throws on failure; the caller decides whether an offline puzzle is fair.
-  Future<PosterPuzzle> fetchToday() async {
-    final response = await _dio.get<Json>(path);
+  /// [round] 0 is the daily puzzle; higher numbers are practice.
+  Future<PosterPuzzle> fetchToday({int round = 0}) async {
+    final response = await _dio.get<Json>(
+      path,
+      queryParameters: {if (round > 0) 'round': round},
+    );
     return PosterPuzzle.fromJson(dataObject(response.data));
   }
 
@@ -30,6 +34,7 @@ class PosterSnipeRepository {
     required PosterPuzzle puzzle,
     required String guess,
     required int attempt,
+    int round = 0,
   }) async {
     if (puzzle.isOffline) {
       final correct = PosterSnipeMockDeck.matches(puzzle.id, guess);
@@ -47,6 +52,7 @@ class PosterSnipeRepository {
         'guess': guess,
         'attempt': attempt,
         'skipped': guess == kPosterSkip,
+        if (round > 0) 'round': round,
       },
     );
     return PosterGuessResult.fromJson(dataObject(response.data));

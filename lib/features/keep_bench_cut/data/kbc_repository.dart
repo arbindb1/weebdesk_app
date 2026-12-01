@@ -19,12 +19,9 @@ class KbcRepository {
   Future<KbcTrio> fetchTrio({String? after, required int mockIndex}) async {
     try {
       final response = await _dio
-          .get<Map<String, dynamic>>(
-            _path,
-            queryParameters: {'after': ?after},
-          )
+          .get<Map<String, dynamic>>(_path)
           .timeout(_timeout);
-      return KbcTrio.fromJson(_unwrap(response.data!));
+      return KbcTrio.fromJson(_pickTrio(response.data!, after));
     } catch (_) {
       return kbcMockTrios[mockIndex % kbcMockTrios.length];
     }
@@ -43,19 +40,28 @@ class KbcRepository {
             data: {
               'trio_id': trio.id,
               for (final MapEntry(:key, :value) in picks.entries)
-                key.name: value,
+                '${key.name}_id': int.tryParse(value) ?? value,
             },
           )
           .timeout(_timeout);
-      final results =
-          _unwrap(response.data!)['results'] as Map<String, dynamic>;
+      final rows = (_unwrap(response.data!)['characters'] as List)
+          .cast<Map<String, dynamic>>();
+      final byId = {for (final r in rows) '${r['id']}': r};
       return {
-        for (final c in trio.characters)
-          c.id: RoleSplit.fromJson(results[c.id] as Map<String, dynamic>),
+        for (final c in trio.characters) c.id: RoleSplit.fromJson(byId[c.id]!),
       };
     } catch (_) {
       return null;
     }
+  }
+
+  /// The API deals a batch; take the first trio that was not just played.
+  Map<String, dynamic> _pickTrio(Map<String, dynamic> body, String? after) {
+    final batch = (body['data'] as List).cast<Map<String, dynamic>>();
+    return batch.firstWhere(
+      (t) => '${t['id']}' != after,
+      orElse: () => batch.first,
+    );
   }
 
   /// Accepts both bare bodies and Laravel's `{"data": ...}` wrapper.

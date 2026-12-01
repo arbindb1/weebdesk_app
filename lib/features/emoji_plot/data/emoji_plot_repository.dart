@@ -20,8 +20,12 @@ class EmojiPlotRepository {
   final Dio _dio;
 
   /// Throws on failure; the caller decides whether an offline puzzle is fair.
-  Future<EmojiPuzzle> fetchToday() async {
-    final response = await _dio.get<Json>(path);
+  /// [round] 0 is the daily puzzle; higher numbers are practice.
+  Future<EmojiPuzzle> fetchToday({int round = 0}) async {
+    final response = await _dio.get<Json>(
+      path,
+      queryParameters: {if (round > 0) 'round': round},
+    );
     return EmojiPuzzle.fromJson(dataObject(response.data));
   }
 
@@ -30,6 +34,7 @@ class EmojiPlotRepository {
     required String puzzleId,
     required String guess,
     required int attempt,
+    int round = 0,
   }) async {
     if (puzzleId.startsWith(kLocalEmojiPrefix)) {
       final correct = EmojiPlotMockDeck.matches(puzzleId, guess);
@@ -42,7 +47,12 @@ class EmojiPlotRepository {
     }
     final response = await _dio.post<Json>(
       guessPath,
-      data: {'puzzle_id': puzzleId, 'guess': guess, 'attempt': attempt},
+      data: {
+        'puzzle_id': puzzleId,
+        'guess': guess,
+        'attempt': attempt,
+        if (round > 0) 'round': round,
+      },
     );
     return EmojiGuessResult.fromJson(dataObject(response.data));
   }

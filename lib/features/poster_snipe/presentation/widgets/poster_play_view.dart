@@ -20,10 +20,14 @@ class PosterPlayView extends ConsumerStatefulWidget {
     super.key,
     required this.session,
     required this.guesses,
+    this.onSubmit,
   });
 
   final PosterSnipeSession session;
   final List<String> guesses;
+
+  /// Practice rounds judge their own guesses; null uses the daily controller.
+  final Future<PosterOutcome> Function(String guess)? onSubmit;
 
   /// Below this height (keyboard up) the view scrolls instead of shrinking.
   static const double minHeight = 360;
@@ -76,14 +80,22 @@ class _PosterPlayViewState extends ConsumerState<PosterPlayView> {
     _clearSuggestions();
   }
 
-  Future<void> _run(
-    Future<PosterOutcome> Function(PosterSnipeController c) action,
-  ) async {
-    _clearSuggestions();
+  Future<PosterOutcome> _send(String guess) {
+    final custom = widget.onSubmit;
+    if (custom != null) {
+      final text = guess.trim();
+      // An empty skip is allowed; an empty typed guess is not.
+      return custom(text);
+    }
     final controller = ref.read(posterSnipeControllerProvider.notifier);
+    return guess == kPosterSkip ? controller.skip() : controller.guess(guess);
+  }
+
+  Future<void> _run(String guess) async {
+    _clearSuggestions();
     // Resolved before the await: a finished round replaces this view.
     final fx = ArcadeFx.of(context);
-    switch (await action(controller)) {
+    switch (await _send(guess)) {
       case PosterOutcome.correct:
         fx.celebrate(label: 'Sniped!');
       case PosterOutcome.wrong:
@@ -163,8 +175,10 @@ class _PosterPlayViewState extends ConsumerState<PosterPlayView> {
                       ? 'Poster did not load. Tap it to retry.'
                       : session.error,
                   onChanged: _onChanged,
-                  onGuess: () => _run((c) => c.guess(_input.text)),
-                  onSkip: () => _run((c) => c.skip()),
+                  onGuess: () {
+                    if (_input.text.trim().isNotEmpty) _run(_input.text);
+                  },
+                  onSkip: () => _run(kPosterSkip),
                 ),
               ],
             ),

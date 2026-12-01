@@ -11,6 +11,7 @@ import '../application/emoji_plot_controller.dart';
 import '../domain/emoji_plot_result.dart';
 import '../domain/emoji_puzzle.dart';
 import 'widgets/emoji_play_view.dart';
+import 'widgets/emoji_practice_view.dart';
 import 'widgets/emoji_result_view.dart';
 
 class EmojiPlotScreen extends ConsumerStatefulWidget {
@@ -22,6 +23,7 @@ class EmojiPlotScreen extends ConsumerStatefulWidget {
 
 class _EmojiPlotScreenState extends ConsumerState<EmojiPlotScreen> {
   late final AppLifecycleListener _lifecycle;
+  bool _practice = false;
 
   @override
   void initState() {
@@ -46,11 +48,17 @@ class _EmojiPlotScreenState extends ConsumerState<EmojiPlotScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ArcadeScreenHeader(
-              eyebrow: 'Daily · Emoji',
+              eyebrow: _practice ? 'Practice · Emoji' : 'Daily · Emoji',
               title: ArcadeMode.emojiPlot.label,
               accent: accent,
             ),
-            const Expanded(child: _Body()),
+            Expanded(
+              child: _practice
+                  ? const EmojiPracticeView()
+                  : _Body(
+                      onKeepPlaying: () => setState(() => _practice = true),
+                    ),
+            ),
           ],
         ),
       ),
@@ -59,7 +67,9 @@ class _EmojiPlotScreenState extends ConsumerState<EmojiPlotScreen> {
 }
 
 class _Body extends ConsumerWidget {
-  const _Body();
+  const _Body({required this.onKeepPlaying});
+
+  final VoidCallback onKeepPlaying;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -95,6 +105,9 @@ class _Body extends ConsumerWidget {
       emojis: round.emojis,
       answerTitle: round.answerTitle,
       posterUrl: round.posterUrl,
+      onKeepPlaying: (round.puzzleId ?? '').startsWith(kLocalEmojiPrefix)
+          ? null
+          : onKeepPlaying,
       result: EmojiPlotResult(
         puzzleNumber: round.puzzleNumber,
         dateKey: round.dateKey ?? '',

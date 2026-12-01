@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/sharing/share_card_frame.dart';
+import '../../../../core/ui/arcade_button.dart';
 import '../../../../core/ui/arcade_section_title.dart';
 import '../../../blind_rank/presentation/widgets/card_export_buttons.dart';
 import '../../domain/poster_puzzle.dart';
@@ -16,11 +17,13 @@ class PosterResultView extends StatelessWidget {
     required this.puzzle,
     required this.result,
     this.answerTitle,
+    this.onKeepPlaying,
   });
 
   final PosterPuzzle puzzle;
   final PosterSnipeResult result;
   final String? answerTitle;
+  final VoidCallback? onKeepPlaying;
 
   static const Duration revealDuration = Duration(milliseconds: 900);
 
@@ -60,6 +63,16 @@ class PosterResultView extends StatelessWidget {
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
           ),
+        if (onKeepPlaying != null) ...[
+          const SizedBox(height: 16),
+          ArcadeButton(
+            key: const Key('poster-keep-playing'),
+            label: 'Keep playing',
+            icon: Icons.arrow_forward_rounded,
+            accent: t.posterSnipe,
+            onPressed: onKeepPlaying,
+          ),
+        ],
         const SizedBox(height: 24),
         const ArcadeSectionTitle('Share card'),
         const SizedBox(height: 16),
