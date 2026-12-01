@@ -29,7 +29,13 @@ enum ArcadeMode {
 
   /// Post-v1 mode: today's round is `ArcadeState.emojiPlot`, its streak a
   /// `bonusModes` entry.
-  emojiPlot(label: 'Emoji Plot', isAvailable: true);
+  emojiPlot(label: 'Emoji Plot', isAvailable: true),
+
+  /// Post-v1 mode: best run streak is its `bonusModes` high score.
+  realOrFake(label: 'Real or Fake', isAvailable: true),
+
+  /// Post-v1 mode: a sandbox draft; nothing is persisted.
+  squadBuilder(label: 'Squad Builder', isAvailable: true);
 
   const ArcadeMode({required this.label, required this.isAvailable});
 

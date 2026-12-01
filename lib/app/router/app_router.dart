@@ -18,7 +18,9 @@ import '../../features/emoji_plot/presentation/emoji_plot_screen.dart';
 import '../../features/mal_clash/presentation/mal_clash_screen.dart';
 import '../../features/passport/presentation/passport_screen.dart';
 import '../../features/poster_snipe/presentation/poster_snipe_screen.dart';
+import '../../features/real_or_fake/presentation/real_or_fake_screen.dart';
 import '../../features/red_flag_scanner/presentation/red_flag_scanner_screen.dart';
+import '../../features/squad_builder/presentation/squad_builder_screen.dart';
 import '../../features/tier_list/presentation/tier_list_screen.dart';
 
 final appRouter = GoRouter(
@@ -81,6 +83,14 @@ final appRouter = GoRouter(
                 GoRoute(
                   path: 'emoji-plot',
                   builder: (context, state) => const EmojiPlotScreen(),
+                ),
+                GoRoute(
+                  path: 'real-or-fake',
+                  builder: (context, state) => const RealOrFakeScreen(),
+                ),
+                GoRoute(
+                  path: 'squad-builder',
+                  builder: (context, state) => const SquadBuilderScreen(),
                 ),
               ],
             ),

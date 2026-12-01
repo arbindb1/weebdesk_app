@@ -19,6 +19,8 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.characterWordle => t.characterWordle,
     ArcadeMode.connections => t.connections,
     ArcadeMode.emojiPlot => t.emojiPlot,
+    ArcadeMode.realOrFake => t.tierList,
+    ArcadeMode.squadBuilder => t.arena,
   };
 
   IconData get icon => switch (this) {
@@ -34,6 +36,8 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.characterWordle => Icons.person_search_rounded,
     ArcadeMode.connections => Icons.hub_rounded,
     ArcadeMode.emojiPlot => Icons.emoji_emotions_rounded,
+    ArcadeMode.realOrFake => Icons.quiz_rounded,
+    ArcadeMode.squadBuilder => Icons.groups_rounded,
   };
 
   String get tagline => switch (this) {
@@ -49,6 +53,8 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.characterWordle => 'Find the mystery character in 6 guesses.',
     ArcadeMode.connections => 'Sort 16 anime into 4 secret groups.',
     ArcadeMode.emojiPlot => 'Name the anime from its emoji plot.',
+    ArcadeMode.realOrFake => 'Real light novel title, or made up?',
+    ArcadeMode.squadBuilder => r'Draft a squad of five on a $15 budget.',
   };
 
   String? get route => switch (this) {
@@ -64,6 +70,8 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.characterWordle => '/arcade/character-wordle',
     ArcadeMode.connections => '/arcade/connections',
     ArcadeMode.emojiPlot => '/arcade/emoji-plot',
+    ArcadeMode.realOrFake => '/arcade/real-or-fake',
+    ArcadeMode.squadBuilder => '/arcade/squad-builder',
   };
 
   PassportStamp? get stamp => switch (this) {
@@ -78,7 +86,9 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.aniGrid ||
     ArcadeMode.characterWordle ||
     ArcadeMode.connections ||
-    ArcadeMode.emojiPlot => null,
+    ArcadeMode.emojiPlot ||
+    ArcadeMode.realOrFake ||
+    ArcadeMode.squadBuilder => null,
   };
 }
 
