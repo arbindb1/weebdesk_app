@@ -1,6 +1,6 @@
 import '../domain/light_novel_title.dart';
 
-/// Offline deck: 13 published titles and 12 invented for this game.
+/// Offline deck: 15 published titles and 15 invented for this game.
 const List<LightNovelTitle> kTitleSeeds = [
   LightNovelTitle.real(
     'That Time I Got Reincarnated as a Slime',
@@ -55,6 +55,14 @@ const List<LightNovelTitle> kTitleSeeds = [
     'I Shall Survive Using Potions!',
     'By FUNA, a master of very practical heroines.',
   ),
+  LightNovelTitle.real(
+    "Didn't I Say to Make My Abilities Average in the Next Life?!",
+    'By FUNA. The anime aired in 2019.',
+  ),
+  LightNovelTitle.real(
+    'Am I Actually the Strongest?',
+    'By Sai Sumimori. The anime aired in 2023.',
+  ),
   LightNovelTitle.fake(
     'I Was Reincarnated as a Traffic Cone and the Demon King Keeps Going '
         'Around Me',
@@ -103,5 +111,17 @@ const List<LightNovelTitle> kTitleSeeds = [
   LightNovelTitle.fake(
     'Is It Weird That My Little Sister Is a Municipal Water Treatment Plant?',
     'We made it up. And yes, it would be weird.',
+  ),
+  LightNovelTitle.fake(
+    'The Demon Lord Hired Me to Water His Plants and Now I Command His Army',
+    'We made it up. The plants are thriving.',
+  ),
+  LightNovelTitle.fake(
+    'I Was Summoned as a Hero but My Only Skill Is Perfectly Folding Maps',
+    'We made it up. No map has ever refolded.',
+  ),
+  LightNovelTitle.fake(
+    'Reincarnated as the Tutorial Pop-Up, I Refuse to Be Skipped',
+    'We made it up. Press X to disagree.',
   ),
 ];

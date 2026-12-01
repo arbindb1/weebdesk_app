@@ -9,7 +9,7 @@ import '../../arcade/domain/arcade_mode.dart';
 import '../data/title_seeds.dart';
 import '../domain/light_novel_title.dart';
 
-const Duration kRealOrFakeFlash = Duration(milliseconds: 600);
+const Duration kRealOrFakeFlash = Duration(milliseconds: 700);
 
 @immutable
 class RealOrFakeState {
