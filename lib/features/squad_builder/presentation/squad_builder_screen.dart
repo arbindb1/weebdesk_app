@@ -31,10 +31,15 @@ class SquadBuilderScreen extends ConsumerWidget {
       if (!ready) return;
       final room = ref.read(squadAuctionProvider).room!;
       final controller = ref.read(squadAuctionProvider.notifier);
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => SquadBattleScreen(room: room)),
+      final rematch = await Navigator.of(context).push(
+        MaterialPageRoute<bool>(builder: (_) => SquadBattleScreen(room: room)),
       );
-      if (context.mounted) controller.leave();
+      if (!context.mounted) return;
+      controller.leave();
+      // A bot match restarts at once; a human rematch needs a new room code.
+      if (rematch == true && room.isBotMatch) {
+        controller.playBot(room.me.name ?? 'Player');
+      }
     });
 
     final (status, code) = ref.watch(
