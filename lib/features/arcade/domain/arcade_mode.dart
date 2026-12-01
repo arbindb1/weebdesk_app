@@ -38,7 +38,10 @@ enum ArcadeMode {
   squadBuilder(label: 'Squad Builder', isAvailable: true),
 
   /// Post-v1 mode: votes go to the API; nothing is persisted.
-  keepBenchCut(label: 'Keep Bench Cut', isAvailable: true);
+  keepBenchCut(label: 'Keep Bench Cut', isAvailable: true),
+
+  /// Post-v1 mode: votes go to the API; nothing is persisted.
+  wouldYouRather(label: 'Would You Rather', isAvailable: true);
 
   const ArcadeMode({required this.label, required this.isAvailable});
 

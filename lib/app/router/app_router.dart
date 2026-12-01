@@ -23,6 +23,7 @@ import '../../features/real_or_fake/presentation/real_or_fake_screen.dart';
 import '../../features/red_flag_scanner/presentation/red_flag_scanner_screen.dart';
 import '../../features/squad_builder/presentation/squad_builder_screen.dart';
 import '../../features/tier_list/presentation/tier_list_screen.dart';
+import '../../features/would_you_rather/presentation/would_you_rather_screen.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/arcade',
@@ -96,6 +97,10 @@ final appRouter = GoRouter(
                 GoRoute(
                   path: 'keep-bench-cut',
                   builder: (context, state) => const KeepBenchCutScreen(),
+                ),
+                GoRoute(
+                  path: 'would-you-rather',
+                  builder: (context, state) => const WouldYouRatherScreen(),
                 ),
               ],
             ),
