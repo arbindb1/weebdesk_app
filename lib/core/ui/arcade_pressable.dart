@@ -10,6 +10,8 @@ class ArcadePressable extends StatefulWidget {
     required this.semanticLabel,
     this.onTap,
     this.dimWhenDisabled = true,
+    this.scaleOnPress = true,
+    this.onPressedChanged,
   });
 
   final Widget child;
@@ -18,6 +20,12 @@ class ArcadePressable extends StatefulWidget {
 
   /// False when the child draws its own disabled look.
   final bool dimWhenDisabled;
+
+  /// False when the child animates its own press (e.g. a 3D lip).
+  final bool scaleOnPress;
+
+  /// Fires on press-down (true) and release/cancel (false).
+  final ValueChanged<bool>? onPressedChanged;
 
   static const double pressedScale = 0.96;
   static const Duration downDuration = Duration(milliseconds: 80);
@@ -35,18 +43,19 @@ class _ArcadePressableState extends State<ArcadePressable> {
   void _setPressed(bool value) {
     if (!_enabled || _pressed == value) return;
     setState(() => _pressed = value);
+    widget.onPressedChanged?.call(value);
   }
 
   void _activate() {
     if (!_enabled) return;
-    HapticFeedback.lightImpact();
+    HapticFeedback.selectionClick();
     widget.onTap!();
   }
 
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final scale = _pressed && !reduceMotion
+    final scale = _pressed && !reduceMotion && widget.scaleOnPress
         ? ArcadePressable.pressedScale
         : 1.0;
 

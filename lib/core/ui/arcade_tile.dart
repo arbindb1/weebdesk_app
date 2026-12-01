@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/arcade_theme.dart';
 import 'arcade_pressable.dart';
+import 'arcade_ticket_border.dart';
 
-/// Chunky tile: ink outline, hard ink offset shadow, white or accent fill.
+/// Sticker ticket: ink outline, crisp ink offset shadow, side notches when
+/// tall enough (short tiles read as rounded badges). Cream or accent fill.
 /// Becomes pressable when [onTap] is set.
 class ArcadeTile extends StatelessWidget {
   const ArcadeTile({
@@ -19,7 +21,7 @@ class ArcadeTile extends StatelessWidget {
 
   final Widget child;
 
-  /// Fill color when [filled]; otherwise unused (tile is white).
+  /// Fill color when [filled]; otherwise unused (tile is cream).
   final Color? accent;
   final bool filled;
   final String? semanticLabel;
@@ -34,11 +36,13 @@ class ArcadeTile extends StatelessWidget {
     final t = context.arcade;
     final surface = Container(
       margin: EdgeInsets.only(right: t.offset, bottom: t.offset),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: filled && accent != null ? accent : t.surface,
-        borderRadius: t.borderRadius,
-        border: t.outline,
-        boxShadow: t.hardShadow,
+        shape: ArcadeTicketBorder(
+          radius: t.radius,
+          side: BorderSide(color: t.ink, width: t.borderWidth),
+        ),
+        shadows: t.hardShadow,
       ),
       padding: padding,
       child: child,

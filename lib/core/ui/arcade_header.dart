@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/arcade_theme.dart';
 
-/// Left-aligned editorial header: small accent eyebrow over an uppercase
-/// display title, with an optional trailing widget. Replaces `AppBar`.
+/// Clean, minimal header: an optional accent pill badge (eyebrow) over a
+/// rounded display title, with an optional trailing widget. Replaces `AppBar`.
 class ArcadeHeader extends StatelessWidget {
   const ArcadeHeader({
     super.key,
@@ -19,7 +19,7 @@ class ArcadeHeader extends StatelessWidget {
   final String? eyebrow;
   final Widget? trailing;
 
-  /// Uses the 48pt hero size instead of the 32pt title size.
+  /// Uses the hero display size instead of the headline size.
   final bool hero;
 
   @override
@@ -38,19 +38,11 @@ class ArcadeHeader extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (eyebrow != null) ...[
-                  Text(
-                    eyebrow!.toUpperCase(),
-                    style: text.labelMedium!.copyWith(
-                      color: context.arcade.inkMuted,
-                      letterSpacing: 1.6,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
+                  _PillBadge(label: eyebrow!, accent: accent),
+                  const SizedBox(height: 8),
                 ],
                 Text(
-                  title.toUpperCase(),
+                  title,
                   style: titleStyle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -60,6 +52,36 @@ class ArcadeHeader extends StatelessWidget {
           ),
           if (trailing != null) ...[const SizedBox(width: 12), trailing!],
         ],
+      ),
+    );
+  }
+}
+
+class _PillBadge extends StatelessWidget {
+  const _PillBadge({required this.label, required this.accent});
+
+  final String label;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arcade;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: accent,
+        borderRadius: t.pillRadius,
+        border: Border.all(color: t.ink, width: t.borderWidth),
+      ),
+      child: Text(
+        label.toUpperCase(),
+        style: context.arcadeText.labelSmall!.copyWith(
+          color: t.ink,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.2,
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
     );
   }

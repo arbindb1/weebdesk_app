@@ -4,34 +4,34 @@ import 'package:flutter/material.dart';
 
 /// Raw palette. Widgets read colors through [ArcadeTokens], never these hexes.
 abstract final class ArcadePalette {
-  static const Color canvas = Color(0xFFFBF8EF);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color ink = Color(0xFF141414);
-  static const Color inkMuted = Color(0xFF5E5E66);
-  static const Color divider = Color(0xFFD5D8DD);
-  static const Color dailyDrop = Color(0xFFFFD93D);
-  static const Color malClash = Color(0xFF5BC8F7);
-  static const Color arena = Color(0xFFFF8442);
-  static const Color redFlag = Color(0xFFFF6B7A);
-  static const Color tierList = Color(0xFFB69CFF);
-  static const Color blindRank = Color(0xFF56E39F);
-  static const Color chronoDrop = Color(0xFFFF8FD0);
-  static const Color posterSnipe = Color(0xFFB5E655);
-  static const Color aniGrid = Color(0xFF7FA7FF);
-  static const Color characterWordle = Color(0xFFFFA987);
-  static const Color connections = Color(0xFFFF9F1C);
-  static const Color emojiPlot = Color(0xFF3FDDC6);
+  static const Color canvas = Color(0xFFFFF6E8);
+  static const Color surface = Color(0xFFFFFDF8);
+  static const Color ink = Color(0xFF231B3A);
+  static const Color inkMuted = Color(0xFF675F80);
+  static const Color divider = Color(0xFFE9DDCB);
+  static const Color dailyDrop = Color(0xFFFFD25C);
+  static const Color malClash = Color(0xFF74CBFF);
+  static const Color arena = Color(0xFFFF9E66);
+  static const Color redFlag = Color(0xFFFF7FA0);
+  static const Color tierList = Color(0xFFB09BFF);
+  static const Color blindRank = Color(0xFF86DDA8);
+  static const Color chronoDrop = Color(0xFFFFB0D6);
+  static const Color posterSnipe = Color(0xFFCDEA72);
+  static const Color aniGrid = Color(0xFF8DB8FF);
+  static const Color characterWordle = Color(0xFFFFBC94);
+  static const Color connections = Color(0xFFFFB648);
+  static const Color emojiPlot = Color(0xFF6FE3D2);
 
   // Connections difficulty tiers, easiest to hardest.
-  static const Color groupYellow = Color(0xFFFFD93D);
-  static const Color groupGreen = Color(0xFF56E39F);
-  static const Color groupBlue = Color(0xFF5BC8F7);
-  static const Color groupPurple = Color(0xFFB69CFF);
+  static const Color groupYellow = Color(0xFFFFD25C);
+  static const Color groupGreen = Color(0xFF86DDA8);
+  static const Color groupBlue = Color(0xFF74CBFF);
+  static const Color groupPurple = Color(0xFFB09BFF);
 
   // Hint tiles: exact / close / miss. Always paired with an icon.
-  static const Color hintExact = Color(0xFF56E39F);
-  static const Color hintClose = Color(0xFFFFD93D);
-  static const Color hintMiss = Color(0xFFD5D8DD);
+  static const Color hintExact = Color(0xFF86DDA8);
+  static const Color hintClose = Color(0xFFFFD25C);
+  static const Color hintMiss = Color(0xFFE9DDCB);
 }
 
 /// Design tokens exposed through [ThemeData.extensions].
@@ -93,10 +93,10 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
     groupGreen: ArcadePalette.groupGreen,
     groupBlue: ArcadePalette.groupBlue,
     groupPurple: ArcadePalette.groupPurple,
-    radius: 16,
-    borderWidth: 3,
+    radius: 18,
+    borderWidth: 2,
     gutter: 16,
-    offset: 6,
+    offset: 3,
   );
 
   /// Screen background.
@@ -120,16 +120,16 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
   final Color redFlag;
   final Color tierList;
 
-  /// Mint green.
+  /// Matcha.
   final Color blindRank;
 
-  /// Bubblegum pink.
+  /// Sakura.
   final Color chronoDrop;
 
-  /// Lime.
+  /// Yuzu.
   final Color posterSnipe;
 
-  /// Cornflower blue.
+  /// Ramune.
   final Color aniGrid;
 
   /// Peach.
@@ -140,10 +140,10 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
   final Color hintClose;
   final Color hintMiss;
 
-  /// Tangerine.
+  /// Mikan.
   final Color connections;
 
-  /// Turquoise.
+  /// Mint soda.
   final Color emojiPlot;
 
   /// Connections group banners, easiest (yellow) to hardest (purple).
@@ -155,23 +155,29 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
   /// Corner radius for tiles, buttons, sheets.
   final double radius;
 
-  /// Chunky ink outline width.
+  /// Ink outline width (sticker line).
   final double borderWidth;
 
   /// Screen side padding.
   final double gutter;
 
-  /// Hard offset-shadow depth.
+  /// Crisp sticker-shadow depth.
   final double offset;
 
   BorderRadius get borderRadius => BorderRadius.circular(radius);
 
   Border get outline => Border.all(color: ink, width: borderWidth);
 
-  /// Solid, unblurred ink block offset down-right.
+  /// Crisp, unblurred ink sticker shadow offset down-right.
   List<BoxShadow> get hardShadow => [
     BoxShadow(color: ink, offset: Offset(offset, offset)),
   ];
+
+  /// Depth of the 3D bottom lip on [ArcadeButton]-style pressables.
+  double get lipDepth => offset + 2;
+
+  /// Fully rounded pill shape for badges, chips, and nav items.
+  BorderRadius get pillRadius => BorderRadius.circular(999);
 
   @override
   ArcadeTokens copyWith({
@@ -286,17 +292,20 @@ extension ArcadeTextStyleX on TextStyle {
 }
 
 abstract final class ArcadeTheme {
-  static const String displayFont = 'BarlowCondensed';
-  static const String bodyFont = 'SpaceGrotesk';
+  static const String displayFont = 'Fredoka';
+  static const String bodyFont = 'DMSans';
 
   static TextTheme _textTheme(ArcadeTokens t) {
-    TextStyle display(double size) => TextStyle(
-      fontFamily: displayFont,
-      fontWeight: FontWeight.w800,
-      fontSize: size,
-      height: 0.95,
-      color: t.ink,
-    );
+    // Fredoka is wide and rounded: sizes sit a notch below a condensed face.
+    TextStyle display(double size, [FontWeight weight = FontWeight.w600]) =>
+        TextStyle(
+          fontFamily: displayFont,
+          fontWeight: weight,
+          fontSize: size,
+          height: 1.05,
+          letterSpacing: -0.2,
+          color: t.ink,
+        );
     TextStyle body(double size, FontWeight weight, Color color) => TextStyle(
       fontFamily: bodyFont,
       fontWeight: weight,
@@ -306,13 +315,13 @@ abstract final class ArcadeTheme {
     );
 
     return TextTheme(
-      displayLarge: display(48),
-      displayMedium: display(40),
-      displaySmall: display(36),
-      headlineLarge: display(32),
-      headlineMedium: display(32),
-      headlineSmall: display(24),
-      titleLarge: display(20),
+      displayLarge: display(40, FontWeight.w700),
+      displayMedium: display(34, FontWeight.w700),
+      displaySmall: display(30),
+      headlineLarge: display(28),
+      headlineMedium: display(26),
+      headlineSmall: display(21),
+      titleLarge: display(18),
       titleMedium: body(15, FontWeight.w700, t.ink),
       titleSmall: body(12, FontWeight.w700, t.ink),
       bodyLarge: body(15, FontWeight.w400, t.ink),

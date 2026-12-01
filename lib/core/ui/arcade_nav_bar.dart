@@ -15,7 +15,8 @@ class ArcadeNavItem {
   final String label;
 }
 
-/// Bottom nav: ink top rule, yellow pill behind the active icon.
+/// Floating pill nav: the selected item stretches into a colored pill with its
+/// label; the others collapse to icons.
 class ArcadeNavBar extends StatelessWidget {
   const ArcadeNavBar({
     super.key,
@@ -28,31 +29,59 @@ class ArcadeNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
+  /// Share of the bar taken by the selected item.
+  static const double _selectedShare = 0.52;
+
   @override
   Widget build(BuildContext context) {
     final t = context.arcade;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: t.canvas,
-        border: Border(
-          top: BorderSide(color: t.ink, width: t.borderWidth),
-        ),
-      ),
+    final accents = [t.dailyDrop, t.chronoDrop, t.blindRank];
+
+    return ColoredBox(
+      color: t.canvas,
       child: SafeArea(
         top: false,
+        minimum: const EdgeInsets.only(bottom: 10),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: _NavButton(
-                    item: items[i],
-                    selected: i == currentIndex,
-                    onTap: () => onTap(i),
-                  ),
+          padding: EdgeInsets.fromLTRB(t.gutter, 6, t.gutter, 0),
+          // `heightFactor` keeps the bar from filling the screen height.
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: t.surface,
+                  borderRadius: t.pillRadius,
+                  border: t.outline,
+                  boxShadow: t.hardShadow,
                 ),
-            ],
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = constraints.maxWidth;
+                    final selected = items.length > 1
+                        ? width * _selectedShare
+                        : width;
+                    final idle = items.length > 1
+                        ? (width - selected) / (items.length - 1)
+                        : 0.0;
+                    return Row(
+                      children: [
+                        for (var i = 0; i < items.length; i++)
+                          _NavPill(
+                            item: items[i],
+                            width: i == currentIndex ? selected : idle,
+                            accent: accents[i % accents.length],
+                            selected: i == currentIndex,
+                            onTap: () => onTap(i),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -60,52 +89,76 @@ class ArcadeNavBar extends StatelessWidget {
   }
 }
 
-class _NavButton extends StatelessWidget {
-  const _NavButton({
+class _NavPill extends StatelessWidget {
+  const _NavPill({
     required this.item,
+    required this.width,
+    required this.accent,
     required this.selected,
     required this.onTap,
   });
 
   final ArcadeNavItem item;
+  final double width;
+  final Color accent;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = context.arcade;
-    final color = selected ? t.ink : t.inkMuted;
-    return ArcadePressable(
-      semanticLabel: item.label,
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            width: 64,
-            height: 34,
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 260);
+
+    return AnimatedContainer(
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      width: width,
+      height: 48,
+      child: Semantics(
+        selected: selected,
+        child: ArcadePressable(
+          semanticLabel: item.label,
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: duration,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: BoxDecoration(
-              color: selected ? t.dailyDrop : Colors.transparent,
-              borderRadius: BorderRadius.circular(17),
+              color: selected ? accent : accent.withValues(alpha: 0),
+              borderRadius: t.pillRadius,
+              border: Border.all(
+                color: selected ? t.ink : t.ink.withValues(alpha: 0),
+                width: t.borderWidth,
+              ),
             ),
-            child: Icon(
-              selected ? item.activeIcon : item.icon,
-              color: color,
-              size: 24,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  selected ? item.activeIcon : item.icon,
+                  color: selected ? t.ink : t.inkMuted,
+                  size: 22,
+                ),
+                if (selected) ...[
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        item.label.toUpperCase(),
+                        maxLines: 1,
+                        style: context.arcadeText.labelMedium!.copyWith(
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            item.label.toUpperCase(),
-            style: context.arcadeText.labelMedium!.copyWith(
-              color: color,
-              letterSpacing: 0.6,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
+        ),
       ),
     );
   }

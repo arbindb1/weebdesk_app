@@ -6,15 +6,12 @@ import '../../../app/theme/arcade_theme.dart';
 import '../../../core/storage/arcade_state/arcade_state.dart';
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
 import '../../../core/ui/arcade_footer_mark.dart';
-import '../../../core/ui/arcade_section_title.dart';
 import '../domain/arcade_mode.dart';
 import 'arcade_mode_style.dart';
-import 'widgets/daily_drop_hero.dart';
-import 'widgets/passport_progress_tile.dart';
-import 'widgets/profile_chip.dart';
-import 'widgets/quick_play_card.dart';
-import 'widgets/quick_play_grid.dart';
-import 'widgets/streak_pill.dart';
+import 'widgets/bento_mode_tile.dart';
+import 'widgets/daily_ticket.dart';
+import 'widgets/home_greeting_strip.dart';
+import 'widgets/mode_bento.dart';
 
 class ArcadeHomeScreen extends ConsumerStatefulWidget {
   const ArcadeHomeScreen({super.key});
@@ -53,59 +50,38 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
           padding: EdgeInsets.symmetric(vertical: gutter),
           children: [
             _Padded(
-              Row(
-                children: [
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: ProfileChip(
-                        subtitle:
-                            '${arcade.passportProgress}/${ArcadeState.passportTotal} stamps',
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  StreakPill(streak: arcade.dailyDrop.streak),
-                ],
+              HomeGreetingStrip(
+                streak: arcade.dailyDrop.streak,
+                progress: arcade.passportProgress,
+                total: ArcadeState.passportTotal,
+                unlocked: arcade.passport.unlocked,
+                onPassportTap: () => context.go('/passport'),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             _Padded(
-              DailyDropHero(
+              DailyTicket(
                 status: _statusFor(daily, arcade),
                 stamped: arcade.stamps.contains(daily.stamp),
                 onTap: _openFor(context, daily),
               ),
             ),
-            const SizedBox(height: 28),
-            const _Padded(ArcadeSectionTitle('Quick play')),
             const SizedBox(height: 16),
-            _Padded(
-              QuickPlayGrid(
-                modes: [
-                  for (final m in ArcadeMode.values)
-                    if (m != daily) m,
-                ],
-                cardFor: (mode) => QuickPlayCard(
-                  mode: mode,
-                  status: _statusFor(mode, arcade),
-                  stamped: arcade.stamps.contains(mode.stamp),
-                  onTap: _openFor(context, mode),
-                ),
+            ModeBento(
+              gutter: gutter,
+              modes: [
+                for (final m in ArcadeMode.values)
+                  if (m != daily) m,
+              ],
+              tileFor: (mode, {big = false}) => BentoModeTile(
+                mode: mode,
+                big: big,
+                status: _statusFor(mode, arcade),
+                stamped: arcade.stamps.contains(mode.stamp),
+                onTap: _openFor(context, mode),
               ),
             ),
             const SizedBox(height: 28),
-            const _Padded(ArcadeSectionTitle('Your passport')),
-            const SizedBox(height: 16),
-            _Padded(
-              PassportProgressTile(
-                progress: arcade.passportProgress,
-                total: ArcadeState.passportTotal,
-                unlocked: arcade.passport.unlocked,
-                onTap: () => context.go('/passport'),
-              ),
-            ),
-            const SizedBox(height: 32),
             const _Padded(ArcadeFooterMark('AniRank')),
           ],
         ),

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/arcade_theme.dart';
 
-/// Ink badge with white uppercase text, e.g. the "DAILY CHALLENGE" tag.
+/// Ink pill badge with cream uppercase text, e.g. the "DAILY CHALLENGE" tag.
 class ArcadeChipLabel extends StatelessWidget {
   const ArcadeChipLabel(this.label, {super.key, this.trailing});
 
@@ -13,8 +13,8 @@ class ArcadeChipLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.arcade;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      color: t.ink,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(color: t.ink, borderRadius: t.pillRadius),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

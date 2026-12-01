@@ -4,7 +4,7 @@ import '../../app/theme/arcade_theme.dart';
 import 'arcade_button.dart';
 import 'arcade_tile.dart';
 
-/// White outlined card: coral icon bubble, "OOPS!" title, message, retry.
+/// Ticket card: strawberry icon bubble, "Oops!" title, message, retry.
 class ArcadeErrorCard extends StatelessWidget {
   const ArcadeErrorCard({
     super.key,
@@ -40,7 +40,7 @@ class ArcadeErrorCard extends StatelessWidget {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: t.redFlag.withValues(alpha: 0.18),
+                color: t.redFlag.withValues(alpha: 0.35),
                 shape: BoxShape.circle,
                 border: Border.all(color: t.ink, width: t.borderWidth),
               ),
@@ -49,7 +49,7 @@ class ArcadeErrorCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            title.toUpperCase(),
+            title,
             textAlign: TextAlign.center,
             style: text.headlineMedium,
           ),

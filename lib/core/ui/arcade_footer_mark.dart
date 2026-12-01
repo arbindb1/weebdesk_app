@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/arcade_theme.dart';
+import 'arcade_dotted_rule.dart';
 
-/// Centered spaced-out wordmark between two thin rules.
+/// Centered spaced-out wordmark between two dotted perforation rules.
 class ArcadeFooterMark extends StatelessWidget {
   const ArcadeFooterMark(this.label, {super.key});
 
@@ -11,7 +12,7 @@ class ArcadeFooterMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.arcade;
-    Widget rule() => Expanded(child: Container(height: 2, color: t.divider));
+    Widget rule() => const Expanded(child: ArcadeDottedRule());
     return Row(
       children: [
         rule(),
