@@ -24,6 +24,7 @@ class ArcadeStateRepository {
   static const String stateKey = 'arcade_state';
   static const String backupKey = 'arcade_state_corrupt_backup';
   static const String legacyStreakKey = 'current';
+  static const String sfxMutedKey = 'sfx_muted';
 
   final Box<String> _box;
   final Clock _clock;
@@ -75,6 +76,11 @@ class ArcadeStateRepository {
     if (_readOnly) return;
     await _box.put(stateKey, jsonEncode(state.toJson()));
   }
+
+  /// Device preference, kept outside the versioned progress JSON.
+  bool get sfxMuted => _box.get(sfxMutedKey) == 'true';
+
+  Future<void> setSfxMuted(bool value) => _box.put(sfxMutedKey, '$value');
 
   LegacyStreak? _readLegacy() {
     final box = _legacyBox;

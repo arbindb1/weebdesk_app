@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/arcade_theme.dart';
+import '../audio/arcade_sfx_service.dart';
 import 'arcade_pressable.dart';
 import 'arcade_ticket_border.dart';
 
@@ -52,7 +53,12 @@ class ArcadeTile extends StatelessWidget {
 
     return ArcadePressable(
       semanticLabel: semanticLabel ?? '',
-      onTap: enabled ? onTap : null,
+      onTap: enabled && onTap != null
+          ? () {
+              playArcadeSfx(context, ArcadeSound.tap);
+              onTap!();
+            }
+          : null,
       child: surface,
     );
   }

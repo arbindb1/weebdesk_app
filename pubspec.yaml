@@ -67,6 +67,11 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/mascot/
+    - assets/stickers/
+    - assets/sfx/
+
   fonts:
     - family: Fredoka
       fonts:

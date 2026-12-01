@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
+import '../../../../core/ui/arcade_sticker.dart';
 import '../../../../core/ui/arcade_tile.dart';
 
 /// Full-width ticket for the Daily Drop: title on the left, tear-off stub on
@@ -73,11 +74,13 @@ class DailyTicket extends StatelessWidget {
             ),
             SizedBox(
               width: 76,
-              child: Center(
-                child: Text(
-                  stamped ? '✅' : '🎁',
-                  style: const TextStyle(fontSize: 38),
-                ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 8,
+                children: [
+                  const ArcadeSticker(ArcadeStickerKind.headphones, size: 52),
+                  if (stamped) Icon(Icons.check_circle, size: 20, color: t.ink),
+                ],
               ),
             ),
           ],

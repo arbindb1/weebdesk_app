@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/ui/arcade_pressable.dart';
+import '../../../../core/ui/mascot_avatar.dart';
+import 'sfx_mute_button.dart';
 import 'streak_pill.dart';
 
-/// One-line greeting with the streak badge and passport pill. Wraps onto a
-/// second line when the screen or text scale leaves no room.
+/// Mascot greeting with the streak badge, passport pill and mute toggle. Wraps
+/// onto a second line when the screen or text scale leaves no room.
 class HomeGreetingStrip extends StatelessWidget {
   const HomeGreetingStrip({
     super.key,
@@ -30,7 +32,14 @@ class HomeGreetingStrip extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        Text('Yo! 👋', style: context.arcadeText.headlineMedium),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const MascotAvatar(mood: MascotMood.idle),
+            const SizedBox(width: 8),
+            Text('Yo! 👋', style: context.arcadeText.headlineMedium),
+          ],
+        ),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
@@ -42,6 +51,7 @@ class HomeGreetingStrip extends StatelessWidget {
               unlocked: unlocked,
               onTap: onPassportTap,
             ),
+            const SfxMuteButton(),
           ],
         ),
       ],

@@ -3,13 +3,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/arcade_theme.dart';
+import '../../../core/audio/arcade_sfx_service.dart';
 import '../../../core/sharing/image_saver.dart';
 import '../../../core/sharing/image_sharer.dart';
 import '../../../core/sharing/share_card_frame.dart';
 import '../../../core/sharing/share_card_renderer.dart';
+import '../../../core/storage/arcade_state/arcade_state_controller.dart';
 import '../../../core/storage/arcade_state/date_key.dart';
 import '../../../core/ui/arcade_header.dart';
+import '../../../core/ui/arcade_sticker.dart';
 import '../../../core/ui/arcade_tile.dart';
+import '../../../core/ui/mascot_avatar.dart';
 import '../application/passport_controller.dart';
 import '../domain/passport_stats.dart';
 import 'widgets/passport_actions.dart';
@@ -25,6 +29,18 @@ class PassportScreen extends ConsumerStatefulWidget {
 class _PassportScreenState extends ConsumerState<PassportScreen> {
   static const String _filePrefix = 'otaku_passport';
   bool _busy = false;
+  bool _cheered = false;
+
+  /// Plays the win sound once each time a celebrating passport comes on screen.
+  void _cheer(bool celebrating) {
+    final show = celebrating && TickerMode.valuesOf(context).enabled;
+    if (show && !_cheered) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) playArcadeSfx(context, ArcadeSound.win);
+      });
+    }
+    _cheered = show;
+  }
 
   Future<void> _export(Future<void> Function(Uint8List bytes) use) async {
     if (_busy) return;
@@ -77,11 +93,27 @@ class _PassportScreenState extends ConsumerState<PassportScreen> {
   Widget build(BuildContext context) {
     final stats = ref.watch(passportControllerProvider);
     final t = context.arcade;
+    final celebrating = ref.watch(
+      arcadeStateControllerProvider.select(
+        (s) => s.dailyDrop.streak >= 1 || s.passport.unlocked,
+      ),
+    );
+    _cheer(celebrating);
 
     final header = ArcadeHeader(
       eyebrow: 'Your record',
       title: 'Passport',
       accent: t.dailyDrop,
+      trailing: celebrating
+          ? const Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                ArcadeSticker(ArcadeStickerKind.crown),
+                MascotAvatar(mood: MascotMood.celebrate),
+              ],
+            )
+          : null,
     );
     final actions = PassportActions(
       busy: _busy,

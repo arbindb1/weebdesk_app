@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
+import '../../../../core/ui/arcade_sticker.dart';
 import '../../../../core/ui/arcade_tile.dart';
 import '../../domain/arcade_mode.dart';
 import '../arcade_mode_style.dart';
 
-/// Emoji badge over a two-word label. Progress such as "Best 12" shows only
+/// Sticker or emoji badge over a two-word label. Progress such as "Best 12" shows only
 /// once there is something to report.
 class BentoModeTile extends StatelessWidget {
   const BentoModeTile({
@@ -30,6 +31,7 @@ class BentoModeTile extends StatelessWidget {
     final t = context.arcade;
     final text = context.arcadeText;
     final look = _lookFor(mode, t);
+    final sticker = _stickerFor(mode);
 
     return ArcadeTile(
       accent: look.color,
@@ -45,21 +47,24 @@ class BentoModeTile extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                width: big ? 72 : 44,
-                height: big ? 72 : 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: t.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: t.ink, width: 2),
+              if (sticker != null)
+                ArcadeSticker(sticker, size: big ? 72 : 44)
+              else
+                Container(
+                  width: big ? 72 : 44,
+                  height: big ? 72 : 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: t.surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: t.ink, width: 2),
+                  ),
+                  child: Text(
+                    look.emoji,
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(fontSize: big ? 38 : 22),
+                  ),
                 ),
-                child: Text(
-                  look.emoji,
-                  textScaler: TextScaler.noScaling,
-                  style: TextStyle(fontSize: big ? 38 : 22),
-                ),
-              ),
               if (stamped) Icon(Icons.check_circle, size: 20, color: t.ink),
             ],
           ),
@@ -88,6 +93,14 @@ class BentoModeTile extends StatelessWidget {
       ),
     );
   }
+
+  static ArcadeStickerKind? _stickerFor(ArcadeMode mode) =>
+      switch (mode.route?.split('/').last) {
+        'mal-clash' => ArcadeStickerKind.swords,
+        'arena' => ArcadeStickerKind.crown,
+        'red-flag-scanner' => ArcadeStickerKind.redFlag,
+        _ => null,
+      };
 
   /// Keyed by the route's last segment, as declared in the app router.
   static ({String emoji, String label, Color color}) _lookFor(

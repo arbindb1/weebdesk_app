@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/arcade_theme.dart';
+import '../../../core/audio/arcade_sfx_service.dart';
 import '../../../core/storage/arcade_state/arcade_state.dart';
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
 import '../../../core/ui/arcade_footer_mark.dart';
@@ -43,6 +44,8 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
     final arcade = ref.watch(arcadeStateControllerProvider);
     final gutter = context.arcade.gutter;
     const daily = ArcadeMode.dailyDrop;
+    // Preloads the sound effects before the first tap.
+    ref.watch(arcadeSfxServiceProvider);
 
     return Scaffold(
       body: SafeArea(

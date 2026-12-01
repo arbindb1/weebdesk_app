@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/theme/arcade_theme.dart';
+import '../audio/arcade_sfx_service.dart';
 import 'arcade_pressable.dart';
 
 enum ArcadeButtonVariant { filled, outline }
@@ -57,7 +58,12 @@ class _ArcadeButtonState extends State<ArcadeButton> {
 
     return ArcadePressable(
       semanticLabel: widget.label,
-      onTap: widget.loading ? null : widget.onPressed,
+      onTap: widget.loading || widget.onPressed == null
+          ? null
+          : () {
+              playArcadeSfx(context, ArcadeSound.tap);
+              widget.onPressed!();
+            },
       dimWhenDisabled: false,
       scaleOnPress: false,
       onPressedChanged: _onPressedChanged,
@@ -75,7 +81,10 @@ class _ArcadeButtonState extends State<ArcadeButton> {
           AnimatedPadding(
             duration: duration,
             curve: Curves.easeOut,
-            padding: EdgeInsets.only(top: sunk ? lip : 0, bottom: sunk ? 0 : lip),
+            padding: EdgeInsets.only(
+              top: sunk ? lip : 0,
+              bottom: sunk ? 0 : lip,
+            ),
             child: _ButtonFace(
               fill: fill,
               foreground: foreground,
