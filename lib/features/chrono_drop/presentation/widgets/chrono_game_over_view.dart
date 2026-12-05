@@ -64,8 +64,8 @@ class ChronoGameOverView extends StatelessWidget {
         const SizedBox(height: 12),
         ArcadeButton(
           key: const Key('chrono-replay'),
-          label: 'Replay',
-          icon: Icons.replay,
+          label: run.clearedDeck ? 'Next' : 'Try again',
+          icon: run.clearedDeck ? Icons.arrow_forward_rounded : Icons.replay,
           accent: t.chronoDrop,
           onPressed: onReplay,
         ),

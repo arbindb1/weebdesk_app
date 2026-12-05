@@ -8,6 +8,8 @@ import '../../../../core/sharing/image_sharer.dart';
 import '../../../../core/sharing/share_card_frame.dart';
 import '../../../../core/sharing/share_card_renderer.dart';
 import '../../../../core/storage/arcade_state/date_key.dart';
+import '../../../../core/ui/next_game_button.dart';
+import '../../../arcade/domain/arcade_mode.dart';
 import '../../domain/daily_drop_result.dart';
 import 'daily_drop_result_card.dart';
 import 'result_actions.dart';
@@ -102,6 +104,8 @@ class _ResultViewState extends ConsumerState<ResultView> {
             },
           ),
         ),
+        const SizedBox(height: 12),
+        NextGameButton(current: ArcadeMode.dailyDrop, accent: t.dailyDrop),
         const SizedBox(height: 12),
         Padding(
           padding: EdgeInsets.only(bottom: t.gutter),

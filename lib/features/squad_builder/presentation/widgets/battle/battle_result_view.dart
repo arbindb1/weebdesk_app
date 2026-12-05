@@ -14,7 +14,8 @@ import '../../../domain/battle_duel.dart';
 import 'battle_share_card.dart';
 import 'matchup_row.dart';
 
-/// Overall winner, all matchups, then Rematch, Save, and Share.
+/// Overall winner and all matchups, with Next/Try again, Save, and Share
+/// pinned below.
 class BattleResultView extends ConsumerStatefulWidget {
   const BattleResultView({
     super.key,
@@ -97,68 +98,88 @@ class _BattleResultViewState extends ConsumerState<BattleResultView> {
       ),
     );
 
-    return ListView(
-      padding: EdgeInsets.all(t.gutter),
+    final won = outcome == DuelOutcome.you;
+    final lost = outcome == DuelOutcome.rival;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: MascotAvatar(
-            size: 88,
-            mood: switch (outcome) {
-              DuelOutcome.you => MascotMood.celebrate,
-              DuelOutcome.rival => MascotMood.panic,
-              DuelOutcome.draw => MascotMood.idle,
-            },
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          battleHeadline(outcome),
-          textAlign: TextAlign.center,
-          style: text.displaySmall,
-        ),
-        Text(
-          'YOU  ${duelWins(widget.duels, DuelOutcome.you)} — '
-          '${duelWins(widget.duels, DuelOutcome.rival)}  RIVAL',
-          textAlign: TextAlign.center,
-          style: text.titleLarge!.tabular,
-        ),
-        const SizedBox(height: 12),
-        ArcadeTile(
-          padding: const EdgeInsets.all(12),
-          child: Column(
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.all(t.gutter),
             children: [
-              for (final (i, duel) in widget.duels.indexed) ...[
-                if (i > 0)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: ArcadeDottedRule(),
-                  ),
-                MatchupRow(duel: duel),
-              ],
+              Center(
+                child: MascotAvatar(
+                  size: 88,
+                  mood: switch (outcome) {
+                    DuelOutcome.you => MascotMood.celebrate,
+                    DuelOutcome.rival => MascotMood.panic,
+                    DuelOutcome.draw => MascotMood.idle,
+                  },
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                battleHeadline(outcome),
+                textAlign: TextAlign.center,
+                style: text.displaySmall,
+              ),
+              Text(
+                'YOU  ${duelWins(widget.duels, DuelOutcome.you)} — '
+                '${duelWins(widget.duels, DuelOutcome.rival)}  RIVAL',
+                textAlign: TextAlign.center,
+                style: text.titleLarge!.tabular,
+              ),
+              const SizedBox(height: 12),
+              ArcadeTile(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  children: [
+                    for (final (i, duel) in widget.duels.indexed) ...[
+                      if (i > 0)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8),
+                          child: ArcadeDottedRule(),
+                        ),
+                      MatchupRow(duel: duel),
+                    ],
+                  ],
+                ),
+              ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        ArcadeButton(
-          label: 'Rematch',
-          icon: Icons.replay_rounded,
-          accent: t.arena,
-          onPressed: widget.onRematch,
-        ),
-        const SizedBox(height: 8),
-        Row(
-          spacing: 8,
-          children: [
-            exportButton('Save', share: false),
-            exportButton('Share', share: true),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ArcadeButton(
-          label: 'Back to Lobby',
-          accent: t.arena,
-          variant: ArcadeButtonVariant.outline,
-          onPressed: () => Navigator.of(context).pop(),
+        Padding(
+          padding: EdgeInsets.fromLTRB(t.gutter, 8, t.gutter, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              ArcadeButton(
+                label: won
+                    ? 'Next match'
+                    : lost
+                    ? 'Try again'
+                    : 'Rematch',
+                icon: won ? Icons.arrow_forward_rounded : Icons.replay_rounded,
+                accent: t.arena,
+                onPressed: widget.onRematch,
+              ),
+              Row(
+                spacing: 8,
+                children: [
+                  exportButton('Save', share: false),
+                  exportButton('Share', share: true),
+                ],
+              ),
+              ArcadeButton(
+                label: 'Back to Lobby',
+                accent: t.arena,
+                variant: ArcadeButtonVariant.outline,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
         ),
       ],
     );

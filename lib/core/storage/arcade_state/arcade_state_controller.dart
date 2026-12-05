@@ -47,8 +47,8 @@ class ArcadeStateController extends Notifier<ArcadeState> {
       _commit((s, now) => s.withArenaChampion(championId, now));
 
   /// Records a finished run of a post-v1 mode (see [ArcadeState.bonusModes]).
-  Future<void> recordBonusRun(String modeId, {int? score}) =>
-      _commit((s, now) => s.withBonusRun(modeId, now, score: score));
+  Future<void> recordBonusRun(String modeId, {int? score, bool won = true}) =>
+      _commit((s, now) => s.withBonusRun(modeId, now, score: score, won: won));
 
   Future<void> openPosterPuzzle({
     required String puzzleId,

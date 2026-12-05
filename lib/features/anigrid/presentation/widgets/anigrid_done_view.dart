@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
+import '../../../../core/ui/next_game_button.dart';
+import '../../../arcade/domain/arcade_mode.dart';
 import '../../../../core/ui/arcade_tile.dart';
 
 /// Today's grid was finished in an earlier app run.
@@ -58,6 +60,8 @@ class AniGridDoneView extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: text.bodySmall,
               ),
+              const SizedBox(height: 16),
+              NextGameButton(current: ArcadeMode.aniGrid, accent: t.aniGrid),
             ],
           ),
         ),

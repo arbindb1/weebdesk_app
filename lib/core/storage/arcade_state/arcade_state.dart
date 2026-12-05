@@ -547,10 +547,17 @@ class ArcadeState {
     redFlag: RedFlagState(archetypeId: archetypeId, diagnosedAt: now),
   );
 
-  ArcadeState withBonusRun(String modeId, DateTime now, {int? score}) => _with(
+  ArcadeState withBonusRun(
+    String modeId,
+    DateTime now, {
+    int? score,
+    bool won = true,
+  }) => _with(
     bonusModes: Map.unmodifiable({
       ...bonusModes,
-      modeId: bonus(modeId).completed(now, score: score),
+      modeId: won
+          ? bonus(modeId).completed(now, score: score)
+          : bonus(modeId).failed(now),
     }),
   );
 
@@ -643,8 +650,8 @@ class ArcadeState {
     );
   }
 
-  /// Records one guess. The round ends when [correct] or on the
-  /// [maxAttempts]th guess, which also counts the day toward [modeId]'s streak.
+  /// Records one guess. The round ends when [correct], which extends
+  /// [modeId]'s streak, or on the [maxAttempts]th miss, which resets it.
   ArcadeState withEmojiGuess({
     required String modeId,
     required String guess,
@@ -676,7 +683,7 @@ class ArcadeState {
     );
     return status == DailyDropStatus.playing
         ? next
-        : next.withBonusRun(modeId, now);
+        : next.withBonusRun(modeId, now, won: correct);
   }
 
   /// Unlocks the passport once every stamp is earned. Never re-locks.

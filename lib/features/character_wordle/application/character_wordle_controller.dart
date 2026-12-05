@@ -155,7 +155,7 @@ class CharacterWordleController extends AsyncNotifier<WordleSession> {
     if (board.isFinished) {
       await ref
           .read(arcadeStateControllerProvider.notifier)
-          .recordBonusRun(_modeId, score: board.score);
+          .recordBonusRun(_modeId, score: board.score, won: board.won);
       return board.won ? WordleOutcome.won : WordleOutcome.lost;
     }
     final warm = board.rows.last.hints.any((h) => h.match != HintMatch.miss);

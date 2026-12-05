@@ -17,7 +17,11 @@ class RealOrFakeScreen extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            StreakBar(streak: run.streak, best: run.best),
+            // A miss ends the streak; the final score stays in the result.
+            StreakBar(
+              streak: run.over && !run.cleared ? 0 : run.streak,
+              best: run.best,
+            ),
             Expanded(
               child: run.over ? GameOverView(run: run) : PlayView(run: run),
             ),

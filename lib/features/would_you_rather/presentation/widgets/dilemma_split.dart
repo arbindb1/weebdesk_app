@@ -73,7 +73,13 @@ class DilemmaSplit extends StatelessWidget {
                   text: dilemma.optionB,
                   imageUrl: dilemma.imageB,
                   color: t.malClash,
-                  padding: const EdgeInsets.fromLTRB(24, 36, 24, 12),
+                  // Bottom inset clears the Next button once revealed.
+                  padding: EdgeInsets.fromLTRB(
+                    24,
+                    36,
+                    24,
+                    revealed ? insets.bottom + 88 : 12,
+                  ),
                   percent: revealed
                       ? (dilemma.percentB * progress).round()
                       : null,

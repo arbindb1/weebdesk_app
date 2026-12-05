@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
+import '../../../../core/ui/next_game_button.dart';
 import '../../../../core/sharing/share_card_frame.dart';
 import '../../../../core/storage/arcade_state/arcade_state_controller.dart';
 import '../../../../core/ui/arcade_section_title.dart';
@@ -36,41 +37,55 @@ class ConnectionsResultView extends ConsumerWidget {
       streak: streak,
     );
 
-    return ListView(
-      padding: EdgeInsets.fromLTRB(t.gutter, 0, t.gutter, t.gutter),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ConnectionsResultHero(board: board),
-        const SizedBox(height: 16),
-        GroupBannerList(
-          puzzle: session.puzzle!,
-          groups: board.solved,
-          missed: session.missedGroups,
-        ),
-        const SizedBox(height: 18),
-        const ArcadeSectionTitle('Share card'),
-        const SizedBox(height: 16),
-        Center(
-          child: SizedBox(
-            height: 420,
-            child: AspectRatio(
-              aspectRatio: 9 / 16,
-              child: Container(
-                foregroundDecoration: BoxDecoration(
-                  borderRadius: t.borderRadius,
-                  border: t.outline,
-                ),
-                decoration: BoxDecoration(borderRadius: t.borderRadius),
-                clipBehavior: Clip.antiAlias,
-                child: FittedBox(child: ShareCardFrame(child: card)),
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(t.gutter, 0, t.gutter, t.gutter),
+            children: [
+              ConnectionsResultHero(board: board),
+              const SizedBox(height: 16),
+              GroupBannerList(
+                puzzle: session.puzzle!,
+                groups: board.solved,
+                missed: session.missedGroups,
               ),
-            ),
+              const SizedBox(height: 18),
+              const ArcadeSectionTitle('Share card'),
+              const SizedBox(height: 16),
+              Center(
+                child: SizedBox(
+                  height: 420,
+                  child: AspectRatio(
+                    aspectRatio: 9 / 16,
+                    child: Container(
+                      foregroundDecoration: BoxDecoration(
+                        borderRadius: t.borderRadius,
+                        border: t.outline,
+                      ),
+                      decoration: BoxDecoration(borderRadius: t.borderRadius),
+                      clipBehavior: Clip.antiAlias,
+                      child: FittedBox(child: ShareCardFrame(child: card)),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              CardExportButtons(
+                card: card,
+                filePrefix: 'connections',
+                accent: t.connections,
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
-        CardExportButtons(
-          card: card,
-          filePrefix: 'connections',
-          accent: t.connections,
+        Padding(
+          padding: EdgeInsets.fromLTRB(t.gutter, 8, t.gutter, 12),
+          child: NextGameButton(
+            current: ArcadeMode.connections,
+            accent: t.connections,
+          ),
         ),
       ],
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
+import '../../../../core/ui/next_game_button.dart';
 import '../../../../core/sharing/share_card_frame.dart';
 import '../../../../core/storage/arcade_state/arcade_state_controller.dart';
 import '../../../../core/ui/arcade_section_title.dart';
@@ -33,37 +34,51 @@ class WordleResultView extends ConsumerWidget {
       streak: streak,
     );
 
-    return ListView(
-      padding: EdgeInsets.fromLTRB(t.gutter, 0, t.gutter, t.gutter),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        WordleResultHero(board: board, answer: session.answer),
-        const SizedBox(height: 16),
-        WordleBoardView(board: board, animateLatest: true),
-        const SizedBox(height: 24),
-        const ArcadeSectionTitle('Share card'),
-        const SizedBox(height: 16),
-        Center(
-          child: SizedBox(
-            height: 420,
-            child: AspectRatio(
-              aspectRatio: 9 / 16,
-              child: Container(
-                foregroundDecoration: BoxDecoration(
-                  borderRadius: t.borderRadius,
-                  border: t.outline,
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(t.gutter, 0, t.gutter, t.gutter),
+            children: [
+              WordleResultHero(board: board, answer: session.answer),
+              const SizedBox(height: 16),
+              WordleBoardView(board: board, animateLatest: true),
+              const SizedBox(height: 24),
+              const ArcadeSectionTitle('Share card'),
+              const SizedBox(height: 16),
+              Center(
+                child: SizedBox(
+                  height: 420,
+                  child: AspectRatio(
+                    aspectRatio: 9 / 16,
+                    child: Container(
+                      foregroundDecoration: BoxDecoration(
+                        borderRadius: t.borderRadius,
+                        border: t.outline,
+                      ),
+                      decoration: BoxDecoration(borderRadius: t.borderRadius),
+                      clipBehavior: Clip.antiAlias,
+                      child: FittedBox(child: ShareCardFrame(child: card)),
+                    ),
+                  ),
                 ),
-                decoration: BoxDecoration(borderRadius: t.borderRadius),
-                clipBehavior: Clip.antiAlias,
-                child: FittedBox(child: ShareCardFrame(child: card)),
               ),
-            ),
+              const SizedBox(height: 16),
+              CardExportButtons(
+                card: card,
+                filePrefix: 'character_wordle',
+                accent: t.characterWordle,
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
-        CardExportButtons(
-          card: card,
-          filePrefix: 'character_wordle',
-          accent: t.characterWordle,
+        Padding(
+          padding: EdgeInsets.fromLTRB(t.gutter, 8, t.gutter, 12),
+          child: NextGameButton(
+            current: ArcadeMode.characterWordle,
+            accent: t.characterWordle,
+          ),
         ),
       ],
     );

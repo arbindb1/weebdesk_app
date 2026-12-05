@@ -87,8 +87,8 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
           const SizedBox(height: 16),
           ArcadeButton(
             key: const Key('real-or-fake-replay'),
-            label: 'Replay',
-            icon: Icons.replay,
+            label: run.cleared ? 'Next' : 'Try again',
+            icon: run.cleared ? Icons.arrow_forward_rounded : Icons.replay,
             accent: t.tierList,
             onPressed: ref.read(realOrFakeControllerProvider.notifier).replay,
           ),

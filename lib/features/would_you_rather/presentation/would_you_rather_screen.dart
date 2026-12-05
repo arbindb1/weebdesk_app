@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/arcade_theme.dart';
 import '../../../core/sharing/image_sharer.dart';
 import '../../../core/sharing/share_card_renderer.dart';
+import '../../../core/ui/arcade_button.dart';
 import '../data/would_you_rather_repository.dart';
 import '../domain/dilemma.dart';
 import 'widgets/dilemma_split.dart';
@@ -101,6 +102,26 @@ class _WouldYouRatherScreenState extends ConsumerState<WouldYouRatherScreen> {
                 ? const Center(child: CircularProgressIndicator())
                 : _buildRound(deck),
           ),
+          if (result != null)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: EdgeInsets.all(context.arcade.gutter),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: ArcadeButton(
+                      key: const Key('wyr-next'),
+                      label: 'Next',
+                      icon: Icons.arrow_forward_rounded,
+                      accent: context.arcade.dailyDrop,
+                      onPressed: _next,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           Align(
             alignment: Alignment.topCenter,
             child: SafeArea(

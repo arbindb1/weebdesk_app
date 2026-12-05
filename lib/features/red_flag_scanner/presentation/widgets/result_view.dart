@@ -12,7 +12,7 @@ import 'red_flag_card.dart';
 import 'red_flag_meter.dart';
 import 'result_actions.dart';
 
-/// The diagnosis, with Save and Share pinned under it.
+/// The diagnosis, with Next, Save, and Share pinned under it.
 class ResultView extends ConsumerWidget {
   const ResultView({
     super.key,
@@ -66,18 +66,17 @@ class ResultView extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              ArcadeButton(
+                key: const Key('red-flag-restart'),
+                label: 'Next scan',
+                icon: Icons.arrow_forward_rounded,
+                accent: t.redFlag,
+                onPressed: onRestart,
+              ),
+              const SizedBox(height: 12),
               ResultActions(
                 card: RedFlagCard(result: result, archetype: archetype),
                 characters: [for (final r in result.results) r.character],
-              ),
-              const SizedBox(height: 12),
-              ArcadeButton(
-                key: const Key('red-flag-restart'),
-                label: 'Scan again',
-                icon: Icons.replay,
-                accent: t.redFlag,
-                variant: ArcadeButtonVariant.outline,
-                onPressed: onRestart,
               ),
             ],
           ),

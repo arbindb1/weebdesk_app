@@ -7,7 +7,7 @@ import '../../application/arena_run_state.dart';
 import 'champion_actions.dart';
 import 'champion_card.dart';
 
-/// Preview of the shareable card with Save, Share, and a fresh bracket.
+/// Preview of the shareable card with the next bracket, Save, and Share.
 class ChampionView extends StatelessWidget {
   const ChampionView({super.key, required this.run, required this.onRestart});
 
@@ -40,16 +40,15 @@ class ChampionView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          ChampionActions(champion: champion, card: card),
-          const SizedBox(height: 12),
           ArcadeButton(
             key: const Key('arena-restart'),
-            label: 'New bracket',
-            icon: Icons.replay,
+            label: 'Next bracket',
+            icon: Icons.arrow_forward_rounded,
             accent: t.arena,
-            variant: ArcadeButtonVariant.outline,
             onPressed: onRestart,
           ),
+          const SizedBox(height: 12),
+          ChampionActions(champion: champion, card: card),
         ],
       ),
     );

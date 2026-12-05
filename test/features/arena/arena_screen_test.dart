@@ -215,13 +215,13 @@ void main() {
     expect(export.saved.single, startsWith('arena_'));
     expect(find.text('Saved to your gallery.'), findsOneWidget);
 
+    // Let the snackbar leave so it does not cover the share button.
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
     await tester.tap(find.byKey(const Key('arena-share')));
     await settle(tester);
     expect(export.shared.single, endsWith('.png'));
 
-    // Let the snackbar leave so it does not cover the restart button.
-    await tester.pump(const Duration(seconds: 5));
-    await settle(tester);
     await tester.tap(find.byKey(const Key('arena-restart')));
     await settle(tester);
     expect(find.text('QUARTERFINALS 1/4'), findsOneWidget);

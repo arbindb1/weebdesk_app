@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
+import '../../../../core/ui/next_game_button.dart';
+import '../../../arcade/domain/arcade_mode.dart';
 import '../../../../core/fx/combo_flame.dart';
 import '../../../../core/ui/arcade_tile.dart';
 
@@ -67,6 +69,11 @@ class WordleDoneView extends StatelessWidget {
                 'A new mystery character drops at midnight.',
                 textAlign: TextAlign.center,
                 style: text.bodySmall,
+              ),
+              const SizedBox(height: 16),
+              NextGameButton(
+                current: ArcadeMode.characterWordle,
+                accent: t.characterWordle,
               ),
             ],
           ),

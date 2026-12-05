@@ -29,6 +29,7 @@ class _EmojiPracticeViewState extends ConsumerState<EmojiPracticeView> {
   String? _answer;
   String? _posterUrl;
   bool _finished = false;
+  bool _won = false;
   bool _submitting = false;
   String? _error;
   Object? _loadError;
@@ -45,6 +46,7 @@ class _EmojiPracticeViewState extends ConsumerState<EmojiPracticeView> {
       _puzzle = null;
       _loadError = null;
       _finished = false;
+      _won = false;
       _answer = null;
       _posterUrl = null;
       _error = null;
@@ -95,6 +97,7 @@ class _EmojiPracticeViewState extends ConsumerState<EmojiPracticeView> {
         _submitting = false;
         _guesses = [..._guesses, guess];
         _finished = over;
+        _won = result.correct;
         _answer = result.answerTitle;
         _posterUrl = result.posterUrl;
         if (result.correct) _score++;
@@ -162,8 +165,8 @@ class _EmojiPracticeViewState extends ConsumerState<EmojiPracticeView> {
         const SizedBox(height: 16),
         ArcadeButton(
           key: const Key('emoji-next'),
-          label: 'Next puzzle',
-          icon: Icons.arrow_forward_rounded,
+          label: _won ? 'Next puzzle' : 'Try again',
+          icon: _won ? Icons.arrow_forward_rounded : Icons.replay,
           accent: t.emojiPlot,
           onPressed: _next,
         ),

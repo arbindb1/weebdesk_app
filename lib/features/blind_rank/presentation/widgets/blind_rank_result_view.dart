@@ -7,7 +7,7 @@ import '../../domain/blind_rank_item.dart';
 import 'blind_top5_card.dart';
 import 'card_export_buttons.dart';
 
-/// End state: card preview (same widget as the export), 1-tap Replay,
+/// End state: 1-tap Next, card preview (same widget as the export),
 /// Save + Share.
 class BlindRankResultView extends StatelessWidget {
   const BlindRankResultView({
@@ -34,6 +34,14 @@ class BlindRankResultView extends StatelessWidget {
       children: [
         Text('LOCKED IN!', style: context.arcadeText.headlineMedium),
         const SizedBox(height: 12),
+        ArcadeButton(
+          key: const Key('blind-rank-replay'),
+          label: 'Next',
+          icon: Icons.arrow_forward_rounded,
+          accent: t.blindRank,
+          onPressed: onReplay,
+        ),
+        const SizedBox(height: 16),
         SizedBox(
           height: previewHeight,
           child: Center(
@@ -48,14 +56,6 @@ class BlindRankResultView extends StatelessWidget {
               child: FittedBox(child: ShareCardFrame(child: card)),
             ),
           ),
-        ),
-        const SizedBox(height: 20),
-        ArcadeButton(
-          key: const Key('blind-rank-replay'),
-          label: 'Replay',
-          icon: Icons.replay,
-          accent: t.blindRank,
-          onPressed: onReplay,
         ),
         const SizedBox(height: 12),
         CardExportButtons(

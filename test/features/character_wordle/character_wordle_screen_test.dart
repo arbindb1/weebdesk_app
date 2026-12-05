@@ -418,6 +418,7 @@ void main() {
       );
       final progress = state().bonus(_modeId);
       expect(progress.completedOn(now), isTrue);
+      expect(progress.streak, 0);
       expect(progress.highScore, 0);
     });
 
@@ -437,6 +438,7 @@ void main() {
       expect(progress.highScore, 5);
 
       // The card is spoiler-free: no character names.
+      await scrollToShare(tester);
       final card = find.byKey(const Key('wordle-share-card'));
       expect(card, findsOneWidget);
       for (final name in [answer().name, wrong()[3].name]) {
@@ -450,7 +452,6 @@ void main() {
         findsOneWidget,
       );
 
-      await scrollToShare(tester);
       await tester.tap(find.byKey(const Key('character_wordle-save')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('character_wordle-share')));

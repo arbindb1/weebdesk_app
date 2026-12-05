@@ -14,11 +14,13 @@ class ClashSplit extends StatelessWidget {
     required this.run,
     required this.onGuess,
     required this.onResults,
+    required this.onReplay,
   });
 
   final ClashRunState run;
   final ValueChanged<ClashGuess> onGuess;
   final VoidCallback onResults;
+  final VoidCallback onReplay;
 
   @override
   Widget build(BuildContext context) {
@@ -61,12 +63,30 @@ class ClashSplit extends StatelessWidget {
   Widget _actions(BuildContext context) {
     final accent = context.arcade.malClash;
     if (run.phase == ClashPhase.over) {
-      return ArcadeButton(
-        key: const Key('mal-clash-results'),
-        label: 'Results',
-        icon: Icons.emoji_events_outlined,
-        accent: accent,
-        onPressed: onResults,
+      // Still one tap from a new run after the results sheet is dismissed.
+      return Row(
+        children: [
+          Expanded(
+            child: ArcadeButton(
+              key: const Key('mal-clash-results'),
+              label: 'Results',
+              icon: Icons.emoji_events_outlined,
+              accent: accent,
+              variant: ArcadeButtonVariant.outline,
+              onPressed: onResults,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: ArcadeButton(
+              key: const Key('mal-clash-try-again'),
+              label: 'Try again',
+              icon: Icons.replay,
+              accent: accent,
+              onPressed: onReplay,
+            ),
+          ),
+        ],
       );
     }
 

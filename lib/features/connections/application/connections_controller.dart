@@ -224,7 +224,7 @@ class ConnectionsController extends AsyncNotifier<ConnectionsSession> {
     if (board.isFinished) {
       await ref
           .read(arcadeStateControllerProvider.notifier)
-          .recordBonusRun(_modeId, score: board.score);
+          .recordBonusRun(_modeId, score: board.score, won: board.won);
       return board.won ? ConnectionsOutcome.won : ConnectionsOutcome.lost;
     }
     if (result.correct) return ConnectionsOutcome.correct;

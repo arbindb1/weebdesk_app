@@ -229,7 +229,7 @@ void main() {
     expect(find.byKey(const Key('emoji-open-5')), findsWidgets);
     expect(find.byKey(const Key('emoji-answer')), findsOneWidget);
     expect(find.byKey(const Key('emoji-poster')), findsOneWidget);
-    expect(state().bonus('emojiPlot').streak, 1);
+    expect(state().bonus('emojiPlot').streak, 0);
   });
 
   testWidgets('a round under way survives a reload', (tester) async {

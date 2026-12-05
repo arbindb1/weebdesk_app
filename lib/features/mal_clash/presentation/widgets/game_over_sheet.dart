@@ -96,6 +96,14 @@ class _GameOverSheetState extends ConsumerState<GameOverSheet> {
           style: text.titleMedium!.copyWith(color: t.ink).tabular,
         ),
         const SizedBox(height: 16),
+        ArcadeButton(
+          key: const Key('mal-clash-replay'),
+          label: 'Try again',
+          icon: Icons.replay,
+          accent: t.malClash,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+        const SizedBox(height: 16),
         SizedBox(
           height: 240,
           child: FittedBox(
@@ -103,14 +111,6 @@ class _GameOverSheetState extends ConsumerState<GameOverSheet> {
           ),
         ),
         const SizedBox(height: 16),
-        ArcadeButton(
-          key: const Key('mal-clash-replay'),
-          label: 'Replay',
-          icon: Icons.replay,
-          accent: t.malClash,
-          onPressed: () => Navigator.of(context).pop(true),
-        ),
-        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(

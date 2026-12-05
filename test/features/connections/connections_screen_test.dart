@@ -500,6 +500,7 @@ void main() {
       }
       final progress = state().bonus(_modeId);
       expect(progress.completedOn(now), isTrue);
+      expect(progress.streak, 0);
       expect(progress.highScore, 0);
     });
 

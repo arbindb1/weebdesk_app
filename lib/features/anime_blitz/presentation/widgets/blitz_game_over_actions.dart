@@ -6,6 +6,7 @@ import '../../../../core/sharing/image_sharer.dart';
 import '../../../../core/sharing/share_card_renderer.dart';
 import '../../../../core/storage/arcade_state/date_key.dart';
 import '../../application/blitz_controller.dart';
+import '../../application/blitz_state.dart';
 import 'blitz_pressable.dart';
 
 /// Share (exports [card] as a 9:16 PNG) and Replay.
@@ -54,6 +55,10 @@ class _BlitzGameOverActionsState extends ConsumerState<BlitzGameOverActions> {
   Widget build(BuildContext context) {
     final t = context.arcade;
     final label = context.arcadeText.labelLarge;
+    final cleared = ref.watch(
+      blitzControllerProvider.select((s) => s.end == BlitzEnd.cleared),
+    );
+    final again = cleared ? 'Next' : 'Try again';
 
     return Row(
       children: [
@@ -77,13 +82,16 @@ class _BlitzGameOverActionsState extends ConsumerState<BlitzGameOverActions> {
           child: BlitzPressable(
             color: t.posterSnipe,
             onTap: ref.read(blitzControllerProvider.notifier).replay,
-            semanticLabel: 'Replay',
+            semanticLabel: again,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.replay_rounded, color: t.ink),
+                Icon(
+                  cleared ? Icons.arrow_forward_rounded : Icons.replay_rounded,
+                  color: t.ink,
+                ),
                 const SizedBox(width: 8),
-                Text('Replay', style: label),
+                Text(again, style: label),
               ],
             ),
           ),

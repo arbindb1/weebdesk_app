@@ -59,7 +59,13 @@ class MalClashScreen extends ConsumerWidget {
               eyebrow: 'Mode 02 · Higher or lower',
               title: 'MAL Clash',
               accent: t.malClash,
-              actions: [StreakCounter(streak: run.streak, best: best)],
+              actions: [
+                // The run ended on a miss, so no streak is active.
+                StreakCounter(
+                  streak: run.phase == ClashPhase.over ? 0 : run.streak,
+                  best: best,
+                ),
+              ],
             ),
             StatSwitcher(selected: run.stat, onSelected: controller.selectStat),
             Expanded(
@@ -77,6 +83,7 @@ class MalClashScreen extends ConsumerWidget {
                   run: run,
                   onGuess: controller.guess,
                   onResults: () => _showGameOver(context, ref),
+                  onReplay: controller.replay,
                 ),
               },
             ),
