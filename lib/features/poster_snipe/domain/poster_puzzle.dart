@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../core/network/json.dart';
@@ -11,9 +13,40 @@ const List<double> kPosterBlurSteps = [14, 10, 7, 4, 2, 0];
 /// Sniper zoom by number of misses.
 const List<double> kPosterZoomSteps = [2.6, 2.1, 1.7, 1.35, 1.1, 1];
 
-/// Misses needed before each hint shows.
-const int kPosterYearHintMisses = 2;
-const int kPosterGenreHintMisses = 4;
+/// Hint tiers, vaguest first. Each miss or skip unlocks the next one.
+const List<String> kPosterHintTiers = [
+  'ABSTRACT',
+  'YEAR & GENRE',
+  'STUDIO & EPS',
+  'PLOT',
+  'GIVEAWAY',
+];
+
+/// Hints open after [misses] misses, out of the [available] ones.
+int posterUnlockedHints(int misses, int available) =>
+    misses.clamp(0, min(available, kPosterHintTiers.length));
+
+/// [preferred] hints tier by tier, with [fallback] filling the tiers it lacks.
+List<String> overlayPosterHints(
+  List<String> preferred,
+  List<String> fallback,
+) => List.unmodifiable(
+  [
+    ...preferred,
+    ...fallback.skip(preferred.length),
+  ].take(kPosterHintTiers.length),
+);
+
+/// Reads `unlocked_hints`. Stops at the first unusable entry so that later
+/// hints never slide into an earlier tier.
+List<String> posterHintsFromJson(Object? value) {
+  if (value is! List) return const [];
+  return List.unmodifiable(
+    value
+        .takeWhile((h) => h is String && h.trim().isNotEmpty)
+        .map((h) => (h as String).trim()),
+  );
+}
 
 double posterSigmaFor(int misses) =>
     kPosterBlurSteps[misses.clamp(0, kPosterBlurSteps.length - 1)];
@@ -40,6 +73,7 @@ class PosterPuzzle {
     this.year,
     this.genre,
     this.choices = const [],
+    this.hints = const [],
   });
 
   factory PosterPuzzle.fromJson(Json json) {
@@ -54,6 +88,7 @@ class PosterPuzzle {
       imageUrl: imageUrl,
       attemptsUsed: jsonInt(json['attempts_used']),
       finished: json['finished'] == true,
+      hints: posterHintsFromJson(json['unlocked_hints']),
     );
   }
 
@@ -72,20 +107,40 @@ class PosterPuzzle {
   /// Known only for on-device puzzles; the server withholds it.
   final String? title;
 
-  /// Hints, when known.
+  /// Release facts, when known.
   final int? year;
   final String? genre;
 
   /// Multiple-choice titles. Empty means the player searches instead.
   final List<String> choices;
 
+  /// Ordered by [kPosterHintTiers]; may hold fewer than all of them.
+  final List<String> hints;
+
   bool get isJudgedLocally => title != null;
+
+  PosterPuzzle withHints(List<String> hints) => PosterPuzzle(
+    id: id,
+    number: number,
+    imageUrl: imageUrl,
+    attemptsUsed: attemptsUsed,
+    finished: finished,
+    title: title,
+    year: year,
+    genre: genre,
+    choices: choices,
+    hints: hints,
+  );
 }
 
 /// Response of `POST /api/v1/arcade/poster-snipe/guess`.
 @immutable
 class PosterGuessResult {
-  const PosterGuessResult({required this.correct, this.answerTitle});
+  const PosterGuessResult({
+    required this.correct,
+    this.answerTitle,
+    this.unlockedHints = const [],
+  });
 
   factory PosterGuessResult.fromJson(Json json) {
     final answer = json['answer'];
@@ -94,10 +149,12 @@ class PosterGuessResult {
       answerTitle: answer is Map && answer['title'] is String
           ? answer['title'] as String
           : null,
+      unlockedHints: posterHintsFromJson(json['unlocked_hints']),
     );
   }
 
   final bool correct;
+  final List<String> unlockedHints;
 
   /// Sent when the guess was correct or the last attempt.
   final String? answerTitle;

@@ -22,7 +22,13 @@ class PosterSnipeRepository {
   /// Throws on failure; the caller decides whether an offline puzzle is fair.
   Future<PosterPuzzle> fetchToday() async {
     final response = await _dio.get<Json>(path);
-    return PosterPuzzle.fromJson(dataObject(response.data));
+    final puzzle = PosterPuzzle.fromJson(dataObject(response.data));
+    return puzzle.withHints(
+      overlayPosterHints(
+        puzzle.hints,
+        PosterSnipeMockDeck.hintsForImage(puzzle.imageUrl),
+      ),
+    );
   }
 
   /// Puzzles with a known title are judged on-device.

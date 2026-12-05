@@ -145,7 +145,8 @@ class PosterSnipeController
       maxAttempts: kPosterAttempts,
       answerTitle: result.answerTitle ?? (result.correct ? guess : null),
     );
-    _set(PosterSnipeSession(puzzle: puzzle));
+    final hints = overlayPosterHints(result.unlockedHints, puzzle.hints);
+    _set(PosterSnipeSession(puzzle: puzzle.withHints(hints)));
     if (result.correct) return PosterOutcome.correct;
     return attempt >= kPosterAttempts
         ? PosterOutcome.lost

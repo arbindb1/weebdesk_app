@@ -14,7 +14,7 @@ import '../../domain/poster_puzzle.dart';
 import 'attempt_meter.dart';
 import 'blurred_poster.dart';
 import 'poster_choice_grid.dart';
-import 'poster_hint_chips.dart';
+import 'poster_hint_banner.dart';
 import 'poster_search_field.dart';
 import 'poster_status_line.dart';
 import 'title_suggestions.dart';
@@ -36,7 +36,7 @@ class PosterPlayView extends ConsumerStatefulWidget {
 
   /// Below these heights the view scrolls instead of shrinking the poster.
   static const double choiceMinHeight = 470;
-  static const double searchMinHeight = 370;
+  static const double searchMinHeight = 440;
   static const Duration searchDebounce = Duration(milliseconds: 300);
 
   @override
@@ -169,9 +169,13 @@ class _PosterPlayViewState extends ConsumerState<PosterPlayView> {
                     ],
                   ),
                 ),
+                if (puzzle.hints.isNotEmpty)
+                  PosterHintBanner(
+                    key: ValueKey('poster-hints-${puzzle.id}'),
+                    hints: puzzle.hints,
+                    misses: misses,
+                  ),
                 AttemptMeter(used: misses, won: false, height: 22),
-                if (puzzle.year != null || puzzle.genre != null)
-                  PosterHintChips(puzzle: puzzle, misses: misses),
                 PosterStatusLine(
                   status: _status,
                   error: _imageFailed
