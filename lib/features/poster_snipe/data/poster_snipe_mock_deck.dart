@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../domain/poster_puzzle.dart';
+import '../domain/poster_title.dart';
 
 typedef _Entry = ({
   String title,
@@ -20,7 +21,7 @@ const String _cdn = 'https://cdn.myanimelist.net/images/anime';
 const List<_Entry> _pool = [
   (
     title: 'Fullmetal Alchemist: Brotherhood',
-    aliases: ['Fullmetal Alchemist', 'Hagane no Renkinjutsushi'],
+    aliases: ['Fullmetal Alchemist', 'Hagane no Renkinjutsushi', 'FMAB'],
     image: '$_cdn/1208/94745l.jpg',
     year: 2009,
     genre: 'Adventure',
@@ -31,7 +32,7 @@ const List<_Entry> _pool = [
   ),
   (
     title: 'Attack on Titan',
-    aliases: ['Shingeki no Kyojin'],
+    aliases: ['Shingeki no Kyojin', 'AoT'],
     image: '$_cdn/10/47347l.jpg',
     year: 2013,
     genre: 'Action',
@@ -75,7 +76,7 @@ const List<_Entry> _pool = [
   ),
   (
     title: 'One Punch Man',
-    aliases: [],
+    aliases: ['One-Punch Man', 'OPM'],
     image: '$_cdn/12/76049l.jpg',
     year: 2015,
     genre: 'Comedy',
@@ -108,7 +109,7 @@ const List<_Entry> _pool = [
   ),
   (
     title: 'Jujutsu Kaisen',
-    aliases: [],
+    aliases: ['JJK', 'Sorcery Fight'],
     image: '$_cdn/1171/109222l.jpg',
     year: 2020,
     genre: 'Supernatural',
@@ -174,7 +175,7 @@ const List<_Entry> _pool = [
   ),
   (
     title: 'Chainsaw Man',
-    aliases: [],
+    aliases: ['CSM'],
     image: '$_cdn/1806/126216l.jpg',
     year: 2022,
     genre: 'Action',
@@ -185,7 +186,7 @@ const List<_Entry> _pool = [
   ),
   (
     title: 'Hunter x Hunter',
-    aliases: ['Hunter x Hunter (2011)'],
+    aliases: ['Hunter x Hunter (2011)', 'HxH'],
     image: '$_cdn/1337/99013l.jpg',
     year: 2011,
     genre: 'Adventure',
@@ -196,7 +197,7 @@ const List<_Entry> _pool = [
   ),
   (
     title: 'My Hero Academia',
-    aliases: ['Boku no Hero Academia'],
+    aliases: ['Boku no Hero Academia', 'MHA'],
     image: '$_cdn/10/78745l.jpg',
     year: 2016,
     genre: 'Action',
@@ -219,7 +220,7 @@ const List<_Entry> _pool = [
   ),
   (
     title: 'Neon Genesis Evangelion',
-    aliases: ['Shinseiki Evangelion'],
+    aliases: ['Shinseiki Evangelion', 'Evangelion'],
     image: '$_cdn/1314/108941l.jpg',
     year: 1995,
     genre: 'Sci-Fi',
@@ -243,7 +244,10 @@ const List<_Entry> _pool = [
 
 /// On-device puzzles: the offline daily and every endless round.
 abstract final class PosterSnipeMockDeck {
-  static const int choiceCount = 4;
+  /// Searchable titles when the server catalog cannot be loaded.
+  static final List<PosterTitle> catalog = List.unmodifiable([
+    for (final e in _pool) PosterTitle(e.title, e.aliases),
+  ]);
 
   static final List<String> titles = List.unmodifiable([
     for (final e in _pool) e.title,
@@ -261,31 +265,36 @@ abstract final class PosterSnipeMockDeck {
     return index == null ? null : _puzzle(index);
   }
 
-  /// A random poster whose id is not in [exclude].
+  /// A random poster whose id is not in [exclude]; any poster once all are.
   static PosterPuzzle random(Random random, {Set<String> exclude = const {}}) {
     final open = [
       for (var i = 0; i < _pool.length; i++)
         if (!exclude.contains('$kLocalPosterPrefix$i')) i,
     ];
-    return _puzzle(open[random.nextInt(open.length)], random);
+    return _puzzle(
+      open.isEmpty
+          ? random.nextInt(_pool.length)
+          : open[random.nextInt(open.length)],
+    );
   }
 
-  /// [puzzle] again, judged on-device with freshly shuffled choices.
-  static PosterPuzzle replay(
-    PosterPuzzle puzzle,
-    String answerTitle,
-    Random random,
-  ) {
+  /// [puzzle] again, judged on-device.
+  static PosterPuzzle replay(PosterPuzzle puzzle, String answerTitle) {
     final index = _indexOf(puzzle.id);
-    if (index != null) return _puzzle(index, random);
+    if (index != null) return _puzzle(index);
     return PosterPuzzle(
       id: puzzle.id,
       number: puzzle.number,
       imageUrl: puzzle.imageUrl,
       title: answerTitle,
-      choices: _choices(answerTitle, random),
       hints: overlayPosterHints(puzzle.hints, hintsForImage(puzzle.imageUrl)),
     );
+  }
+
+  /// The bundled id showing [imageUrl], so endless rounds can skip it.
+  static String? idForImage(String? imageUrl) {
+    final index = _pool.indexWhere((e) => e.image == imageUrl);
+    return index < 0 ? null : '$kLocalPosterPrefix$index';
   }
 
   /// Bundled hints for a poster the pool also carries, or none. Lets a server
@@ -309,12 +318,6 @@ abstract final class PosterSnipeMockDeck {
     );
   }
 
-  static List<String> search(String query) {
-    final q = _normalize(query);
-    if (q.isEmpty) return const [];
-    return titles.where((t) => _normalize(t).contains(q)).toList();
-  }
-
   static int? _indexOf(String puzzleId) {
     if (!puzzleId.startsWith(kLocalPosterPrefix)) return null;
     final index = int.tryParse(puzzleId.substring(kLocalPosterPrefix.length));
@@ -322,9 +325,7 @@ abstract final class PosterSnipeMockDeck {
     return index;
   }
 
-  /// Without [random] the choice order is fixed per poster, so a resumed
-  /// round looks the same.
-  static PosterPuzzle _puzzle(int index, [Random? random]) {
+  static PosterPuzzle _puzzle(int index) {
     final e = _pool[index];
     return PosterPuzzle(
       id: '$kLocalPosterPrefix$index',
@@ -332,7 +333,6 @@ abstract final class PosterSnipeMockDeck {
       title: e.title,
       year: e.year,
       genre: e.genre,
-      choices: _choices(e.title, random ?? Random(index)),
       hints: _hints(e),
     );
   }
@@ -346,22 +346,5 @@ abstract final class PosterSnipeMockDeck {
     e.giveaway,
   ]);
 
-  /// [answer] plus distractors that are not another name for it.
-  static List<String> _choices(String answer, Random random) {
-    final target = _normalize(answer);
-    bool isAnswer(_Entry e) => [
-      e.title,
-      ...e.aliases,
-    ].map(_normalize).any((n) => n.contains(target) || target.contains(n));
-    final others = [
-      for (final e in _pool)
-        if (!isAnswer(e)) e.title,
-    ]..shuffle(random);
-    return List.unmodifiable(
-      [answer, ...others.take(choiceCount - 1)]..shuffle(random),
-    );
-  }
-
-  static String _normalize(String s) =>
-      s.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
+  static String _normalize(String s) => normalizePosterTitle(s);
 }

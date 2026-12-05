@@ -72,7 +72,6 @@ class PosterPuzzle {
     this.title,
     this.year,
     this.genre,
-    this.choices = const [],
     this.hints = const [],
   });
 
@@ -111,9 +110,6 @@ class PosterPuzzle {
   final int? year;
   final String? genre;
 
-  /// Multiple-choice titles. Empty means the player searches instead.
-  final List<String> choices;
-
   /// Ordered by [kPosterHintTiers]; may hold fewer than all of them.
   final List<String> hints;
 
@@ -128,7 +124,6 @@ class PosterPuzzle {
     title: title,
     year: year,
     genre: genre,
-    choices: choices,
     hints: hints,
   );
 }

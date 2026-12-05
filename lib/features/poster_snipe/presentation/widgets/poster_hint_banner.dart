@@ -5,8 +5,9 @@ import '../../../../core/audio/arcade_sfx_service.dart';
 import '../../domain/poster_puzzle.dart';
 import 'poster_hint_selector.dart';
 
-/// Fixed-height manga pill under the poster: one unlocked hint at a time, with
-/// numbered pills to reread earlier ones. A new unlock takes focus.
+/// Compact manga pill under the poster: one unlocked hint at a time, with
+/// numbered pills to reread earlier ones. A new unlock takes focus. Before the
+/// first miss it shows no hint text.
 class PosterHintBanner extends StatefulWidget {
   const PosterHintBanner({
     super.key,
@@ -35,7 +36,6 @@ class _PosterHintBannerState extends State<PosterHintBanner> {
     super.didUpdateWidget(old);
     if (_unlocked > posterUnlockedHints(old.misses, old.hints.length)) {
       _picked = null;
-      playArcadeSfx(context, ArcadeSound.tap);
     }
   }
 
@@ -91,16 +91,20 @@ class _PosterHintBannerState extends State<PosterHintBanner> {
               ),
             ],
           ),
-          SizedBox(
-            height: MediaQuery.textScalerOf(
-              context,
-            ).scale(PosterHintBanner.textHeight),
-            child: _HintText(
-              index: shown,
-              text: shown == null
-                  ? 'Miss or skip to unlock your first hint.'
-                  : widget.hints[shown],
-            ),
+          AnimatedSize(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: shown == null
+                ? const SizedBox(width: double.infinity)
+                : SizedBox(
+                    height: MediaQuery.textScalerOf(
+                      context,
+                    ).scale(PosterHintBanner.textHeight),
+                    child: _HintText(index: shown, text: widget.hints[shown]),
+                  ),
           ),
         ],
       ),
@@ -112,7 +116,7 @@ class _PosterHintBannerState extends State<PosterHintBanner> {
 class _HintText extends StatelessWidget {
   const _HintText({required this.index, required this.text});
 
-  final int? index;
+  final int index;
   final String text;
 
   @override

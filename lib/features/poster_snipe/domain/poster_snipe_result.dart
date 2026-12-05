@@ -2,19 +2,14 @@ import 'package:flutter/foundation.dart';
 
 import 'poster_puzzle.dart';
 
-const List<String> _ranks = [
-  'ONE-SHOT',
-  'CLEAN SNIPE',
-  'SHARP EYE',
-  'STEADY AIM',
-  'LATE LOCK',
-  'LAST BULLET',
-];
-
-/// "1/6 ONE-SHOT", or "X/6 ESCAPED" for a loss.
+/// "1/6 ONE-SHOT", "3/6 CLEAN SNIPE", "5/6 CLUTCH", or "X/6 ESCAPED".
 String posterRankStamp({required bool won, required int guessCount}) {
   if (!won) return 'X/$kPosterAttempts ESCAPED';
-  final rank = _ranks[(guessCount - 1).clamp(0, _ranks.length - 1)];
+  final rank = switch (guessCount) {
+    <= 1 => 'ONE-SHOT',
+    <= 3 => 'CLEAN SNIPE',
+    _ => 'CLUTCH',
+  };
   return '$guessCount/$kPosterAttempts $rank';
 }
 

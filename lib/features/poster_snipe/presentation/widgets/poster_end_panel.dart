@@ -6,7 +6,8 @@ import '../../domain/poster_puzzle.dart';
 import 'blurred_poster.dart';
 import 'poster_verdict.dart';
 
-/// Finished round: verdict, revealed poster, what to do next, then [extra].
+/// Finished round: verdict, answer, revealed poster, what to do next, then
+/// [extra].
 class PosterEndPanel extends StatelessWidget {
   const PosterEndPanel({
     super.key,
@@ -42,14 +43,31 @@ class PosterEndPanel extends StatelessWidget {
     // Starts from the view on screen at the final guess.
     final lastView = guessCount - 1;
 
+    // Short enough that the actions stay on screen on small phones.
+    final posterHeight = (MediaQuery.sizeOf(context).height * 0.38).clamp(
+      190.0,
+      300.0,
+    );
+
     return ListView(
       padding: EdgeInsets.fromLTRB(t.gutter, 0, t.gutter, t.gutter),
       children: [
         PosterVerdict(won: won, guessCount: guessCount),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
+        if (answerTitle != null) ...[
+          Text(
+            answerTitle!,
+            key: const Key('poster-answer'),
+            textAlign: TextAlign.center,
+            style: text.headlineSmall,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 10),
+        ],
         Center(
           child: SizedBox(
-            height: 280,
+            height: posterHeight,
             child: BlurredPoster(
               puzzle: puzzle,
               fromSigma: posterSigmaFor(lastView),
@@ -60,17 +78,6 @@ class PosterEndPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        if (answerTitle != null) ...[
-          Text(
-            answerTitle!,
-            key: const Key('poster-answer'),
-            textAlign: TextAlign.center,
-            style: text.headlineSmall,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 12),
-        ],
         Row(
           spacing: 12,
           children: [
@@ -80,8 +87,7 @@ class PosterEndPanel extends StatelessWidget {
                   key: const Key('poster-replay'),
                   label: 'Replay',
                   icon: Icons.replay_rounded,
-                  accent: t.posterSnipe,
-                  variant: ArcadeButtonVariant.outline,
+                  accent: t.dailyDrop,
                   onPressed: onReplay,
                 ),
               ),

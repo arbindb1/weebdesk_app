@@ -24,6 +24,9 @@ class PosterEndlessView extends ConsumerStatefulWidget {
 class _PosterEndlessViewState extends ConsumerState<PosterEndlessView> {
   final _random = Random();
   late PosterPuzzle _puzzle = widget.first;
+
+  /// Posters shown this visit, so Next stays fresh until the pool runs out.
+  late final Set<String> _seen = {widget.first.id};
   List<String> _guesses = const [];
   bool _won = false;
   int _game = 0;
@@ -39,11 +42,17 @@ class _PosterEndlessViewState extends ConsumerState<PosterEndlessView> {
     _game++;
   });
 
-  void _next() =>
-      _start(PosterSnipeMockDeck.random(_random, exclude: {_puzzle.id}));
+  void _next() {
+    if (_seen.length >= PosterSnipeMockDeck.titles.length) _seen.clear();
+    final next = PosterSnipeMockDeck.random(
+      _random,
+      exclude: {..._seen, _puzzle.id},
+    );
+    _seen.add(next.id);
+    _start(next);
+  }
 
-  void _replay() =>
-      _start(PosterSnipeMockDeck.replay(_puzzle, _puzzle.title!, _random));
+  void _replay() => _start(PosterSnipeMockDeck.replay(_puzzle, _puzzle.title!));
 
   Future<PosterOutcome> _submit(String guess) async {
     if (_finished) return PosterOutcome.ignored;

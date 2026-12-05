@@ -11,6 +11,7 @@ import '../../../core/ui/arcade_screen_header.dart';
 import '../../arcade/domain/arcade_mode.dart';
 import '../application/poster_snipe_controller.dart';
 import '../data/poster_snipe_mock_deck.dart';
+import '../data/poster_snipe_repository.dart';
 import '../domain/poster_puzzle.dart';
 import '../domain/poster_snipe_result.dart';
 import 'widgets/poster_endless_view.dart';
@@ -49,15 +50,29 @@ class _PosterSnipeScreenState extends ConsumerState<PosterSnipeScreen> {
   Widget build(BuildContext context) {
     final accent = context.arcade.posterSnipe;
     final endless = _endless;
+    // Fetches the title catalog on entry and keeps it for the whole visit.
+    ref.watch(posterCatalogProvider);
+    // The header makes room for the poster while the keyboard is up.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ArcadeScreenHeader(
-              eyebrow: endless != null ? 'Endless · Poster' : 'Daily · Poster',
-              title: ArcadeMode.posterSnipe.label,
-              accent: accent,
+            AnimatedSize(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              child: typing
+                  ? const SizedBox(width: double.infinity, height: 8)
+                  : ArcadeScreenHeader(
+                      eyebrow: endless != null
+                          ? 'Endless · Poster'
+                          : 'Daily · Poster',
+                      title: ArcadeMode.posterSnipe.label,
+                      accent: accent,
+                    ),
             ),
             Expanded(
               child: endless != null
@@ -108,12 +123,18 @@ class _DailyBody extends ConsumerWidget {
     return PosterResultView(
       puzzle: puzzle,
       answerTitle: answer,
-      onNext: () =>
-          onEndless(PosterSnipeMockDeck.random(Random(), exclude: {puzzle.id})),
+      onNext: () => onEndless(
+        PosterSnipeMockDeck.random(
+          Random(),
+          exclude: {
+            puzzle.id,
+            ?PosterSnipeMockDeck.idForImage(puzzle.imageUrl),
+          },
+        ),
+      ),
       onReplay: answer == null
           ? null
-          : () =>
-                onEndless(PosterSnipeMockDeck.replay(puzzle, answer, Random())),
+          : () => onEndless(PosterSnipeMockDeck.replay(puzzle, answer)),
       result: PosterSnipeResult(
         puzzleNumber: round.puzzleNumber,
         dateKey: round.dateKey ?? '',
