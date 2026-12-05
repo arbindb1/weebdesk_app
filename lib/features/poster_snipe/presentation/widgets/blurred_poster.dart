@@ -5,16 +5,19 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
 import '../../domain/poster_puzzle.dart';
-import 'poster_art.dart';
+import 'poster_load_error.dart';
 
-/// 2:3 outlined poster blurred on-device. Sigma changes animate; [fromSigma]
-/// sets where the first animation starts (the end-state reveal).
-class BlurredPoster extends StatelessWidget {
+/// 2:3 manga panel holding the real poster, zoomed and blurred on-device.
+/// Changes animate; [fromSigma] and [fromScale] set where the first animation
+/// starts (the end-state reveal).
+class BlurredPoster extends StatefulWidget {
   const BlurredPoster({
     super.key,
     required this.puzzle,
-    required this.sigma,
+    this.sigma = 0,
+    this.scale = 1,
     this.fromSigma,
+    this.fromScale,
     this.duration = const Duration(milliseconds: 450),
     this.onLoadError,
     this.semanticLabel = 'Blurred anime poster',
@@ -22,7 +25,9 @@ class BlurredPoster extends StatelessWidget {
 
   final PosterPuzzle puzzle;
   final double sigma;
+  final double scale;
   final double? fromSigma;
+  final double? fromScale;
   final Duration duration;
 
   /// Called with true when the image fails, false when a retry starts.
@@ -30,39 +35,67 @@ class BlurredPoster extends StatelessWidget {
   final String semanticLabel;
 
   @override
+  State<BlurredPoster> createState() => _BlurredPosterState();
+}
+
+class _BlurredPosterState extends State<BlurredPoster> {
+  int _attempt = 0;
+
+  Future<void> _retry() async {
+    await CachedNetworkImage.evictFromCache(widget.puzzle.imageUrl ?? '');
+    if (!mounted) return;
+    widget.onLoadError?.call(false);
+    setState(() => _attempt++);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final t = context.arcade;
-    final still = MediaQuery.disableAnimationsOf(context);
+    final inner = BorderRadius.circular(t.radius - 6);
 
     return AspectRatio(
       aspectRatio: 2 / 3,
       child: Semantics(
         image: true,
-        label: semanticLabel,
+        label: widget.semanticLabel,
         child: Container(
-          foregroundDecoration: BoxDecoration(
-            borderRadius: t.borderRadius,
-            border: t.outline,
-          ),
+          padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
             color: t.surface,
             borderRadius: t.borderRadius,
+            border: t.outline,
+            boxShadow: t.hardShadow,
           ),
-          clipBehavior: Clip.antiAlias,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: fromSigma ?? sigma, end: sigma),
-            duration: still ? Duration.zero : duration,
-            curve: Curves.easeOutCubic,
-            child: _PosterImage(puzzle: puzzle, onLoadError: onLoadError),
-            builder: (context, value, child) => ImageFiltered(
-              key: const Key('poster-blur'),
-              enabled: value > 0.01,
-              imageFilter: ImageFilter.blur(
-                sigmaX: value,
-                sigmaY: value,
-                tileMode: TileMode.clamp,
+          child: Container(
+            foregroundDecoration: BoxDecoration(
+              borderRadius: inner,
+              border: t.outline,
+            ),
+            decoration: BoxDecoration(borderRadius: inner),
+            clipBehavior: Clip.antiAlias,
+            child: CachedNetworkImage(
+              key: ValueKey('${widget.puzzle.imageUrl}#$_attempt'),
+              imageUrl: widget.puzzle.imageUrl ?? '',
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+              fadeInDuration: const Duration(milliseconds: 150),
+              errorListener: (_) {
+                if (mounted) widget.onLoadError?.call(true);
+              },
+              imageBuilder: (context, image) => _SniperLens(
+                poster: widget,
+                child: Image(
+                  image: image,
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                ),
               ),
-              child: child,
+              placeholder: (context, _) =>
+                  const Center(child: CircularProgressIndicator()),
+              // Outside the lens, so it stays sharp and tappable.
+              errorWidget: (context, _, _) => PosterLoadError(onRetry: _retry),
             ),
           ),
         ),
@@ -71,57 +104,46 @@ class BlurredPoster extends StatelessWidget {
   }
 }
 
-class _PosterImage extends StatefulWidget {
-  const _PosterImage({required this.puzzle, this.onLoadError});
+class _SniperLens extends StatelessWidget {
+  const _SniperLens({required this.poster, required this.child});
 
-  final PosterPuzzle puzzle;
-  final ValueChanged<bool>? onLoadError;
-
-  @override
-  State<_PosterImage> createState() => _PosterImageState();
-}
-
-class _PosterImageState extends State<_PosterImage> {
-  int _attempt = 0;
-
-  Future<void> _retry(String url) async {
-    await CachedNetworkImage.evictFromCache(url);
-    if (!mounted) return;
-    widget.onLoadError?.call(false);
-    setState(() => _attempt++);
-  }
+  final BlurredPoster poster;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final url = widget.puzzle.imageUrl;
-    if (url == null) {
-      // The lettering would otherwise read out the answer.
-      return ExcludeSemantics(child: PosterArt(puzzleId: widget.puzzle.id));
-    }
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : poster.duration;
 
-    return CachedNetworkImage(
-      key: ValueKey(_attempt),
-      imageUrl: url,
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: double.infinity,
-      fadeInDuration: const Duration(milliseconds: 150),
-      errorListener: (_) {
-        if (mounted) widget.onLoadError?.call(true);
-      },
-      placeholder: (context, _) =>
-          const Center(child: CircularProgressIndicator()),
-      // Sits under the blur, so it is only a large icon and hit area.
-      errorWidget: (context, _, _) => GestureDetector(
-        key: const Key('poster-image-retry'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _retry(url),
-        child: Center(
-          child: Icon(
-            Icons.refresh_rounded,
-            size: 96,
-            color: context.arcade.ink,
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: poster.fromScale ?? poster.scale, end: poster.scale),
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      child: child,
+      builder: (context, scale, image) => TweenAnimationBuilder<double>(
+        tween: Tween(
+          begin: poster.fromSigma ?? poster.sigma,
+          end: poster.sigma,
+        ),
+        duration: duration,
+        curve: Curves.easeOutCubic,
+        child: ClipRect(
+          child: Transform.scale(
+            key: const Key('poster-zoom'),
+            scale: scale,
+            child: image,
           ),
+        ),
+        builder: (context, sigma, zoomed) => ImageFiltered(
+          key: const Key('poster-blur'),
+          enabled: sigma > 0.01,
+          imageFilter: ImageFilter.blur(
+            sigmaX: sigma,
+            sigmaY: sigma,
+            tileMode: TileMode.clamp,
+          ),
+          child: zoomed,
         ),
       ),
     );

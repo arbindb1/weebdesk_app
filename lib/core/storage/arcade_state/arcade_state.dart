@@ -203,6 +203,17 @@ class BonusModeState {
     );
   }
 
+  /// Records a lost run: the day counts as played, but the streak resets.
+  BonusModeState failed(DateTime now) {
+    final run = completed(now);
+    return BonusModeState(
+      plays: run.plays,
+      bestStreak: bestStreak,
+      highScore: run.highScore,
+      lastCompletedDateKey: run.lastCompletedDateKey,
+    );
+  }
+
   /// Zeroes the streak once a full day was missed.
   BonusModeState rolledOver(DateTime now) {
     final last = lastCompletedDateKey;
@@ -567,8 +578,8 @@ class ArcadeState {
     );
   }
 
-  /// Records one guess. The round ends when [correct] or on the
-  /// [maxAttempts]th guess, which also counts the day toward [modeId]'s streak.
+  /// Records one guess. The round ends when [correct], which extends
+  /// [modeId]'s streak, or on the [maxAttempts]th miss, which resets it.
   ArcadeState withPosterGuess({
     required String modeId,
     required String guess,
@@ -596,9 +607,16 @@ class ArcadeState {
         status: status,
       ),
     );
-    return status == DailyDropStatus.playing
-        ? next
-        : next.withBonusRun(modeId, now);
+    return switch (status) {
+      DailyDropStatus.playing => next,
+      DailyDropStatus.won => next.withBonusRun(modeId, now),
+      DailyDropStatus.lost => next._with(
+        bonusModes: Map.unmodifiable({
+          ...bonusModes,
+          modeId: bonus(modeId).failed(now),
+        }),
+      ),
+    };
   }
 
   /// Stores today's emoji puzzle. Attempts already used today carry over if

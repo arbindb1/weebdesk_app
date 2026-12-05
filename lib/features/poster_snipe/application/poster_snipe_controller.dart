@@ -66,11 +66,13 @@ class PosterSnipeController
             (storedId.startsWith(kLocalPosterPrefix) &&
                 stored.guesses.isNotEmpty))) {
       return PosterSnipeSession(
-        puzzle: PosterPuzzle(
-          id: storedId,
-          number: stored.puzzleNumber,
-          imageUrl: stored.imageUrl,
-        ),
+        puzzle:
+            PosterSnipeMockDeck.byId(storedId) ??
+            PosterPuzzle(
+              id: storedId,
+              number: stored.puzzleNumber,
+              imageUrl: stored.imageUrl,
+            ),
       );
     }
 

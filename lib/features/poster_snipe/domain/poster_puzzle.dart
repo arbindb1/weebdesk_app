@@ -2,14 +2,24 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/network/json.dart';
 
-/// Attempts per puzzle; one blur step each.
+/// Attempts per puzzle; one blur and zoom step each.
 const int kPosterAttempts = 6;
 
 /// Gaussian sigma by number of misses.
-const List<double> kPosterBlurSteps = [28, 20, 14, 8, 4, 0];
+const List<double> kPosterBlurSteps = [14, 10, 7, 4, 2, 0];
+
+/// Sniper zoom by number of misses.
+const List<double> kPosterZoomSteps = [2.6, 2.1, 1.7, 1.35, 1.1, 1];
+
+/// Misses needed before each hint shows.
+const int kPosterYearHintMisses = 2;
+const int kPosterGenreHintMisses = 4;
 
 double posterSigmaFor(int misses) =>
     kPosterBlurSteps[misses.clamp(0, kPosterBlurSteps.length - 1)];
+
+double posterScaleFor(int misses) =>
+    kPosterZoomSteps[misses.clamp(0, kPosterZoomSteps.length - 1)];
 
 /// A guess stored as an empty string is a skip.
 const String kPosterSkip = '';
@@ -26,6 +36,10 @@ class PosterPuzzle {
     this.imageUrl,
     this.attemptsUsed = 0,
     this.finished = false,
+    this.title,
+    this.year,
+    this.genre,
+    this.choices = const [],
   });
 
   factory PosterPuzzle.fromJson(Json json) {
@@ -48,14 +62,24 @@ class PosterPuzzle {
   /// Public puzzle number; 0 when unknown.
   final int number;
 
-  /// The single, unblurred poster. Null for offline puzzles.
+  /// The single, unblurred poster.
   final String? imageUrl;
 
   /// The server's view, used to resume or skip practice rounds.
   final int attemptsUsed;
   final bool finished;
 
-  bool get isOffline => id.startsWith(kLocalPosterPrefix);
+  /// Known only for on-device puzzles; the server withholds it.
+  final String? title;
+
+  /// Hints, when known.
+  final int? year;
+  final String? genre;
+
+  /// Multiple-choice titles. Empty means the player searches instead.
+  final List<String> choices;
+
+  bool get isJudgedLocally => title != null;
 }
 
 /// Response of `POST /api/v1/arcade/poster-snipe/guess`.

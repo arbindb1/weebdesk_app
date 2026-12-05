@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,9 +10,11 @@ import '../../../core/ui/arcade_error_card.dart';
 import '../../../core/ui/arcade_screen_header.dart';
 import '../../arcade/domain/arcade_mode.dart';
 import '../application/poster_snipe_controller.dart';
+import '../data/poster_snipe_mock_deck.dart';
+import '../domain/poster_puzzle.dart';
 import '../domain/poster_snipe_result.dart';
+import 'widgets/poster_endless_view.dart';
 import 'widgets/poster_play_view.dart';
-import 'widgets/poster_practice_view.dart';
 import 'widgets/poster_result_view.dart';
 
 class PosterSnipeScreen extends ConsumerStatefulWidget {
@@ -22,7 +26,9 @@ class PosterSnipeScreen extends ConsumerStatefulWidget {
 
 class _PosterSnipeScreenState extends ConsumerState<PosterSnipeScreen> {
   late final AppLifecycleListener _lifecycle;
-  bool _practice = false;
+
+  /// Set once the player moves past the daily result.
+  PosterPuzzle? _endless;
 
   @override
   void initState() {
@@ -42,21 +48,22 @@ class _PosterSnipeScreenState extends ConsumerState<PosterSnipeScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = context.arcade.posterSnipe;
+    final endless = _endless;
     return Scaffold(
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ArcadeScreenHeader(
-              eyebrow: _practice ? 'Practice · Poster' : 'Daily · Poster',
+              eyebrow: endless != null ? 'Endless · Poster' : 'Daily · Poster',
               title: ArcadeMode.posterSnipe.label,
               accent: accent,
             ),
             Expanded(
-              child: _practice
-                  ? const PosterPracticeView()
-                  : _Body(
-                      onKeepPlaying: () => setState(() => _practice = true),
+              child: endless != null
+                  ? PosterEndlessView(first: endless)
+                  : _DailyBody(
+                      onEndless: (puzzle) => setState(() => _endless = puzzle),
                     ),
             ),
           ],
@@ -66,10 +73,11 @@ class _PosterSnipeScreenState extends ConsumerState<PosterSnipeScreen> {
   }
 }
 
-class _Body extends ConsumerWidget {
-  const _Body({required this.onKeepPlaying});
+class _DailyBody extends ConsumerWidget {
+  const _DailyBody({required this.onEndless});
 
-  final VoidCallback onKeepPlaying;
+  /// Called with the first endless puzzle.
+  final ValueChanged<PosterPuzzle> onEndless;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -94,12 +102,18 @@ class _Body extends ConsumerWidget {
     if (!round.isFinished) {
       return PosterPlayView(session: session, guesses: round.guesses);
     }
+    final puzzle = session.puzzle;
+    final answer = round.answerTitle;
     final streak = arcade.bonus(ArcadeMode.posterSnipe.name);
     return PosterResultView(
-      puzzle: session.puzzle,
-      answerTitle: round.answerTitle,
-      // Offline there is only the one bundled puzzle.
-      onKeepPlaying: session.puzzle.isOffline ? null : onKeepPlaying,
+      puzzle: puzzle,
+      answerTitle: answer,
+      onNext: () =>
+          onEndless(PosterSnipeMockDeck.random(Random(), exclude: {puzzle.id})),
+      onReplay: answer == null
+          ? null
+          : () =>
+                onEndless(PosterSnipeMockDeck.replay(puzzle, answer, Random())),
       result: PosterSnipeResult(
         puzzleNumber: round.puzzleNumber,
         dateKey: round.dateKey ?? '',

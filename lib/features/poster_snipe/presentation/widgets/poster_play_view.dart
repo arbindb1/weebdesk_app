@@ -5,16 +5,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
+import '../../../../core/audio/arcade_sfx_service.dart';
 import '../../../../core/fx/arcade_fx.dart';
+import '../../../../core/ui/arcade_button.dart';
 import '../../application/poster_snipe_controller.dart';
 import '../../data/poster_snipe_repository.dart';
 import '../../domain/poster_puzzle.dart';
 import 'attempt_meter.dart';
 import 'blurred_poster.dart';
-import 'poster_guess_input.dart';
+import 'poster_choice_grid.dart';
+import 'poster_hint_chips.dart';
+import 'poster_search_field.dart';
+import 'poster_status_line.dart';
 import 'title_suggestions.dart';
 
-/// Playing state: the blurred poster, attempt meter, and guess input.
+/// Playing state: the sniper panel, hints, and multiple choice or search.
 class PosterPlayView extends ConsumerStatefulWidget {
   const PosterPlayView({
     super.key,
@@ -26,11 +31,12 @@ class PosterPlayView extends ConsumerStatefulWidget {
   final PosterSnipeSession session;
   final List<String> guesses;
 
-  /// Practice rounds judge their own guesses; null uses the daily controller.
+  /// Endless rounds judge their own guesses; null uses the daily controller.
   final Future<PosterOutcome> Function(String guess)? onSubmit;
 
-  /// Below this height (keyboard up) the view scrolls instead of shrinking.
-  static const double minHeight = 360;
+  /// Below these heights the view scrolls instead of shrinking the poster.
+  static const double choiceMinHeight = 470;
+  static const double searchMinHeight = 370;
   static const Duration searchDebounce = Duration(milliseconds: 300);
 
   @override
@@ -72,35 +78,27 @@ class _PosterPlayViewState extends ConsumerState<PosterPlayView> {
     if (_suggestions.isNotEmpty) setState(() => _suggestions = const []);
   }
 
-  void _select(String title) {
-    _input.value = TextEditingValue(
-      text: title,
-      selection: TextSelection.collapsed(offset: title.length),
-    );
-    _clearSuggestions();
-  }
-
   Future<PosterOutcome> _send(String guess) {
     final custom = widget.onSubmit;
-    if (custom != null) {
-      final text = guess.trim();
-      // An empty skip is allowed; an empty typed guess is not.
-      return custom(text);
-    }
+    if (custom != null) return custom(guess);
     final controller = ref.read(posterSnipeControllerProvider.notifier);
     return guess == kPosterSkip ? controller.skip() : controller.guess(guess);
   }
 
   Future<void> _run(String guess) async {
+    if (widget.session.submitting || _imageFailed) return;
     _clearSuggestions();
     // Resolved before the await: a finished round replaces this view.
     final fx = ArcadeFx.of(context);
+    final sfx = ref.read(arcadeSfxServiceProvider);
     switch (await _send(guess)) {
       case PosterOutcome.correct:
+        sfx.play(ArcadeSound.win);
         fx.celebrate(label: 'Sniped!');
       case PosterOutcome.wrong:
         fx.miss(label: 'Not quite');
       case PosterOutcome.lost:
+        sfx.play(ArcadeSound.lose);
         fx.miss(label: 'So close!');
       case PosterOutcome.failed || PosterOutcome.ignored:
         return;
@@ -112,7 +110,7 @@ class _PosterPlayViewState extends ConsumerState<PosterPlayView> {
     final left = kPosterAttempts - widget.guesses.length;
     final tries = left == 1 ? 'Last try' : '$left tries left';
     final last = widget.guesses.lastOrNull;
-    if (last == null) return '$tries · a miss sharpens it';
+    if (last == null) return '$tries · a miss zooms out';
     return last == kPosterSkip ? '$tries · skipped' : '$tries · not $last';
   }
 
@@ -120,22 +118,29 @@ class _PosterPlayViewState extends ConsumerState<PosterPlayView> {
   Widget build(BuildContext context) {
     final t = context.arcade;
     final session = widget.session;
+    final puzzle = session.puzzle;
+    final misses = widget.guesses.length;
+    final searching = puzzle.choices.isEmpty;
     final enabled = !session.submitting && !_imageFailed;
+    final minHeight = searching
+        ? PosterPlayView.searchMinHeight
+        : PosterPlayView.choiceMinHeight;
 
     return LayoutBuilder(
-      // The scroll view stays in the tree at every height, so the field
+      // The scroll view stays in the tree at every height, so the search field
       // keeps focus when the keyboard opens.
       builder: (context, constraints) => SingleChildScrollView(
-        reverse: true,
+        reverse: searching,
         child: SizedBox(
           height: max(
             constraints.maxHeight,
-            MediaQuery.textScalerOf(context).scale(PosterPlayView.minHeight),
+            MediaQuery.textScalerOf(context).scale(minHeight),
           ),
           child: Padding(
             padding: EdgeInsets.fromLTRB(t.gutter, 0, t.gutter, t.gutter),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
               children: [
                 Expanded(
                   child: Stack(
@@ -143,8 +148,9 @@ class _PosterPlayViewState extends ConsumerState<PosterPlayView> {
                     children: [
                       Center(
                         child: BlurredPoster(
-                          puzzle: session.puzzle,
-                          sigma: posterSigmaFor(widget.guesses.length),
+                          puzzle: puzzle,
+                          sigma: posterSigmaFor(misses),
+                          scale: posterScaleFor(misses),
                           onLoadError: (failed) =>
                               setState(() => _imageFailed = failed),
                         ),
@@ -156,29 +162,46 @@ class _PosterPlayViewState extends ConsumerState<PosterPlayView> {
                           child: SingleChildScrollView(
                             child: TitleSuggestions(
                               titles: _suggestions,
-                              onSelected: _select,
+                              onSelected: _run,
                             ),
                           ),
                         ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                AttemptMeter(used: widget.guesses.length, won: false),
-                const SizedBox(height: 12),
-                PosterGuessInput(
-                  controller: _input,
-                  enabled: enabled,
-                  submitting: session.submitting,
+                AttemptMeter(used: misses, won: false, height: 22),
+                if (puzzle.year != null || puzzle.genre != null)
+                  PosterHintChips(puzzle: puzzle, misses: misses),
+                PosterStatusLine(
                   status: _status,
                   error: _imageFailed
-                      ? 'Poster did not load. Tap it to retry.'
+                      ? 'Retry the poster to keep guessing.'
                       : session.error,
-                  onChanged: _onChanged,
-                  onGuess: () {
-                    if (_input.text.trim().isNotEmpty) _run(_input.text);
-                  },
-                  onSkip: () => _run(kPosterSkip),
+                ),
+                if (searching)
+                  PosterSearchField(
+                    controller: _input,
+                    enabled: enabled,
+                    onChanged: _onChanged,
+                    onSubmitted: (text) {
+                      if (text.trim().isNotEmpty) _run(text.trim());
+                    },
+                  )
+                else
+                  PosterChoiceGrid(
+                    choices: puzzle.choices,
+                    missed: widget.guesses,
+                    enabled: enabled,
+                    onSelected: _run,
+                  ),
+                ArcadeButton(
+                  key: const Key('poster-skip-button'),
+                  label: 'Skip · zoom out',
+                  icon: Icons.skip_next_rounded,
+                  accent: t.posterSnipe,
+                  variant: ArcadeButtonVariant.outline,
+                  loading: session.submitting,
+                  onPressed: enabled ? () => _run(kPosterSkip) : null,
                 ),
               ],
             ),
