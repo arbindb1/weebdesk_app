@@ -21,15 +21,24 @@ abstract interface class ShareCardRenderer {
 class OverlayShareCardRenderer implements ShareCardRenderer {
   const OverlayShareCardRenderer();
 
+  static const Duration _precacheTimeout = Duration(seconds: 5);
+
   @override
   Future<Uint8List> renderPng(
     BuildContext context,
     Widget card, {
     List<ImageProvider> precache = const [],
   }) async {
-    for (final image in precache) {
-      await precacheImage(image, context);
-    }
+    // Unreachable art must not block or fail the export: the card draws its
+    // own fallback.
+    await Future.wait([
+      for (final image in precache)
+        precacheImage(
+          image,
+          context,
+          onError: (_, _) {},
+        ).timeout(_precacheTimeout, onTimeout: () {}),
+    ]);
     if (!context.mounted) throw StateError('Context unmounted before export');
 
     final overlay = Overlay.of(context, rootOverlay: true);

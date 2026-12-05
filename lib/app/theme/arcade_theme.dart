@@ -13,6 +13,7 @@ abstract final class ArcadePalette {
   static const Color malClash = Color(0xFF74CBFF);
   static const Color arena = Color(0xFFFF9E66);
   static const Color redFlag = Color(0xFFFF7FA0);
+  static const Color slashRed = Color(0xFFE5303F);
   static const Color tierList = Color(0xFFB09BFF);
   static const Color blindRank = Color(0xFF86DDA8);
   static const Color chronoDrop = Color(0xFFFFB0D6);
@@ -172,6 +173,9 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
   List<BoxShadow> get hardShadow => [
     BoxShadow(color: ink, offset: Offset(offset, offset)),
   ];
+
+  /// Bold red for slash strokes. A fill only, never text.
+  Color get slashRed => ArcadePalette.slashRed;
 
   /// Depth of the 3D bottom lip on [ArcadeButton]-style pressables.
   double get lipDepth => offset + 2;

@@ -63,6 +63,7 @@ class KbcTrio {
   const KbcTrio({
     required this.id,
     required this.characters,
+    this.themeTitle = defaultTitle,
     this.stats,
     this.isSample = false,
   });
@@ -75,6 +76,9 @@ class KbcTrio {
     final hasStats = raw.every((c) => c['stats'] != null);
     return KbcTrio(
       id: '${json['id']}',
+      // The API sends `title`.
+      themeTitle:
+          (json['title'] ?? json['theme_title']) as String? ?? defaultTitle,
       characters: characters,
       stats: hasStats
           ? {
@@ -87,7 +91,10 @@ class KbcTrio {
     );
   }
 
+  static const String defaultTitle = 'Mystery Trio';
+
   final String id;
+  final String themeTitle;
   final List<KbcCharacter> characters;
 
   /// Splits keyed by character id, if known before voting.

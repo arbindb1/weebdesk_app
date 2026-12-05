@@ -1,13 +1,17 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/sharing/image_saver.dart';
 import '../../../../core/sharing/image_sharer.dart';
+import '../../../../core/sharing/share_card_frame.dart';
 import '../../../../core/sharing/share_card_renderer.dart';
+import '../../../../core/ui/mascot_avatar.dart';
 import '../../application/kbc_controller.dart';
 import 'kbc_button.dart';
 import 'kbc_share_card.dart';
+import 'kbc_verdict_badge.dart';
 
 /// Save, Share, and Next Trio, shown once the round is revealed.
 class KbcResultActions extends ConsumerStatefulWidget {
@@ -27,6 +31,17 @@ class KbcResultActions extends ConsumerStatefulWidget {
 class _KbcResultActionsState extends ConsumerState<KbcResultActions> {
   bool _busy = false;
 
+  /// Art the card needs decoded before it is captured.
+  List<ImageProvider> get _art => [
+    for (final c in widget.round.trio.characters)
+      if (c.imageUrl case final url?) CachedNetworkImageProvider(url),
+    // Same cache key as the mascot inside the export frame.
+    ResizeImage(
+      const AssetImage(MascotAvatar.asset),
+      width: (KbcVerdictBadge.mascotSize * ShareCardFrame.pixelRatio).round(),
+    ),
+  ];
+
   Future<void> _export({required bool share}) async {
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
@@ -42,7 +57,11 @@ class _KbcResultActionsState extends ConsumerState<KbcResultActions> {
     try {
       final png = await ref
           .read(shareCardRendererProvider)
-          .renderPng(context, KbcShareCard(round: widget.round));
+          .renderPng(
+            context,
+            KbcShareCard(round: widget.round),
+            precache: _art,
+          );
       if (share) {
         await sharer.shareImage(png, fileName: fileName, origin: origin);
       } else {
@@ -74,38 +93,35 @@ class _KbcResultActionsState extends ConsumerState<KbcResultActions> {
     // Wait for the vote so the card does not capture pre-vote numbers.
     final canExport = !_busy && widget.round.source != KbcStatsSource.counting;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Row(
+      spacing: 6,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: KbcButton(
-                label: 'Save',
-                icon: Icons.download_rounded,
-                fill: t.surface,
-                onTap: canExport ? () => _export(share: false) : null,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: KbcButton(
-                label: 'Share',
-                icon: Icons.ios_share_rounded,
-                fill: t.surface,
-                onTap: canExport ? () => _export(share: true) : null,
-              ),
-            ),
-          ],
+        Expanded(
+          flex: 3,
+          child: KbcButton(
+            label: 'Save',
+            icon: Icons.download_rounded,
+            fill: t.surface,
+            onTap: canExport ? () => _export(share: false) : null,
+          ),
         ),
-        const SizedBox(height: 8),
-        KbcButton(
-          label: 'Next Trio',
-          icon: Icons.arrow_forward_rounded,
-          fill: t.chronoDrop,
-          filled: true,
-          onTap: widget.onNext,
+        Expanded(
+          flex: 3,
+          child: KbcButton(
+            label: 'Share',
+            icon: Icons.ios_share_rounded,
+            fill: t.surface,
+            onTap: canExport ? () => _export(share: true) : null,
+          ),
+        ),
+        Expanded(
+          flex: 4,
+          child: KbcButton(
+            label: 'Next Trio',
+            icon: Icons.arrow_forward_rounded,
+            fill: t.chronoDrop,
+            onTap: widget.onNext,
+          ),
         ),
       ],
     );

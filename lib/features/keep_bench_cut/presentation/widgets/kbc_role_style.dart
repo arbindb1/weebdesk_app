@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
+import '../../../../core/audio/arcade_sfx_service.dart';
 import '../../domain/kbc_trio.dart';
 
 extension KbcRoleStyle on KbcRole {
@@ -10,9 +11,15 @@ extension KbcRoleStyle on KbcRole {
     KbcRole.cut => t.redFlag,
   };
 
-  IconData get icon => switch (this) {
-    KbcRole.keep => Icons.favorite_rounded,
-    KbcRole.bench => Icons.chair_rounded,
-    KbcRole.cut => Icons.content_cut_rounded,
+  String get emoji => switch (this) {
+    KbcRole.keep => '👑',
+    KbcRole.bench => '🪑',
+    KbcRole.cut => '✂️',
+  };
+
+  ArcadeSound get sound => switch (this) {
+    KbcRole.keep => ArcadeSound.win,
+    KbcRole.bench => ArcadeSound.tap,
+    KbcRole.cut => ArcadeSound.lose,
   };
 }
