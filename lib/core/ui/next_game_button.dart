@@ -15,17 +15,20 @@ class NextGameButton extends StatelessWidget {
   final ArcadeMode current;
   final Color accent;
 
+  /// One route per [ArcadeMode.core] entry; retired modes are never targeted.
   static const Map<ArcadeMode, String> _routes = {
-    ArcadeMode.dailyDrop: '/arcade/daily-drop',
-    ArcadeMode.characterWordle: '/arcade/character-wordle',
-    ArcadeMode.connections: '/arcade/connections',
-    ArcadeMode.aniGrid: '/arcade/anigrid',
-    ArcadeMode.emojiPlot: '/arcade/emoji-plot',
     ArcadeMode.posterSnipe: '/arcade/poster-snipe',
+    ArcadeMode.squadBuilder: '/arcade/squad-builder',
+    ArcadeMode.keepBenchCut: '/arcade/keep-bench-cut',
+    ArcadeMode.wouldYouRather: '/arcade/would-you-rather',
+    ArcadeMode.animeBlitz: '/arcade/blitz',
+    ArcadeMode.redFlagScanner: '/arcade/red-flag-scanner',
+    ArcadeMode.blindRank: '/arcade/blind-rank',
   };
 
+  /// The core mode after [current]; a retired [current] starts at the top.
   ArcadeMode get next {
-    final modes = _routes.keys.toList();
+    const modes = ArcadeMode.core;
     return modes[(modes.indexOf(current) + 1) % modes.length];
   }
 
