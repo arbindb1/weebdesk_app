@@ -8,8 +8,14 @@ const int kArcadeSchemaVersion = 4;
 enum DailyDropStatus { playing, won, lost }
 
 /// Core modes that persist progress, so every stamp is reachable. Keep Bench
-/// Cut, Would You Rather and Squad Auction store nothing and cannot stamp.
-enum PassportStamp { posterSnipe, redFlag, blindRank, animeBlitz }
+/// Cut and Squad Auction store nothing and cannot stamp.
+enum PassportStamp {
+  posterSnipe,
+  redFlag,
+  blindRank,
+  animeBlitz,
+  wouldYouRather,
+}
 
 int _int(Object? v, [int fallback = 0]) => v is num ? v.toInt() : fallback;
 String? _str(Object? v) => v is String ? v : null;
@@ -428,6 +434,7 @@ class ArcadeState {
     if (redFlag.archetypeId != null) PassportStamp.redFlag,
     if (bonus('blindRank').plays > 0) PassportStamp.blindRank,
     if (bonus('animeBlitz').plays > 0) PassportStamp.animeBlitz,
+    if (bonus('wouldYouRather').plays > 0) PassportStamp.wouldYouRather,
   };
 
   int get passportProgress => stamps.length;

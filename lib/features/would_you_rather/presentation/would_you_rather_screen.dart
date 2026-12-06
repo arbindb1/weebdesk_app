@@ -1,16 +1,22 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/arcade_theme.dart';
+import '../../../core/audio/arcade_sfx_service.dart';
 import '../../../core/sharing/image_sharer.dart';
 import '../../../core/sharing/share_card_renderer.dart';
-import '../../../core/ui/arcade_button.dart';
+import '../../../core/storage/arcade_state/arcade_state_controller.dart';
+import '../../../core/ui/mascot_avatar.dart';
+import '../../arcade/domain/arcade_mode.dart';
 import '../data/would_you_rather_repository.dart';
 import '../domain/dilemma.dart';
-import 'widgets/dilemma_split.dart';
 import 'widgets/wyr_chrome.dart';
+import 'widgets/wyr_option_card.dart';
+import 'widgets/wyr_reveal_panel.dart';
 import 'widgets/wyr_share_card.dart';
 
 class WouldYouRatherScreen extends ConsumerStatefulWidget {
@@ -22,12 +28,23 @@ class WouldYouRatherScreen extends ConsumerStatefulWidget {
 }
 
 class _WouldYouRatherScreenState extends ConsumerState<WouldYouRatherScreen> {
+  final ScrollController _scroll = ScrollController();
   int _index = 0;
   DilemmaChoice? _choice;
+
+  /// Shuffled once per session so rounds don't repeat in a fixed order.
+  List<Dilemma>? _order;
 
   /// The current dilemma with its final split; null until the vote settles.
   Dilemma? _result;
   bool _sharing = false;
+  bool _stamped = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   Future<void> _pick(
     DilemmaDeck deck,
@@ -36,14 +53,41 @@ class _WouldYouRatherScreenState extends ConsumerState<WouldYouRatherScreen> {
   ) async {
     if (_choice != null) return;
     HapticFeedback.mediumImpact();
+    final sfx = ref.read(arcadeSfxServiceProvider)..play(ArcadeSound.tap);
     setState(() => _choice = choice);
+    _stampPassport();
     final percentA = deck.isMock
         ? dilemma.percentA
         : await ref
               .read(wouldYouRatherRepositoryProvider)
               .vote(dilemma, choice);
     if (!mounted) return;
-    setState(() => _result = dilemma.withPercentA(percentA));
+    final result = dilemma.withPercentA(percentA);
+    setState(() => _result = result);
+    final agree = result.agreement(choice);
+    if (agree < 35) {
+      sfx.play(ArcadeSound.redFlag);
+    } else if (agree >= 50) {
+      sfx.play(ArcadeSound.win);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) {
+        _scroll.animateTo(
+          _scroll.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  /// First answer of the session earns the Would You Rather passport stamp.
+  void _stampPassport() {
+    if (_stamped) return;
+    _stamped = true;
+    ref
+        .read(arcadeStateControllerProvider.notifier)
+        .recordBonusRun(ArcadeMode.wouldYouRather.name);
   }
 
   void _next() {
@@ -54,6 +98,7 @@ class _WouldYouRatherScreenState extends ConsumerState<WouldYouRatherScreen> {
       _choice = null;
       _result = null;
     });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
   Future<void> _share(Dilemma result, DilemmaChoice choice) async {
@@ -88,86 +133,91 @@ class _WouldYouRatherScreenState extends ConsumerState<WouldYouRatherScreen> {
   @override
   Widget build(BuildContext context) {
     final deck = ref.watch(dilemmaDeckProvider).valueOrNull;
-    final result = _result;
-    final choice = _choice;
+    final t = context.arcade;
 
     return Scaffold(
-      body: Stack(
-        // Without this the Stack shrinks to the button row.
-        fit: StackFit.expand,
-        children: [
-          Positioned.fill(
-            // The repository never throws, so no data means still loading.
-            child: deck == null
-                ? const Center(child: CircularProgressIndicator())
-                : _buildRound(deck),
-          ),
-          if (result != null)
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: EdgeInsets.all(context.arcade.gutter),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: ArcadeButton(
-                      key: const Key('wyr-next'),
-                      label: 'Next',
-                      icon: Icons.arrow_forward_rounded,
-                      accent: context.arcade.dailyDrop,
-                      onPressed: _next,
-                    ),
-                  ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(t.gutter / 2, t.gutter / 2, 0, 0),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: WyrIconButton(
+                  icon: Icons.arrow_back,
+                  label: 'Back',
+                  onTap: _back,
                 ),
               ),
             ),
-          Align(
-            alignment: Alignment.topCenter,
-            child: SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: EdgeInsets.all(context.arcade.gutter / 2),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    WyrIconButton(
-                      icon: Icons.arrow_back,
-                      label: 'Back',
-                      onTap: _back,
-                    ),
-                    if (result != null && choice != null)
-                      WyrIconButton(
-                        icon: Icons.ios_share,
-                        label: 'Share',
-                        onTap: _sharing ? null : () => _share(result, choice),
-                      ),
-                  ],
-                ),
-              ),
+            Expanded(
+              // The repository never throws, so no data means still loading.
+              child: deck == null
+                  ? const Center(child: CircularProgressIndicator())
+                  : _buildRound(deck),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildRound(DilemmaDeck deck) {
-    final dilemma = deck.dilemmas[_index % deck.dilemmas.length];
-    final revealed = _result != null;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: revealed ? _next : null,
-      onHorizontalDragEnd: revealed ? (_) => _next() : null,
-      onVerticalDragEnd: revealed ? (_) => _next() : null,
-      child: DilemmaSplit(
+    final order = _order ??= ([...deck.dilemmas]..shuffle(Random()));
+    final dilemma = order[_index % order.length];
+    final shown = _result ?? dilemma;
+    final choice = _choice;
+    final result = _result;
+    final t = context.arcade;
+
+    return SingleChildScrollView(
+      controller: _scroll,
+      padding: EdgeInsets.fromLTRB(t.gutter, 8, t.gutter, t.gutter),
+      child: Column(
         key: ValueKey(_index),
-        dilemma: _result ?? dilemma,
-        choice: _choice,
-        revealed: revealed,
-        onPick: (choice) => _pick(deck, dilemma, choice),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(child: CategoryPill(dilemma.displayCategory.label)),
+          const SizedBox(height: 16),
+          WyrOptionCard(
+            text: dilemma.optionA,
+            color: t.redFlag,
+            percent: result?.percentA,
+            isPicked: choice == DilemmaChoice.a,
+            onTap: choice == null
+                ? () => _pick(deck, dilemma, DilemmaChoice.a)
+                : null,
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Center(child: OrBadge()),
+          ),
+          WyrOptionCard(
+            text: dilemma.optionB,
+            color: t.malClash,
+            percent: result?.percentB,
+            isPicked: choice == DilemmaChoice.b,
+            onTap: choice == null
+                ? () => _pick(deck, dilemma, DilemmaChoice.b)
+                : null,
+          ),
+          const SizedBox(height: 20),
+          if (result != null && choice != null)
+            WyrRevealPanel(
+              verdict: shown.verdictFor(choice),
+              mood: _moodFor(shown.agreement(choice)),
+              onNext: _next,
+              onShare: () => _share(shown, choice),
+              sharing: _sharing,
+            ),
+        ],
       ),
     );
+  }
+
+  static MascotMood _moodFor(int agree) {
+    if (agree < 35) return MascotMood.panic;
+    if (agree >= 50) return MascotMood.celebrate;
+    return MascotMood.idle;
   }
 }

@@ -92,6 +92,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.redFlagScanner => PassportStamp.redFlag,
     ArcadeMode.blindRank => PassportStamp.blindRank,
     ArcadeMode.animeBlitz => PassportStamp.animeBlitz,
+    ArcadeMode.wouldYouRather => PassportStamp.wouldYouRather,
     _ => null,
   };
 }
@@ -102,5 +103,6 @@ extension PassportStampMode on PassportStamp {
     PassportStamp.redFlag => ArcadeMode.redFlagScanner,
     PassportStamp.blindRank => ArcadeMode.blindRank,
     PassportStamp.animeBlitz => ArcadeMode.animeBlitz,
+    PassportStamp.wouldYouRather => ArcadeMode.wouldYouRather,
   };
 }

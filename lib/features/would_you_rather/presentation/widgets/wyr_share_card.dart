@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/sharing/share_card_frame.dart';
 import '../../domain/dilemma.dart';
+import 'wyr_chrome.dart';
 
 /// 9:16 export card; rendered inside [ShareCardFrame].
 class WyrShareCard extends StatelessWidget {
@@ -24,6 +25,8 @@ class WyrShareCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: context.arcadeText.headlineLarge,
           ),
+          const SizedBox(height: 10),
+          Center(child: CategoryPill(dilemma.displayCategory.label)),
           const SizedBox(height: 16),
           Expanded(
             child: _Option(
@@ -33,7 +36,10 @@ class WyrShareCard extends StatelessWidget {
               isPicked: choice == DilemmaChoice.a,
             ),
           ),
-          const SizedBox(height: 16),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Center(child: OrBadge()),
+          ),
           Expanded(
             child: _Option(
               text: dilemma.optionB,
@@ -42,6 +48,8 @@ class WyrShareCard extends StatelessWidget {
               isPicked: choice == DilemmaChoice.b,
             ),
           ),
+          const SizedBox(height: 16),
+          Center(child: VerdictPill(dilemma.verdictFor(choice))),
         ],
       ),
     );
