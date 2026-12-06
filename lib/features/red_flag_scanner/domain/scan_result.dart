@@ -55,4 +55,10 @@ class ScanResult {
   final List<ScannedCharacter> results;
 
   int get meter => average.round().clamp(0, 100);
+
+  /// Panic zone: red-flag SFX and a panicking mascot.
+  bool get isDanger => meter >= 70;
+
+  /// Green-flag zone: win SFX and a celebrating mascot.
+  bool get isWholesome => meter < 40;
 }

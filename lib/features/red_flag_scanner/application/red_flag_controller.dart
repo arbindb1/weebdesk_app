@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_error.dart';
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
+import '../../../core/storage/arcade_state/arcade_state_repository.dart';
 import '../data/red_flag_repository.dart';
 import '../domain/scan_character.dart';
 import 'scanner_state.dart';
@@ -93,6 +94,11 @@ class RedFlagController extends AutoDisposeNotifier<ScannerState> {
         ref
             .read(arcadeStateControllerProvider.notifier)
             .saveRedFlagResult(state.archetype!.id),
+      );
+      unawaited(
+        ref
+            .read(arcadeStateRepositoryProvider)
+            .setLatestRedFlagPercent(result.meter),
       );
     } catch (e) {
       if (_disposed) return;

@@ -37,6 +37,7 @@ class ItemThumb extends StatelessWidget {
           : CachedNetworkImage(
               imageUrl: url,
               fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
               fadeInDuration: const Duration(milliseconds: 150),
               placeholder: (_, _) => fallback,
               errorWidget: (_, _, _) => fallback,

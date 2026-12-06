@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/arcade_theme.dart';
+import '../../../core/audio/arcade_sfx_service.dart';
 import '../../../core/fx/arcade_fx.dart';
 import '../../../core/ui/arcade_screen_header.dart';
 import '../application/blind_rank_controller.dart';
@@ -46,7 +47,15 @@ class BlindRankScreen extends ConsumerWidget {
                   round: run.round!,
                   isOffline: run.isOffline,
                   onLock: (slot) {
-                    if (controller.lockIn(slot)) HapticFeedback.mediumImpact();
+                    if (!controller.lockIn(slot)) return;
+                    HapticFeedback.mediumImpact();
+                    final done =
+                        ref.read(blindRankControllerProvider).phase ==
+                        BlindRankPhase.done;
+                    playArcadeSfx(
+                      context,
+                      done ? ArcadeSound.win : ArcadeSound.tap,
+                    );
                   },
                 ),
                 BlindRankPhase.done => BlindRankResultView(

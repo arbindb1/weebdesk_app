@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/sharing/share_card_frame.dart';
 import '../../../../core/ui/arcade_button.dart';
+import '../../../../core/ui/next_game_button.dart';
+import '../../../arcade/domain/arcade_mode.dart';
 import '../../domain/blind_rank_item.dart';
 import 'blind_top5_card.dart';
 import 'card_export_buttons.dart';
@@ -36,11 +38,13 @@ class BlindRankResultView extends StatelessWidget {
         const SizedBox(height: 12),
         ArcadeButton(
           key: const Key('blind-rank-replay'),
-          label: 'Next',
-          icon: Icons.arrow_forward_rounded,
+          label: 'Play Again',
+          icon: Icons.refresh_rounded,
           accent: t.blindRank,
           onPressed: onReplay,
         ),
+        const SizedBox(height: 12),
+        NextGameButton(current: ArcadeMode.blindRank, accent: t.blindRank),
         const SizedBox(height: 16),
         SizedBox(
           height: previewHeight,

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
+import '../../../core/storage/arcade_state/arcade_state_repository.dart';
 import '../../arcade/domain/arcade_mode.dart';
 import '../data/blind_rank_repository.dart';
 import '../domain/blind_rank_item.dart';
@@ -44,8 +45,12 @@ class BlindRankController extends AutoDisposeNotifier<BlindRankState> {
 
   void replay() => _start(state.kind);
 
+  /// Slot #1 locked on one of the first two cards: a bold early call.
+  bool _boldTop = false;
+
   Future<void> _start(BlindRankKind kind) async {
     final run = ++_run;
+    _boldTop = false;
     state = BlindRankState(kind: kind);
     final deck = await ref.read(blindRankRepositoryProvider).fetchDeck(kind);
     if (run != _run) return;
@@ -63,6 +68,7 @@ class BlindRankController extends AutoDisposeNotifier<BlindRankState> {
     if (state.phase != BlindRankPhase.playing || round == null) return false;
     final next = round.lockIn(slot);
     if (next == null) return false;
+    if (slot == 0 && round.dealt <= 1) _boldTop = true;
     state = BlindRankState(
       kind: state.kind,
       phase: next.isComplete ? BlindRankPhase.done : BlindRankPhase.playing,
@@ -74,6 +80,11 @@ class BlindRankController extends AutoDisposeNotifier<BlindRankState> {
         ref
             .read(arcadeStateControllerProvider.notifier)
             .recordBonusRun(ArcadeMode.blindRank.name),
+      );
+      unawaited(
+        ref
+            .read(arcadeStateRepositoryProvider)
+            .recordBlindRankRun(boldTopLock: _boldTop),
       );
     }
     return true;

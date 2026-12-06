@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/arcade_theme.dart';
+import '../../../core/audio/arcade_sfx_service.dart';
 import '../../../core/fx/arcade_fx.dart';
 import '../../../core/ui/arcade_screen_header.dart';
 import '../application/red_flag_controller.dart';
@@ -22,12 +23,14 @@ class RedFlagScannerScreen extends ConsumerWidget {
     ref.listen(redFlagControllerProvider.select((s) => s.result), (_, result) {
       if (result == null) return;
       FocusManager.instance.primaryFocus?.unfocus();
-      if (result.meter >= 80) {
+      if (result.isDanger) {
+        playArcadeSfx(context, ArcadeSound.redFlag);
         ArcadeFx.miss(context, label: 'Run!');
-      } else if (result.meter >= 50) {
-        ArcadeFx.miss(context, label: 'Yikes!');
-      } else {
+      } else if (result.isWholesome) {
+        playArcadeSfx(context, ArcadeSound.win);
         ArcadeFx.celebrate(context, label: 'Green flags!');
+      } else {
+        ArcadeFx.miss(context, label: 'Yikes!');
       }
     });
 

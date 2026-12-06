@@ -25,6 +25,9 @@ class ArcadeStateRepository {
   static const String backupKey = 'arcade_state_corrupt_backup';
   static const String legacyStreakKey = 'current';
   static const String sfxMutedKey = 'sfx_muted';
+  static const String redFlagPercentKey = 'playstyle_red_flag_percent';
+  static const String blindRankPlaysKey = 'playstyle_blind_rank_plays';
+  static const String blindRankBoldKey = 'playstyle_blind_rank_bold_locks';
 
   final Box<String> _box;
   final Clock _clock;
@@ -81,6 +84,31 @@ class ArcadeStateRepository {
   bool get sfxMuted => _box.get(sfxMutedKey) == 'true';
 
   Future<void> setSfxMuted(bool value) => _box.put(sfxMutedKey, '$value');
+
+  // Playstyle signals for perks: lightweight counters kept outside the
+  // versioned progress JSON, like [sfxMuted].
+
+  /// Most recent Red Flag scan meter (0-100), or null before the first scan.
+  int? get latestRedFlagPercent =>
+      int.tryParse(_box.get(redFlagPercentKey) ?? '');
+
+  Future<void> setLatestRedFlagPercent(int percent) =>
+      _box.put(redFlagPercentKey, '${percent.clamp(0, 100)}');
+
+  /// Finished Blind Rank 5 rounds.
+  int get blindRankPlays =>
+      int.tryParse(_box.get(blindRankPlaysKey) ?? '') ?? 0;
+
+  /// Rounds where #1 was locked on one of the first two cards.
+  int get blindRankBoldLocks =>
+      int.tryParse(_box.get(blindRankBoldKey) ?? '') ?? 0;
+
+  Future<void> recordBlindRankRun({required bool boldTopLock}) async {
+    await _box.put(blindRankPlaysKey, '${blindRankPlays + 1}');
+    if (boldTopLock) {
+      await _box.put(blindRankBoldKey, '${blindRankBoldLocks + 1}');
+    }
+  }
 
   LegacyStreak? _readLegacy() {
     final box = _legacyBox;
