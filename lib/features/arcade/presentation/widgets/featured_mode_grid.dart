@@ -13,13 +13,18 @@ class FeaturedModeGrid extends StatelessWidget {
   final List<ArcadeMode> modes;
   final Widget Function(ArcadeMode mode) tileFor;
 
+  /// Fixed: `IntrinsicHeight` over padded tiles yields negative widths.
+  static const double _rowHeight = 132;
+
   @override
   Widget build(BuildContext context) {
+    final rowHeight = MediaQuery.textScalerOf(context).scale(_rowHeight);
     return Column(
       spacing: 10,
       children: [
         for (var i = 0; i < modes.length; i += 2)
-          IntrinsicHeight(
+          SizedBox(
+            height: rowHeight,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 10,

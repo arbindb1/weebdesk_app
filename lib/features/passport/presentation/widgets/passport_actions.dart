@@ -11,9 +11,13 @@ class PassportActions extends StatelessWidget {
     required this.busy,
     required this.onSave,
     required this.onShare,
+    this.enabled = true,
   });
 
   final bool busy;
+
+  /// False while the twin is still locked: nothing worth exporting yet.
+  final bool enabled;
   final VoidCallback onSave;
   final void Function(Rect? origin) onShare;
 
@@ -31,7 +35,7 @@ class PassportActions extends StatelessWidget {
             accent: accent,
             variant: ArcadeButtonVariant.outline,
             loading: busy,
-            onPressed: onSave,
+            onPressed: enabled ? onSave : null,
           ),
         ),
         const SizedBox(width: 12),
@@ -43,7 +47,9 @@ class PassportActions extends StatelessWidget {
               icon: Icons.ios_share,
               accent: accent,
               loading: busy,
-              onPressed: () => onShare(_globalRect(buttonContext)),
+              onPressed: enabled
+                  ? () => onShare(_globalRect(buttonContext))
+                  : null,
             ),
           ),
         ),

@@ -1,6 +1,7 @@
-import '../../../core/storage/arcade_state/arcade_state.dart';
+import '../../arcade/domain/arcade_mode.dart';
+import 'character_matcher.dart';
 
-/// Everything the Otaku Passport card shows. Pure data.
+/// Everything the Anime Guild License shows. Pure data.
 class PassportStats {
   const PassportStats({
     required this.displayName,
@@ -8,11 +9,10 @@ class PassportStats {
     required this.currentStreak,
     required this.bestStreak,
     required this.rankTitle,
-    required this.malClashHighScore,
-    required this.stamps,
-    required this.unlocked,
-    this.arenaChampion,
-    this.redFlagArchetype,
+    required this.stampedModes,
+    required this.perks,
+    required this.twin,
+    required this.grade,
   });
 
   final String displayName;
@@ -20,12 +20,25 @@ class PassportStats {
   final int currentStreak;
   final int bestStreak;
   final String rankTitle;
-  final int malClashHighScore;
-  final String? arenaChampion;
-  final String? redFlagArchetype;
-  final Set<PassportStamp> stamps;
-  final bool unlocked;
 
-  int get stampCount => stamps.length;
-  int get stampTotal => PassportStamp.values.length;
+  /// Core 7 modes the player has played.
+  final Set<ArcadeMode> stampedModes;
+  final PerkScores perks;
+  final AnimeTwin twin;
+  final GuildGrade grade;
+
+  int get stampCount => stampedModes.length;
+  int get stampTotal => ArcadeMode.core.length;
+
+  /// True once enough modes are played to reveal the anime twin.
+  bool get revealed => stampCount >= CharacterMatcher.revealThreshold;
+  int get modesToReveal => CharacterMatcher.revealThreshold - stampCount;
+
+  /// First unplayed core mode, or null when all are stamped.
+  ArcadeMode? get nextUnstamped {
+    for (final mode in ArcadeMode.core) {
+      if (!stampedModes.contains(mode)) return mode;
+    }
+    return null;
+  }
 }

@@ -20,7 +20,7 @@ class NextGameButton extends StatelessWidget {
   final VoidCallback? beforeNavigate;
 
   /// One route per [ArcadeMode.core] entry; retired modes are never targeted.
-  static const Map<ArcadeMode, String> _routes = {
+  static const Map<ArcadeMode, String> routes = {
     ArcadeMode.posterSnipe: '/arcade/poster-snipe',
     ArcadeMode.squadBuilder: '/arcade/squad-builder',
     ArcadeMode.keepBenchCut: '/arcade/keep-bench-cut',
@@ -47,7 +47,7 @@ class NextGameButton extends StatelessWidget {
         // Grab the router first: the route holding [context] may be popped.
         final router = GoRouter.of(context);
         beforeNavigate?.call();
-        router.pushReplacement(_routes[next]!);
+        router.pushReplacement(routes[next]!);
       },
     );
   }
