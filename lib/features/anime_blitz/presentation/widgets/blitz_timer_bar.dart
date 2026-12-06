@@ -14,7 +14,15 @@ class BlitzTimerBar extends ConsumerWidget {
     final fraction = ref.watch(
       blitzControllerProvider.select((s) => s.timeFraction),
     );
-    final urgent = fraction <= 0.3;
+    // Green until ~6s, amber by 3s, coral at the buzzer.
+    final Color color;
+    if (fraction > 0.6) {
+      color = t.hintExact;
+    } else if (fraction > 0.3) {
+      color = Color.lerp(t.connections, t.hintExact, (fraction - 0.3) / 0.3)!;
+    } else {
+      color = Color.lerp(t.redFlag, t.connections, fraction / 0.3)!;
+    }
 
     return Semantics(
       label: 'Time left',
@@ -34,10 +42,7 @@ class BlitzTimerBar extends ConsumerWidget {
               duration: BlitzController.tick,
               widthFactor: fraction,
               heightFactor: 1,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                color: urgent ? t.redFlag : t.posterSnipe,
-              ),
+              child: ColoredBox(color: color),
             ),
           ),
         ),

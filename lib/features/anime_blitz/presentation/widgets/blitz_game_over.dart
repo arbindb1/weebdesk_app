@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/sharing/share_card_frame.dart';
+import '../../../../core/ui/mascot_avatar.dart';
 import '../../application/blitz_controller.dart';
 import '../../application/blitz_state.dart';
 import 'blitz_game_over_actions.dart';
+import 'blitz_result_header.dart';
 import 'blitz_share_card.dart';
 
-/// Result headline, live 9:16 card preview, Share + Replay.
+/// Result header, Play Again / Next Game, the live 9:16 card, then Share.
 class BlitzGameOver extends ConsumerWidget {
   const BlitzGameOver({super.key});
 
@@ -16,34 +18,30 @@ class BlitzGameOver extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(blitzControllerProvider);
     final t = context.arcade;
-    final text = context.arcadeText;
+    final total = s.questions.length;
+    final happy = s.isNewBest || (total > 0 && s.streak * 2 >= total);
 
-    final headline = switch (s.end) {
-      BlitzEnd.cleared => 'PERFECT RUN!',
-      BlitzEnd.timeout => "TIME'S UP!",
-      _ => 'WRONG!',
-    };
-    final answer = s.end == BlitzEnd.cleared ? null : s.current?.answer;
     final card = BlitzShareCard(
       streak: s.streak,
       best: s.bestStreak,
-      total: s.questions.length,
+      total: total,
       isNewBest: s.isNewBest,
     );
 
     return Column(
       children: [
-        const SizedBox(height: 8),
-        Text(headline, style: text.displaySmall, textAlign: TextAlign.center),
-        if (answer != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            'It was $answer',
-            textAlign: TextAlign.center,
-            style: text.titleMedium!.copyWith(color: t.inkMuted),
-          ),
-        ],
-        const SizedBox(height: 16),
+        BlitzResultHeader(
+          mood: happy ? MascotMood.celebrate : MascotMood.panic,
+          end: s.end,
+          answer: s.end == BlitzEnd.cleared ? null : s.current?.answer,
+          score: s.streak,
+          total: total,
+          best: s.bestStreak,
+          isNewBest: s.isNewBest,
+        ),
+        const SizedBox(height: 10),
+        const BlitzNextActions(),
+        const SizedBox(height: 12),
         Expanded(
           child: Center(
             child: AspectRatio(
@@ -62,7 +60,7 @@ class BlitzGameOver extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
         BlitzGameOverActions(card: card),
         const SizedBox(height: 8),
       ],

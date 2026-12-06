@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../../../core/audio/arcade_sfx_service.dart';
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
 import '../../arcade/domain/arcade_mode.dart';
 import '../data/blitz_repository.dart';
@@ -14,7 +15,7 @@ import 'blitz_state.dart';
 /// Owns the run, the 10s timer, and the OP clip player. Everything is torn
 /// down in `ref.onDispose` when the screen leaves.
 class BlitzController extends AutoDisposeNotifier<BlitzState> {
-  static const Duration revealTime = Duration(milliseconds: 600);
+  static const Duration revealTime = Duration(milliseconds: 650);
   static const Duration tick = Duration(milliseconds: 100);
   static final String modeId = ArcadeMode.animeBlitz.name;
 
@@ -34,14 +35,17 @@ class BlitzController extends AutoDisposeNotifier<BlitzState> {
     _playerSub = _player.playerStateStream.listen(_onPlayerState);
     _lifecycle = AppLifecycleListener(
       onHide: _onBackground,
+      onPause: _onBackground,
       onShow: _onForeground,
+      onResume: _onForeground,
     );
     ref.onDispose(() {
       _disposed = true;
       _cancelTimers();
       _playerSub?.cancel();
       _lifecycle.dispose();
-      _player.dispose();
+      unawaited(_player.stop().catchError((_) {}));
+      unawaited(_player.dispose().catchError((_) {}));
     });
     Future.microtask(_load);
     return const BlitzState();
@@ -65,7 +69,7 @@ class BlitzController extends AutoDisposeNotifier<BlitzState> {
   }
 
   void answer(int choice) {
-    if (state.phase != BlitzPhase.playing) return;
+    if (state.phase != BlitzPhase.playing || _disposed) return;
     _resolve(choice);
   }
 
@@ -141,6 +145,10 @@ class BlitzController extends AutoDisposeNotifier<BlitzState> {
     final q = state.current!;
     final correct = choice == q.correctIndex;
 
+    // The sfx service already honours the global sfxMuted toggle.
+    ref
+        .read(arcadeSfxServiceProvider)
+        .play(correct ? ArcadeSound.win : ArcadeSound.lose);
     if (correct) {
       HapticFeedback.mediumImpact();
     } else {
@@ -186,14 +194,16 @@ class BlitzController extends AutoDisposeNotifier<BlitzState> {
   // ---- Lifecycle ----
 
   void _onBackground() {
+    if (_disposed) return;
     _backgrounded = true;
     _ticker?.cancel();
     unawaited(_player.pause());
   }
 
   void _onForeground() {
+    if (_disposed) return;
     _backgrounded = false;
-    if (_disposed || state.phase != BlitzPhase.playing) return;
+    if (state.phase != BlitzPhase.playing) return;
     _startTicker();
     if (state.current?.isAudio ?? false) unawaited(_player.play());
   }
