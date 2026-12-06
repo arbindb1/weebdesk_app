@@ -109,9 +109,9 @@ class BentoModeTile extends StatelessWidget {
   ) => switch (mode.route?.split('/').last) {
     'mal-clash' => (emoji: '⚔️', label: 'MAL Clash', color: t.malClash),
     'arena' => (emoji: '🥊', label: '1v1 Arena', color: t.arena),
-    'red-flag-scanner' => (emoji: '🚩', label: 'Red Flags', color: t.redFlag),
+    'red-flag-scanner' => (emoji: '🚩', label: 'Red Flag Scanner', color: t.redFlag),
     'tier-list' => (emoji: '📊', label: 'Tier List', color: t.tierList),
-    'blind-rank' => (emoji: '🙈', label: 'Blind Rank', color: t.blindRank),
+    'blind-rank' => (emoji: '🙈', label: 'Blind Rank 5', color: t.blindRank),
     'chrono-drop' => (emoji: '⏳', label: 'Chrono Drop', color: t.chronoDrop),
     'poster-snipe' => (
       emoji: '🎯',
@@ -129,12 +129,12 @@ class BentoModeTile extends StatelessWidget {
     'real-or-fake' => (emoji: '🕵️', label: 'Real Fake', color: t.tierList),
     'squad-builder' => (
       emoji: '🛡️',
-      label: 'Squad Builder',
+      label: 'Squad Auction',
       color: t.malClash,
     ),
-    'keep-bench-cut' => (emoji: '✂️', label: 'Keep Cut', color: t.blindRank),
-    'would-you-rather' => (emoji: '⚖️', label: 'Would Rather', color: t.arena),
-    'blitz' => (emoji: '⚡', label: 'Anime Blitz', color: t.dailyDrop),
+    'keep-bench-cut' => (emoji: '✂️', label: 'Keep Bench Cut', color: t.blindRank),
+    'would-you-rather' => (emoji: '⚖️', label: 'Would You Rather', color: t.arena),
+    'blitz' => (emoji: '⚡', label: '4-Button Blitz', color: t.dailyDrop),
     // No known route: derive a label from the enum name.
     _ => (
       emoji: '🎮',

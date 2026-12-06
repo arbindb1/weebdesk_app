@@ -16,13 +16,13 @@ class FeaturedModeGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      spacing: 8,
+      spacing: 10,
       children: [
         for (var i = 0; i < modes.length; i += 2)
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
+              spacing: 10,
               children: [
                 Expanded(child: tileFor(modes[i])),
                 Expanded(

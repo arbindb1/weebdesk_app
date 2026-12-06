@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
-import '../../../../core/ui/arcade_sticker.dart';
 import '../../../../core/ui/arcade_tile.dart';
+import '../../domain/arcade_mode.dart';
+import '../arcade_mode_style.dart';
 
-/// Full-width ticket for the Daily Drop: title on the left, tear-off stub on
-/// the right.
+/// Full-width hero ticket for today's daily mode: kicker and title on the
+/// left, tear-off stub with the mode badge on the right.
 class DailyTicket extends StatelessWidget {
   const DailyTicket({
     super.key,
+    required this.mode,
+    required this.kicker,
     required this.status,
     required this.stamped,
     required this.onTap,
   });
 
+  final ArcadeMode mode;
+  final String kicker;
   final String status;
   final bool stamped;
   final VoidCallback? onTap;
@@ -24,10 +29,10 @@ class DailyTicket extends StatelessWidget {
     final text = context.arcadeText;
 
     return ArcadeTile(
-      accent: t.dailyDrop,
+      accent: mode.accent(t),
       filled: true,
       padding: EdgeInsets.zero,
-      semanticLabel: "Today's Daily Drop, $status",
+      semanticLabel: '$kicker, ${mode.label}, $status',
       enabled: onTap != null,
       onTap: onTap,
       child: IntrinsicHeight(
@@ -41,11 +46,13 @@ class DailyTicket extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    Text(kicker, style: text.labelMedium),
+                    const SizedBox(height: 4),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        "TODAY'S\nDAILY DROP",
+                        mode.label.replaceFirst(' ', '\n').toUpperCase(),
                         style: text.displaySmall,
                       ),
                     ),
@@ -78,7 +85,16 @@ class DailyTicket extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: 8,
                 children: [
-                  const ArcadeSticker(ArcadeStickerKind.headphones, size: 52),
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: t.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: t.ink, width: 2),
+                    ),
+                    child: Icon(mode.icon, size: 28, color: t.ink),
+                  ),
                   if (stamped) Icon(Icons.check_circle, size: 20, color: t.ink),
                 ],
               ),

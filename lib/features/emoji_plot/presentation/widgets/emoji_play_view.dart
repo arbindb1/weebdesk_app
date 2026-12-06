@@ -7,12 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/fx/arcade_fx.dart';
 import '../../../../core/ui/arcade_tile.dart';
-import '../../../poster_snipe/presentation/widgets/title_suggestions.dart';
 import '../../application/emoji_plot_controller.dart';
 import '../../data/emoji_plot_repository.dart';
 import '../../domain/emoji_puzzle.dart';
 import 'emoji_guess_input.dart';
 import 'emoji_slot_grid.dart';
+import 'title_suggestions.dart';
 
 /// Playing state: the emoji card and the autocomplete guess input.
 class EmojiPlayView extends ConsumerStatefulWidget {

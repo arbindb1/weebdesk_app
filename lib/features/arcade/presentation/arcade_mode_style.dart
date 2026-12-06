@@ -88,31 +88,19 @@ extension ArcadeModeStyle on ArcadeMode {
   };
 
   PassportStamp? get stamp => switch (this) {
-    ArcadeMode.dailyDrop => PassportStamp.dailyDrop,
-    ArcadeMode.malClash => PassportStamp.malClash,
-    ArcadeMode.arena1v1 => PassportStamp.arena,
+    ArcadeMode.posterSnipe => PassportStamp.posterSnipe,
     ArcadeMode.redFlagScanner => PassportStamp.redFlag,
-    ArcadeMode.tierList ||
-    ArcadeMode.blindRank ||
-    ArcadeMode.chronoDrop ||
-    ArcadeMode.posterSnipe ||
-    ArcadeMode.aniGrid ||
-    ArcadeMode.characterWordle ||
-    ArcadeMode.connections ||
-    ArcadeMode.emojiPlot ||
-    ArcadeMode.realOrFake ||
-    ArcadeMode.squadBuilder ||
-    ArcadeMode.keepBenchCut ||
-    ArcadeMode.wouldYouRather ||
-    ArcadeMode.animeBlitz => null,
+    ArcadeMode.blindRank => PassportStamp.blindRank,
+    ArcadeMode.animeBlitz => PassportStamp.animeBlitz,
+    _ => null,
   };
 }
 
 extension PassportStampMode on PassportStamp {
   ArcadeMode get mode => switch (this) {
-    PassportStamp.dailyDrop => ArcadeMode.dailyDrop,
-    PassportStamp.malClash => ArcadeMode.malClash,
-    PassportStamp.arena => ArcadeMode.arena1v1,
+    PassportStamp.posterSnipe => ArcadeMode.posterSnipe,
     PassportStamp.redFlag => ArcadeMode.redFlagScanner,
+    PassportStamp.blindRank => ArcadeMode.blindRank,
+    PassportStamp.animeBlitz => ArcadeMode.animeBlitz,
   };
 }

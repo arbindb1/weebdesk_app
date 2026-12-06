@@ -4,7 +4,7 @@ import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/storage/arcade_state/arcade_state.dart';
 import '../../../arcade/presentation/arcade_mode_style.dart';
 
-/// Four mode stamps. Earned = accent fill + check; locked = outline + lock.
+/// Core mode stamps. Earned = accent fill + check; locked = outline + lock.
 class PassportStampRow extends StatelessWidget {
   const PassportStampRow({super.key, required this.earned});
 

@@ -7,8 +7,9 @@ const int kArcadeSchemaVersion = 4;
 
 enum DailyDropStatus { playing, won, lost }
 
-/// The four modes that stamp the Otaku Passport.
-enum PassportStamp { dailyDrop, malClash, arena, redFlag }
+/// Core modes that persist progress, so every stamp is reachable. Keep Bench
+/// Cut, Would You Rather and Squad Auction store nothing and cannot stamp.
+enum PassportStamp { posterSnipe, redFlag, blindRank, animeBlitz }
 
 int _int(Object? v, [int fallback = 0]) => v is num ? v.toInt() : fallback;
 String? _str(Object? v) => v is String ? v : null;
@@ -422,13 +423,11 @@ class ArcadeState {
 
   // ---- Derived ----
 
-  /// Daily Drop counts once a puzzle has been finished or any win recorded.
   Set<PassportStamp> get stamps => {
-    if (dailyDrop.isFinished || dailyDrop.lastWinDateKey != null)
-      PassportStamp.dailyDrop,
-    if (malClash.highScore > 0) PassportStamp.malClash,
-    if (arena.championId != null) PassportStamp.arena,
+    if (bonus('posterSnipe').plays > 0) PassportStamp.posterSnipe,
     if (redFlag.archetypeId != null) PassportStamp.redFlag,
+    if (bonus('blindRank').plays > 0) PassportStamp.blindRank,
+    if (bonus('animeBlitz').plays > 0) PassportStamp.animeBlitz,
   };
 
   int get passportProgress => stamps.length;
