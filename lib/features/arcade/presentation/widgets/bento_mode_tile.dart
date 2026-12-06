@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
+import '../../../../core/ui/arcade_icon_frame.dart';
+import '../../../../core/ui/arcade_pill_tag.dart';
 import '../../../../core/ui/arcade_sticker.dart';
 import '../../../../core/ui/arcade_tile.dart';
 import '../../domain/arcade_mode.dart';
@@ -50,22 +52,23 @@ class BentoModeTile extends StatelessWidget {
               if (sticker != null)
                 ArcadeSticker(sticker, size: big ? 72 : 44)
               else
-                Container(
-                  width: big ? 72 : 44,
-                  height: big ? 72 : 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: t.surface,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: t.ink, width: 2),
-                  ),
+                ArcadeIconFrame(
+                  color: t.surface,
+                  size: big ? 72 : 44,
                   child: Text(
                     look.emoji,
                     textScaler: TextScaler.noScaling,
                     style: TextStyle(fontSize: big ? 38 : 22),
                   ),
                 ),
-              if (stamped) Icon(Icons.check_circle, size: 20, color: t.ink),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 4,
+                children: [
+                  if (_tagFor(mode) case final tag?) ArcadePillTag(tag),
+                  if (stamped) Icon(Icons.check_circle, size: 20, color: t.ink),
+                ],
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -96,11 +99,15 @@ class BentoModeTile extends StatelessWidget {
 
   static ArcadeStickerKind? _stickerFor(ArcadeMode mode) =>
       switch (mode.route?.split('/').last) {
-        'mal-clash' => ArcadeStickerKind.swords,
-        'arena' => ArcadeStickerKind.crown,
+        'squad-builder' => ArcadeStickerKind.swords,
+        'blitz' => ArcadeStickerKind.headphones,
         'red-flag-scanner' => ArcadeStickerKind.redFlag,
+        'blind-rank' => ArcadeStickerKind.crown,
         _ => null,
       };
+
+  static String? _tagFor(ArcadeMode mode) =>
+      mode == ArcadeMode.squadBuilder ? '1v1' : null;
 
   /// Keyed by the route's last segment, as declared in the app router.
   static ({String emoji, String label, Color color}) _lookFor(

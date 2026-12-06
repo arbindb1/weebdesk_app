@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
+import '../../../../core/audio/arcade_sfx_service.dart';
 import '../../../../core/ui/arcade_pressable.dart';
 import '../../../../core/ui/mascot_avatar.dart';
 import 'sfx_mute_button.dart';
@@ -32,7 +36,7 @@ class HomeGreetingStrip extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        const MascotAvatar(mood: MascotMood.idle),
+        const _TappableMascot(),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
@@ -83,6 +87,53 @@ class _PassportPill extends StatelessWidget {
             '${unlocked ? '🏆' : '🎫'} $label',
             style: context.arcadeText.labelMedium!.tabular,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Koma: tap for a short celebrate bounce, then back to idle.
+class _TappableMascot extends StatefulWidget {
+  const _TappableMascot();
+
+  @override
+  State<_TappableMascot> createState() => _TappableMascotState();
+}
+
+class _TappableMascotState extends State<_TappableMascot> {
+  static const _bounce = Duration(milliseconds: 700);
+  Timer? _timer;
+  bool _celebrating = false;
+
+  void _onTap() {
+    playArcadeSfx(context, ArcadeSound.tap);
+    HapticFeedback.lightImpact();
+    _timer?.cancel();
+    setState(() => _celebrating = true);
+    _timer = Timer(_bounce, () {
+      if (mounted) setState(() => _celebrating = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Koma the mascot',
+      excludeSemantics: true,
+      onTap: _onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _onTap,
+        child: MascotAvatar(
+          mood: _celebrating ? MascotMood.celebrate : MascotMood.idle,
         ),
       ),
     );

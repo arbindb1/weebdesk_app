@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/arcade_theme.dart';
+import '../audio/arcade_sfx_service.dart';
 import 'arcade_pressable.dart';
 
 class ArcadeNavItem {
@@ -120,7 +121,10 @@ class _NavPill extends StatelessWidget {
         selected: selected,
         child: ArcadePressable(
           semanticLabel: item.label,
-          onTap: onTap,
+          onTap: () {
+            playArcadeSfx(context, ArcadeSound.tap);
+            onTap();
+          },
           child: AnimatedContainer(
             duration: duration,
             padding: const EdgeInsets.symmetric(horizontal: 6),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
+import '../../../../core/ui/arcade_icon_frame.dart';
+import '../../../../core/ui/arcade_pill_tag.dart';
 import '../../../../core/ui/arcade_tile.dart';
 import '../../domain/arcade_mode.dart';
 import '../arcade_mode_style.dart';
@@ -85,16 +87,12 @@ class DailyTicket extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: 8,
                 children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: t.surface,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: t.ink, width: 2),
-                    ),
+                  ArcadeIconFrame(
+                    color: t.surface,
+                    size: 52,
                     child: Icon(mode.icon, size: 28, color: t.ink),
                   ),
+                  const ArcadePillTag('DAILY'),
                   if (stamped) Icon(Icons.check_circle, size: 20, color: t.ink),
                 ],
               ),

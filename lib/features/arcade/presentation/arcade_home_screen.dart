@@ -50,7 +50,7 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: EdgeInsets.symmetric(vertical: gutter),
+          padding: EdgeInsets.fromLTRB(0, gutter, 0, gutter + 32),
           children: [
             _Padded(
               HomeGreetingStrip(
@@ -79,7 +79,7 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
               ),
             ),
             const SizedBox(height: 28),
-            const _Padded(ArcadeFooterMark('AniRank')),
+            const _Padded(ArcadeFooterMark('AniArcade')),
           ],
         ),
       ),
