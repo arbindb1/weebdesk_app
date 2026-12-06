@@ -10,10 +10,14 @@ class NextGameButton extends StatelessWidget {
     super.key,
     required this.current,
     required this.accent,
+    this.beforeNavigate,
   });
 
   final ArcadeMode current;
   final Color accent;
+
+  /// Runs just before navigating, e.g. to close a raw route above this screen.
+  final VoidCallback? beforeNavigate;
 
   /// One route per [ArcadeMode.core] entry; retired modes are never targeted.
   static const Map<ArcadeMode, String> _routes = {
@@ -39,7 +43,12 @@ class NextGameButton extends StatelessWidget {
       label: 'Next: ${next.label}',
       icon: Icons.arrow_forward_rounded,
       accent: accent,
-      onPressed: () => context.pushReplacement(_routes[next]!),
+      onPressed: () {
+        // Grab the router first: the route holding [context] may be popped.
+        final router = GoRouter.of(context);
+        beforeNavigate?.call();
+        router.pushReplacement(_routes[next]!);
+      },
     );
   }
 }

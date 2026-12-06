@@ -10,6 +10,8 @@ import '../../../../../core/ui/arcade_button.dart';
 import '../../../../../core/ui/arcade_dotted_rule.dart';
 import '../../../../../core/ui/arcade_tile.dart';
 import '../../../../../core/ui/mascot_avatar.dart';
+import '../../../../../core/ui/next_game_button.dart';
+import '../../../../arcade/domain/arcade_mode.dart';
 import '../../../domain/battle_duel.dart';
 import 'battle_share_card.dart';
 import 'matchup_row.dart';
@@ -164,6 +166,12 @@ class _BattleResultViewState extends ConsumerState<BattleResultView> {
                 icon: won ? Icons.arrow_forward_rounded : Icons.replay_rounded,
                 accent: t.arena,
                 onPressed: widget.onRematch,
+              ),
+              NextGameButton(
+                current: ArcadeMode.squadBuilder,
+                accent: t.arena,
+                // The battle is a raw route above the auction screen.
+                beforeNavigate: () => Navigator.of(context).pop(),
               ),
               Row(
                 spacing: 8,

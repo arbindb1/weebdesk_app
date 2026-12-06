@@ -82,7 +82,7 @@ final List<BotLot> kBotRoster = [
     'Eren Yeager',
     85,
     [88, 60, 70, 85, 88],
-    'Angry kid who kept moving forward until the whole map regretted it',
+    'Angry kid with a long memory who grew into a very big problem',
   ),
   _lot(
     8,
@@ -124,7 +124,7 @@ final List<BotLot> kBotRoster = [
     'Gaara',
     84,
     [82, 65, 80, 90, 94],
-    'Insomniac with a forehead tattoo who carries his beach everywhere',
+    'Insomniac loner who carries a whole beach around for protection',
   ),
   _lot(
     14,

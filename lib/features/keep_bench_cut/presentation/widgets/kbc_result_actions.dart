@@ -8,6 +8,8 @@ import '../../../../core/sharing/image_sharer.dart';
 import '../../../../core/sharing/share_card_frame.dart';
 import '../../../../core/sharing/share_card_renderer.dart';
 import '../../../../core/ui/mascot_avatar.dart';
+import '../../../../core/ui/next_game_button.dart';
+import '../../../arcade/domain/arcade_mode.dart';
 import '../../application/kbc_controller.dart';
 import 'kbc_button.dart';
 import 'kbc_share_card.dart';
@@ -93,35 +95,39 @@ class _KbcResultActionsState extends ConsumerState<KbcResultActions> {
     // Wait for the vote so the card does not capture pre-vote numbers.
     final canExport = !_busy && widget.round.source != KbcStatsSource.counting;
 
-    return Row(
+    // Next steps first, then the Save/Share pair that exports the card.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       spacing: 6,
       children: [
-        Expanded(
-          flex: 3,
-          child: KbcButton(
-            label: 'Save',
-            icon: Icons.download_rounded,
-            fill: t.surface,
-            onTap: canExport ? () => _export(share: false) : null,
-          ),
+        KbcButton(
+          label: 'Next Trio',
+          icon: Icons.arrow_forward_rounded,
+          fill: t.chronoDrop,
+          onTap: widget.onNext,
         ),
-        Expanded(
-          flex: 3,
-          child: KbcButton(
-            label: 'Share',
-            icon: Icons.ios_share_rounded,
-            fill: t.surface,
-            onTap: canExport ? () => _export(share: true) : null,
-          ),
-        ),
-        Expanded(
-          flex: 4,
-          child: KbcButton(
-            label: 'Next Trio',
-            icon: Icons.arrow_forward_rounded,
-            fill: t.chronoDrop,
-            onTap: widget.onNext,
-          ),
+        NextGameButton(current: ArcadeMode.keepBenchCut, accent: t.chronoDrop),
+        Row(
+          spacing: 6,
+          children: [
+            Expanded(
+              child: KbcButton(
+                label: 'Save',
+                icon: Icons.download_rounded,
+                fill: t.surface,
+                onTap: canExport ? () => _export(share: false) : null,
+              ),
+            ),
+            Expanded(
+              child: KbcButton(
+                label: 'Share',
+                icon: Icons.ios_share_rounded,
+                fill: t.surface,
+                onTap: canExport ? () => _export(share: true) : null,
+              ),
+            ),
+          ],
         ),
       ],
     );

@@ -5,6 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_error.dart';
+import '../../../core/storage/arcade_state/arcade_state_controller.dart';
+import '../../../core/storage/arcade_state/arcade_state_repository.dart';
+import '../../arcade/domain/arcade_mode.dart';
 import '../data/auction_bot_engine.dart';
 import '../data/auction_repository.dart';
 import '../domain/auction_models.dart';
@@ -127,6 +130,10 @@ class SquadAuctionController extends AutoDisposeNotifier<SquadAuctionState> {
       offline: _bot != null,
       secondsLeft: _secondsLeft(room),
     );
+    // Never stack timers from an earlier match (e.g. a quick rematch).
+    _stopMatchTimers();
+    _reveal?.cancel();
+    _polling = false;
     _poll = Timer.periodic(pollInterval, (_) => _refresh());
     _countdown = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
@@ -145,6 +152,10 @@ class SquadAuctionController extends AutoDisposeNotifier<SquadAuctionState> {
 
     final amount = state.bid.clamp(0, room.me.budget);
     state = state.copyWith(lockedBid: () => amount, error: () => null);
+    // Half the remaining budget or more counts as going big (ALL IN included).
+    if (amount > 0 && amount * 2 >= room.me.budget) {
+      unawaited(ref.read(arcadeStateRepositoryProvider).incrementAllIn());
+    }
 
     final bot = _bot;
     if (bot != null) {
@@ -237,7 +248,17 @@ class SquadAuctionController extends AutoDisposeNotifier<SquadAuctionState> {
         );
       });
     }
-    if (next.draftDone) _stopMatchTimers();
+    if (next.draftDone) {
+      _stopMatchTimers();
+      // Passport stamp once per match: only the first draft-done view lands.
+      if (!current.draftDone) {
+        unawaited(
+          ref
+              .read(arcadeStateControllerProvider.notifier)
+              .recordBonusRun(ArcadeMode.squadBuilder.name),
+        );
+      }
+    }
   }
 
   void _tick() {

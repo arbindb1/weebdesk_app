@@ -7,6 +7,7 @@ import '../../../app/theme/arcade_theme.dart';
 import '../../../core/audio/arcade_sfx_service.dart';
 import '../../../core/fx/arcade_fx.dart';
 import '../../../core/ui/arcade_button.dart';
+import '../../../core/storage/arcade_state/arcade_state_repository.dart';
 import '../../../core/ui/arcade_icon_tile.dart';
 import '../domain/auction_models.dart';
 import '../domain/battle_duel.dart';
@@ -86,7 +87,11 @@ class _SquadBattleScreenState extends ConsumerState<SquadBattleScreen> {
   void _finish() {
     _timer?.cancel();
     setState(() => _finished = true);
-    _announce(matchOutcome(_duels));
+    final outcome = matchOutcome(_duels);
+    _announce(outcome);
+    if (outcome == DuelOutcome.you) {
+      unawaited(ref.read(arcadeStateRepositoryProvider).incrementAuctionWins());
+    }
   }
 
   /// Sound and haptic for a result, from your point of view.

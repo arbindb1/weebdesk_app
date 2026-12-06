@@ -29,6 +29,11 @@ class ArcadeStateRepository {
   static const String blindRankPlaysKey = 'playstyle_blind_rank_plays';
   static const String blindRankBoldKey = 'playstyle_blind_rank_bold_locks';
 
+  static const String unhingedKey = 'perk_kbc_unhinged';
+  static const String basedKey = 'perk_kbc_based';
+  static const String auctionWinsKey = 'perk_auction_wins';
+  static const String allInKey = 'perk_auction_all_in';
+
   final Box<String> _box;
   final Clock _clock;
   final Box<StreakModel>? _legacyBox;
@@ -109,6 +114,29 @@ class ArcadeStateRepository {
       await _box.put(blindRankBoldKey, '${blindRankBoldLocks + 1}');
     }
   }
+
+  // Perk counters for Keep Bench Cut and Squad Auction.
+
+  /// Rounds that ended as a UNHINGED TAKE.
+  int get unhingedCount => _count(unhingedKey);
+
+  /// Rounds that ended as CERTIFIED BASED.
+  int get basedCount => _count(basedKey);
+
+  /// Squad Auction matches won in battle.
+  int get auctionWins => _count(auctionWinsKey);
+
+  /// Bids of at least half the remaining budget, including ALL IN.
+  int get allInCount => _count(allInKey);
+
+  Future<void> incrementUnhinged() => _bump(unhingedKey);
+  Future<void> incrementBased() => _bump(basedKey);
+  Future<void> incrementAuctionWins() => _bump(auctionWinsKey);
+  Future<void> incrementAllIn() => _bump(allInKey);
+
+  int _count(String key) => int.tryParse(_box.get(key) ?? '') ?? 0;
+
+  Future<void> _bump(String key) => _box.put(key, '${_count(key) + 1}');
 
   LegacyStreak? _readLegacy() {
     final box = _legacyBox;

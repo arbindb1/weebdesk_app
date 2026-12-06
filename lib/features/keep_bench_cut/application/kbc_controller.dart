@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/storage/arcade_state/arcade_state_controller.dart';
+import '../../../core/storage/arcade_state/arcade_state_repository.dart';
+import '../../arcade/domain/arcade_mode.dart';
 import '../data/kbc_repository.dart';
 import '../domain/kbc_trio.dart';
 import '../domain/kbc_verdict.dart';
@@ -105,30 +108,69 @@ class KbcController extends AutoDisposeAsyncNotifier<KbcRound> {
       source: trio.isSample ? KbcStatsSource.sample : KbcStatsSource.counting,
     );
     state = AsyncData(next);
+    _recordCompletion();
+    _recordVerdict(next);
     if (trio.isSample) return;
 
     final live = await ref.read(kbcRepositoryProvider).vote(trio, picks);
     // The player may have left or moved on while the vote was in flight.
     if (_disposed || !identical(state.valueOrNull, next)) return;
 
-    state = AsyncData(
-      KbcRound(
-        trio: trio,
-        picks: picks,
-        stats: live ?? trio.stats,
-        source: live != null
-            ? KbcStatsSource.live
-            : trio.stats != null
-            ? KbcStatsSource.lastKnown
-            : KbcStatsSource.unavailable,
-      ),
+    final settled = KbcRound(
+      trio: trio,
+      picks: picks,
+      stats: live ?? trio.stats,
+      source: live != null
+          ? KbcStatsSource.live
+          : trio.stats != null
+          ? KbcStatsSource.lastKnown
+          : KbcStatsSource.unavailable,
     );
+    state = AsyncData(settled);
+    _recordVerdict(settled);
+  }
+
+  bool _completionSaved = false;
+  bool _verdictSaved = false;
+
+  /// Passport stamp: once per trio, as soon as the Cut lands.
+  void _recordCompletion() {
+    if (_completionSaved) return;
+    _completionSaved = true;
+    unawaited(
+      ref
+          .read(arcadeStateControllerProvider.notifier)
+          .recordBonusRun(ArcadeMode.keepBenchCut.name),
+    );
+  }
+
+  /// Perk counter: once per trio, after the vote settles so pre-vote numbers
+  /// never decide the verdict.
+  void _recordVerdict(KbcRound round) {
+    final verdict = round.verdict;
+    if (_verdictSaved ||
+        verdict == null ||
+        round.source == KbcStatsSource.counting) {
+      return;
+    }
+    _verdictSaved = true;
+    final repo = ref.read(arcadeStateRepositoryProvider);
+    switch (verdict) {
+      case KbcVerdict.unhinged:
+        unawaited(repo.incrementUnhinged());
+      case KbcVerdict.based:
+        unawaited(repo.incrementBased());
+      case KbcVerdict.spicy:
+        break;
+    }
   }
 
   Future<void> nextTrio() async {
     final round = state.valueOrNull;
     if (state.isLoading || round == null) return;
     _cutTimer?.cancel();
+    _completionSaved = false;
+    _verdictSaved = false;
     _mockIndex++;
     state = const AsyncLoading();
     final next = await _load(after: round.trio.id);
