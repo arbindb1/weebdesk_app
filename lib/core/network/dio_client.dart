@@ -7,7 +7,7 @@ import 'token_store.dart';
 /// Override with `--dart-define=API_BASE_URL=http://10.0.2.2:8000`.
 const String apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'https://api.anirank.app',
+  defaultValue: 'https://qc7sxwaclnodsjem8hloroxi.130.210.9.192.sslip.io',
 );
 
 final guestIdentityServiceProvider = Provider<GuestIdentityService>((ref) {
