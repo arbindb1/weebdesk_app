@@ -17,7 +17,11 @@ class DailyTicket extends StatelessWidget {
     required this.status,
     required this.stamped,
     required this.onTap,
+    this.badge = 'DAILY',
   });
+
+  /// Pill under the mode icon on the tear-off stub.
+  final String badge;
 
   final ArcadeMode mode;
   final String kicker;
@@ -92,7 +96,7 @@ class DailyTicket extends StatelessWidget {
                     size: 52,
                     child: Icon(mode.icon, size: 28, color: t.ink),
                   ),
-                  const ArcadePillTag('DAILY'),
+                  ArcadePillTag(badge),
                   if (stamped) Icon(Icons.check_circle, size: 20, color: t.ink),
                 ],
               ),

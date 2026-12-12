@@ -30,14 +30,37 @@ enum ArcadeMode {
   redFlagScanner(label: 'Red Flag Scanner', isAvailable: true),
 
   /// Progress lives in `ArcadeState.bonusModes[name]`.
-  blindRank(label: 'Blind Rank 5', isAvailable: true);
+  blindRank(label: 'Blind Rank 5', isAvailable: true),
 
-  const ArcadeMode({required this.label, required this.isAvailable});
+  // Newer modes, outside the Passport Core 7.
+  animeImposter(
+    label: 'Anime Imposter',
+    isAvailable: true,
+    isMultiplayerOrParty: true,
+  ),
+  guildGatekeeper(label: 'Guild Gatekeeper', isAvailable: true),
+  truckKunSurvival(label: 'Truck-kun Survival', isAvailable: true),
+  animeGuessWho(
+    label: 'Anime Guess Who?',
+    isAvailable: true,
+    isMultiplayerOrParty: true,
+  );
+
+  const ArcadeMode({
+    required this.label,
+    required this.isAvailable,
+    this.isMultiplayerOrParty = false,
+  });
 
   final String label;
 
   /// False for retired modes: their code stays on disk but is unreachable.
   final bool isAvailable;
+
+  /// Listed under the `Party & 1v1` tab of the Home Hub instead of `Solo`.
+  /// Squad Auction is also 1v1 but keeps its Core 7 declaration, so it is
+  /// placed through [party].
+  final bool isMultiplayerOrParty;
 
   /// The Core 7 roster in Home Hub order. The first is the daily hero.
   static const List<ArcadeMode> core = [
@@ -49,4 +72,26 @@ enum ArcadeMode {
     redFlagScanner,
     blindRank,
   ];
+
+  /// Solo tab: the hero first, then the grid.
+  static const List<ArcadeMode> solo = [
+    posterSnipe,
+    keepBenchCut,
+    wouldYouRather,
+    animeBlitz,
+    redFlagScanner,
+    blindRank,
+    guildGatekeeper,
+    truckKunSurvival,
+  ];
+
+  /// Party & 1v1 tab: the hero first, then the cards.
+  static const List<ArcadeMode> party = [
+    squadBuilder,
+    animeImposter,
+    animeGuessWho,
+  ];
+
+  /// Every playable mode, in the order Next Game cycles through them.
+  static const List<ArcadeMode> active = [...solo, ...party];
 }

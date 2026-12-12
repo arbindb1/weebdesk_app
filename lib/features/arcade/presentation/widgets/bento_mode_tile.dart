@@ -142,6 +142,14 @@ class BentoModeTile extends StatelessWidget {
     'keep-bench-cut' => (emoji: '✂️', label: 'Keep Bench Cut', color: t.blindRank),
     'would-you-rather' => (emoji: '⚖️', label: 'Would You Rather', color: t.arena),
     'blitz' => (emoji: '⚡', label: '4-Button Blitz', color: t.dailyDrop),
+    'gatekeeper' => (
+      emoji: '🛡️',
+      label: 'Guild Gatekeeper',
+      color: t.connections,
+    ),
+    'truck-kun' => (emoji: '🚚', label: 'Truck-kun Survival', color: t.arena),
+    'imposter' => (emoji: '🕵️', label: 'Anime Imposter', color: t.tierList),
+    'guess-who' => (emoji: '❓', label: 'Anime Guess Who?', color: t.malClash),
     // No known route: derive a label from the enum name.
     _ => (
       emoji: '🎮',

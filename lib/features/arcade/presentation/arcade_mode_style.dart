@@ -24,6 +24,10 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.keepBenchCut => t.chronoDrop,
     ArcadeMode.wouldYouRather => t.redFlag,
     ArcadeMode.animeBlitz => t.posterSnipe,
+    ArcadeMode.animeImposter => t.tierList,
+    ArcadeMode.guildGatekeeper => t.connections,
+    ArcadeMode.truckKunSurvival => t.arena,
+    ArcadeMode.animeGuessWho => t.malClash,
   };
 
   IconData get icon => switch (this) {
@@ -44,6 +48,10 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.keepBenchCut => Icons.content_cut_rounded,
     ArcadeMode.wouldYouRather => Icons.call_split_rounded,
     ArcadeMode.animeBlitz => Icons.bolt_rounded,
+    ArcadeMode.animeImposter => Icons.groups_rounded,
+    ArcadeMode.guildGatekeeper => Icons.badge_rounded,
+    ArcadeMode.truckKunSurvival => Icons.local_shipping_rounded,
+    ArcadeMode.animeGuessWho => Icons.help_center_rounded,
   };
 
   String get tagline => switch (this) {
@@ -65,6 +73,10 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.wouldYouRather => 'Pick a side. See where the world stands.',
     ArcadeMode.animeBlitz =>
       'Quotes and OPs. Ten seconds each. One miss ends it.',
+    ArcadeMode.animeImposter => 'Find the player who never watched the show.',
+    ArcadeMode.guildGatekeeper => 'Judge adventurers at the guild gate.',
+    ArcadeMode.truckKunSurvival => 'Push your luck through five floors.',
+    ArcadeMode.animeGuessWho => 'Eliminate the board. Guess their character.',
   };
 
   String? get route => switch (this) {
@@ -85,6 +97,10 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.keepBenchCut => '/arcade/keep-bench-cut',
     ArcadeMode.wouldYouRather => '/arcade/would-you-rather',
     ArcadeMode.animeBlitz => '/arcade/blitz',
+    ArcadeMode.animeImposter => '/arcade/imposter',
+    ArcadeMode.guildGatekeeper => '/arcade/gatekeeper',
+    ArcadeMode.truckKunSurvival => '/arcade/truck-kun',
+    ArcadeMode.animeGuessWho => '/arcade/guess-who',
   };
 
   PassportStamp? get stamp => switch (this) {

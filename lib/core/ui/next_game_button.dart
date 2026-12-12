@@ -28,11 +28,15 @@ class NextGameButton extends StatelessWidget {
     ArcadeMode.animeBlitz: '/arcade/blitz',
     ArcadeMode.redFlagScanner: '/arcade/red-flag-scanner',
     ArcadeMode.blindRank: '/arcade/blind-rank',
+    ArcadeMode.guildGatekeeper: '/arcade/gatekeeper',
+    ArcadeMode.truckKunSurvival: '/arcade/truck-kun',
+    ArcadeMode.animeImposter: '/arcade/imposter',
+    ArcadeMode.animeGuessWho: '/arcade/guess-who',
   };
 
-  /// The core mode after [current]; a retired [current] starts at the top.
+  /// The active mode after [current]; a retired [current] starts at the top.
   ArcadeMode get next {
-    const modes = ArcadeMode.core;
+    const modes = ArcadeMode.active;
     return modes[(modes.indexOf(current) + 1) % modes.length];
   }
 
