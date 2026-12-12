@@ -7,6 +7,7 @@ import '../../../core/audio/arcade_sfx_service.dart';
 import '../../../core/storage/arcade_state/arcade_state.dart';
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
 import '../../../core/ui/arcade_footer_mark.dart';
+import '../../anime_imposter/presentation/widgets/imposter_entry_tile.dart';
 import '../domain/arcade_mode.dart';
 import 'arcade_mode_style.dart';
 import 'widgets/bento_mode_tile.dart';
@@ -76,6 +77,12 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
               FeaturedModeGrid(
                 modes: ArcadeMode.core.skip(1).toList(),
                 tileFor: (mode) => _tile(context, mode, arcade),
+              ),
+            ),
+            const SizedBox(height: 12),
+            _Padded(
+              ImposterEntryTile(
+                onTap: () => context.push('/arcade/imposter'),
               ),
             ),
             const SizedBox(height: 28),

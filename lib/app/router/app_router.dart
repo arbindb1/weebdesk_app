@@ -5,22 +5,25 @@ import '../../core/fx/arcade_fx.dart';
 import '../../core/ui/arcade_nav_bar.dart';
 
 import '../../features/anime_blitz/presentation/anime_blitz_screen.dart';
+import '../../features/anime_imposter/presentation/imposter_lobby_screen.dart';
 import '../../features/arcade/presentation/arcade_home_screen.dart';
 import '../../features/blind_rank/presentation/blind_rank_screen.dart';
 import '../../features/community/presentation/community_feed_screen.dart';
 import '../../features/community/presentation/post_detail_screen.dart';
+import '../../features/guild_gatekeeper/presentation/gatekeeper_screen.dart';
 import '../../features/keep_bench_cut/presentation/keep_bench_cut_screen.dart';
 import '../../features/passport/presentation/passport_screen.dart';
 import '../../features/poster_snipe/presentation/poster_snipe_screen.dart';
 import '../../features/red_flag_scanner/presentation/red_flag_scanner_screen.dart';
 import '../../features/squad_builder/presentation/squad_builder_screen.dart';
+import '../../features/truck_kun_survival/presentation/truck_kun_screen.dart';
 import '../../features/would_you_rather/presentation/would_you_rather_screen.dart';
 
 /// Every reachable path. Anything else (retired modes, stale deep links)
 /// lands on the Home Hub instead of an error screen.
 final _knownPath = RegExp(
   r'^/(arcade(/(red-flag-scanner|blind-rank|poster-snipe|squad-builder|'
-  r'keep-bench-cut|would-you-rather|blitz))?|community(/post/[^/]+)?|passport)$',
+  r'keep-bench-cut|would-you-rather|blitz|gatekeeper|imposter|truck-kun))?|community(/post/[^/]+)?|passport)$',
 );
 
 final appRouter = GoRouter(
@@ -70,6 +73,18 @@ final appRouter = GoRouter(
                 GoRoute(
                   path: 'blitz',
                   builder: (context, state) => const AnimeBlitzScreen(),
+                ),
+                GoRoute(
+                  path: 'gatekeeper',
+                  builder: (context, state) => const GatekeeperScreen(),
+                ),
+                GoRoute(
+                  path: 'imposter',
+                  builder: (context, state) => const ImposterLobbyScreen(),
+                ),
+                GoRoute(
+                  path: 'truck-kun',
+                  builder: (context, state) => const TruckKunScreen(),
                 ),
               ],
             ),

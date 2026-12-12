@@ -33,6 +33,8 @@ class ArcadeStateRepository {
   static const String basedKey = 'perk_kbc_based';
   static const String auctionWinsKey = 'perk_auction_wins';
   static const String allInKey = 'perk_auction_all_in';
+  static const String truckKunFloorKey = 'truck_kun_best_floor';
+  static const String greedKey = 'perk_greed_risks';
 
   final Box<String> _box;
   final Clock _clock;
@@ -133,6 +135,20 @@ class ArcadeStateRepository {
   Future<void> incrementBased() => _bump(basedKey);
   Future<void> incrementAuctionWins() => _bump(auctionWinsKey);
   Future<void> incrementAllIn() => _bump(allInKey);
+
+  // Truck-kun Survival: highest floor cleared and the GREED playstyle signal.
+
+  /// Highest floor (0-5) ever cleared in Truck-kun Survival.
+  int get truckKunBestFloor => _count(truckKunFloorKey);
+
+  Future<void> recordTruckKunFloor(int floor) async {
+    if (floor > truckKunBestFloor) await _box.put(truckKunFloorKey, '$floor');
+  }
+
+  /// Times the player pushed their luck into Floor 4 or 5.
+  int get greedCount => _count(greedKey);
+
+  Future<void> incrementGreed() => _bump(greedKey);
 
   int _count(String key) => int.tryParse(_box.get(key) ?? '') ?? 0;
 
