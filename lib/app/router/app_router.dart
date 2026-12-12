@@ -5,6 +5,7 @@ import '../../core/fx/arcade_fx.dart';
 import '../../core/ui/arcade_nav_bar.dart';
 
 import '../../features/anime_blitz/presentation/anime_blitz_screen.dart';
+import '../../features/anime_guess_who/presentation/guess_who_screen.dart';
 import '../../features/anime_imposter/presentation/imposter_lobby_screen.dart';
 import '../../features/arcade/presentation/arcade_home_screen.dart';
 import '../../features/blind_rank/presentation/blind_rank_screen.dart';
@@ -23,7 +24,7 @@ import '../../features/would_you_rather/presentation/would_you_rather_screen.dar
 /// lands on the Home Hub instead of an error screen.
 final _knownPath = RegExp(
   r'^/(arcade(/(red-flag-scanner|blind-rank|poster-snipe|squad-builder|'
-  r'keep-bench-cut|would-you-rather|blitz|gatekeeper|imposter|truck-kun))?|community(/post/[^/]+)?|passport)$',
+  r'keep-bench-cut|would-you-rather|blitz|gatekeeper|imposter|truck-kun|guess-who))?|community(/post/[^/]+)?|passport)$',
 );
 
 final appRouter = GoRouter(
@@ -81,6 +82,10 @@ final appRouter = GoRouter(
                 GoRoute(
                   path: 'imposter',
                   builder: (context, state) => const ImposterLobbyScreen(),
+                ),
+                GoRoute(
+                  path: 'guess-who',
+                  builder: (context, state) => const GuessWhoScreen(),
                 ),
                 GoRoute(
                   path: 'truck-kun',
