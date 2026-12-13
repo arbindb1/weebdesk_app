@@ -15,6 +15,7 @@ import '../../features/guild_gatekeeper/presentation/gatekeeper_screen.dart';
 import '../../features/keep_bench_cut/presentation/keep_bench_cut_screen.dart';
 import '../../features/pass_and_play/forehead_charades/presentation/forehead_charades_screen.dart';
 import '../../features/pass_and_play/pass_the_bomb/presentation/pass_the_bomb_screen.dart';
+import '../../features/pass_and_play/weeb_feud/presentation/weeb_feud_screen.dart';
 import '../../features/passport/presentation/passport_screen.dart';
 import '../../features/poster_snipe/presentation/poster_snipe_screen.dart';
 import '../../features/red_flag_scanner/presentation/red_flag_scanner_screen.dart';
@@ -26,7 +27,7 @@ import '../../features/would_you_rather/presentation/would_you_rather_screen.dar
 /// lands on the Home Hub instead of an error screen.
 final _knownPath = RegExp(
   r'^/(arcade(/(red-flag-scanner|blind-rank|poster-snipe|squad-builder|'
-  r'keep-bench-cut|would-you-rather|blitz|gatekeeper|imposter|truck-kun|guess-who|pass-the-bomb|forehead-charades))?|community(/post/[^/]+)?|passport)$',
+  r'keep-bench-cut|would-you-rather|blitz|gatekeeper|imposter|truck-kun|guess-who|pass-the-bomb|forehead-charades|weeb-feud))?|community(/post/[^/]+)?|passport)$',
 );
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -108,6 +109,12 @@ final appRouter = GoRouter(
                   // Full screen: the round is landscape and immersive.
                   parentNavigatorKey: _rootNavigatorKey,
                   builder: (context, state) => const ForeheadCharadesScreen(),
+                ),
+                GoRoute(
+                  path: 'weeb-feud',
+                  // Covers the nav bar: a tab switch must not drop a match.
+                  parentNavigatorKey: _rootNavigatorKey,
+                  builder: (context, state) => const WeebFeudScreen(),
                 ),
               ],
             ),

@@ -30,6 +30,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.animeGuessWho => t.malClash,
     ArcadeMode.passTheBomb => t.connections,
     ArcadeMode.foreheadCharades => t.emojiPlot,
+    ArcadeMode.weebFeud => t.aniGrid,
   };
 
   IconData get icon => switch (this) {
@@ -56,6 +57,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.animeGuessWho => Icons.help_center_rounded,
     ArcadeMode.passTheBomb => Icons.whatshot_rounded,
     ArcadeMode.foreheadCharades => Icons.theater_comedy_rounded,
+    ArcadeMode.weebFeud => Icons.poll_rounded,
   };
 
   String get tagline => switch (this) {
@@ -83,6 +85,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.animeGuessWho => 'Eliminate the board. Guess their character.',
     ArcadeMode.passTheBomb => 'Answer fast, pass it on. Do not get caught.',
     ArcadeMode.foreheadCharades => 'Friends act it out. You guess.',
+    ArcadeMode.weebFeud => 'Survey says! Two teams, one board.',
   };
 
   String? get route => switch (this) {
@@ -109,6 +112,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.animeGuessWho => '/arcade/guess-who',
     ArcadeMode.passTheBomb => '/arcade/pass-the-bomb',
     ArcadeMode.foreheadCharades => '/arcade/forehead-charades',
+    ArcadeMode.weebFeud => '/arcade/weeb-feud',
   };
 
   PassportStamp? get stamp => switch (this) {

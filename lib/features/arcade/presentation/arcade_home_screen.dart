@@ -160,6 +160,15 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
         onTap: _openFor(context, ArcadeMode.foreheadCharades),
       ),
     ),
+    const SizedBox(height: 12),
+    _Padded(
+      PartyModeCard(
+        key: const Key('mode-weebFeud'),
+        mode: ArcadeMode.weebFeud,
+        tag: '2 TEAMS · ONE PHONE',
+        onTap: _openFor(context, ArcadeMode.weebFeud),
+      ),
+    ),
   ];
 
   Widget _tile(BuildContext context, ArcadeMode mode, ArcadeState arcade) =>
