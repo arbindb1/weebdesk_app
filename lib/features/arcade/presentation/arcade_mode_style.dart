@@ -28,6 +28,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.guildGatekeeper => t.connections,
     ArcadeMode.truckKunSurvival => t.arena,
     ArcadeMode.animeGuessWho => t.malClash,
+    ArcadeMode.passTheBomb => t.connections,
   };
 
   IconData get icon => switch (this) {
@@ -52,6 +53,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.guildGatekeeper => Icons.badge_rounded,
     ArcadeMode.truckKunSurvival => Icons.local_shipping_rounded,
     ArcadeMode.animeGuessWho => Icons.help_center_rounded,
+    ArcadeMode.passTheBomb => Icons.whatshot_rounded,
   };
 
   String get tagline => switch (this) {
@@ -77,6 +79,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.guildGatekeeper => 'Judge adventurers at the guild gate.',
     ArcadeMode.truckKunSurvival => 'Push your luck through five floors.',
     ArcadeMode.animeGuessWho => 'Eliminate the board. Guess their character.',
+    ArcadeMode.passTheBomb => 'Answer fast, pass it on. Do not get caught.',
   };
 
   String? get route => switch (this) {
@@ -101,6 +104,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.guildGatekeeper => '/arcade/gatekeeper',
     ArcadeMode.truckKunSurvival => '/arcade/truck-kun',
     ArcadeMode.animeGuessWho => '/arcade/guess-who',
+    ArcadeMode.passTheBomb => '/arcade/pass-the-bomb',
   };
 
   PassportStamp? get stamp => switch (this) {

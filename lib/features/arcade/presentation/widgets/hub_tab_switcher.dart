@@ -4,14 +4,15 @@ import '../../../../app/theme/arcade_theme.dart';
 
 enum HubTab {
   solo('SOLO'),
-  party('PARTY & 1v1');
+  party('PARTY & 1v1'),
+  passAndPlay('PASS & PLAY');
 
   const HubTab(this.label);
 
   final String label;
 }
 
-/// Chunky two-pill switcher between the Solo and Party & 1v1 mode lists.
+/// Chunky pill switcher between the Solo, Party & 1v1 and Pass & Play lists.
 class HubTabSwitcher extends StatelessWidget {
   const HubTabSwitcher({super.key, required this.selected, required this.onChanged});
 

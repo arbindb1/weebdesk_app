@@ -44,7 +44,10 @@ enum ArcadeMode {
     label: 'Anime Guess Who?',
     isAvailable: true,
     isMultiplayerOrParty: true,
-  );
+  ),
+
+  /// One phone, passed around the room; nothing is persisted.
+  passTheBomb(label: 'Pass the Bomb', isAvailable: true);
 
   const ArcadeMode({
     required this.label,
@@ -92,6 +95,9 @@ enum ArcadeMode {
     animeGuessWho,
   ];
 
-  /// Every playable mode, in the order Next Game cycles through them.
+  /// Pass & Play tab. Needs a group, so Next Game leaves it out.
+  static const List<ArcadeMode> passAndPlay = [passTheBomb];
+
+  /// The modes Next Game cycles through, in order.
   static const List<ArcadeMode> active = [...solo, ...party];
 }

@@ -72,10 +72,11 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            if (_tab == HubTab.solo)
-              ..._soloTab(context, arcade)
-            else
-              ..._partyTab(context, arcade),
+            ...switch (_tab) {
+              HubTab.solo => _soloTab(context, arcade),
+              HubTab.party => _partyTab(context, arcade),
+              HubTab.passAndPlay => _passAndPlayTab(context),
+            },
             const SizedBox(height: 28),
             const _Padded(ArcadeFooterMark('AniArcade')),
           ],
@@ -140,6 +141,17 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
       ),
     ];
   }
+
+  List<Widget> _passAndPlayTab(BuildContext context) => [
+    _Padded(
+      PartyModeCard(
+        key: const Key('mode-passTheBomb'),
+        mode: ArcadeMode.passTheBomb,
+        tag: '2P+ · ONE PHONE',
+        onTap: _openFor(context, ArcadeMode.passTheBomb),
+      ),
+    ),
+  ];
 
   Widget _tile(BuildContext context, ArcadeMode mode, ArcadeState arcade) =>
       BentoModeTile(

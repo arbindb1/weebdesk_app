@@ -13,6 +13,7 @@ import '../../features/community/presentation/community_feed_screen.dart';
 import '../../features/community/presentation/post_detail_screen.dart';
 import '../../features/guild_gatekeeper/presentation/gatekeeper_screen.dart';
 import '../../features/keep_bench_cut/presentation/keep_bench_cut_screen.dart';
+import '../../features/pass_and_play/pass_the_bomb/presentation/pass_the_bomb_screen.dart';
 import '../../features/passport/presentation/passport_screen.dart';
 import '../../features/poster_snipe/presentation/poster_snipe_screen.dart';
 import '../../features/red_flag_scanner/presentation/red_flag_scanner_screen.dart';
@@ -24,10 +25,13 @@ import '../../features/would_you_rather/presentation/would_you_rather_screen.dar
 /// lands on the Home Hub instead of an error screen.
 final _knownPath = RegExp(
   r'^/(arcade(/(red-flag-scanner|blind-rank|poster-snipe|squad-builder|'
-  r'keep-bench-cut|would-you-rather|blitz|gatekeeper|imposter|truck-kun|guess-who))?|community(/post/[^/]+)?|passport)$',
+  r'keep-bench-cut|would-you-rather|blitz|gatekeeper|imposter|truck-kun|guess-who|pass-the-bomb))?|community(/post/[^/]+)?|passport)$',
 );
 
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
+
 final appRouter = GoRouter(
+  navigatorKey: _rootNavigatorKey,
   initialLocation: '/arcade',
   redirect: (context, state) {
     final path = state.uri.path;
@@ -90,6 +94,13 @@ final appRouter = GoRouter(
                 GoRoute(
                   path: 'truck-kun',
                   builder: (context, state) => const TruckKunScreen(),
+                ),
+                GoRoute(
+                  path: 'pass-the-bomb',
+                  // Covers the nav bar: a tab switch must not leave a live
+                  // bomb ticking offstage.
+                  parentNavigatorKey: _rootNavigatorKey,
+                  builder: (context, state) => const PassTheBombScreen(),
                 ),
               ],
             ),
