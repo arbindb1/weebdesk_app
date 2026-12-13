@@ -151,6 +151,15 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
         onTap: _openFor(context, ArcadeMode.passTheBomb),
       ),
     ),
+    const SizedBox(height: 12),
+    _Padded(
+      PartyModeCard(
+        key: const Key('mode-foreheadCharades'),
+        mode: ArcadeMode.foreheadCharades,
+        tag: '2P+ · ONE PHONE',
+        onTap: _openFor(context, ArcadeMode.foreheadCharades),
+      ),
+    ),
   ];
 
   Widget _tile(BuildContext context, ArcadeMode mode, ArcadeState arcade) =>

@@ -29,6 +29,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.truckKunSurvival => t.arena,
     ArcadeMode.animeGuessWho => t.malClash,
     ArcadeMode.passTheBomb => t.connections,
+    ArcadeMode.foreheadCharades => t.emojiPlot,
   };
 
   IconData get icon => switch (this) {
@@ -54,6 +55,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.truckKunSurvival => Icons.local_shipping_rounded,
     ArcadeMode.animeGuessWho => Icons.help_center_rounded,
     ArcadeMode.passTheBomb => Icons.whatshot_rounded,
+    ArcadeMode.foreheadCharades => Icons.theater_comedy_rounded,
   };
 
   String get tagline => switch (this) {
@@ -80,6 +82,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.truckKunSurvival => 'Push your luck through five floors.',
     ArcadeMode.animeGuessWho => 'Eliminate the board. Guess their character.',
     ArcadeMode.passTheBomb => 'Answer fast, pass it on. Do not get caught.',
+    ArcadeMode.foreheadCharades => 'Friends act it out. You guess.',
   };
 
   String? get route => switch (this) {
@@ -105,6 +108,7 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.truckKunSurvival => '/arcade/truck-kun',
     ArcadeMode.animeGuessWho => '/arcade/guess-who',
     ArcadeMode.passTheBomb => '/arcade/pass-the-bomb',
+    ArcadeMode.foreheadCharades => '/arcade/forehead-charades',
   };
 
   PassportStamp? get stamp => switch (this) {

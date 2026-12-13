@@ -47,7 +47,10 @@ enum ArcadeMode {
   ),
 
   /// One phone, passed around the room; nothing is persisted.
-  passTheBomb(label: 'Pass the Bomb', isAvailable: true);
+  passTheBomb(label: 'Pass the Bomb', isAvailable: true),
+
+  /// One phone on the guesser's forehead; nothing is persisted.
+  foreheadCharades(label: 'Anime Forehead Charades', isAvailable: true);
 
   const ArcadeMode({
     required this.label,
@@ -96,7 +99,7 @@ enum ArcadeMode {
   ];
 
   /// Pass & Play tab. Needs a group, so Next Game leaves it out.
-  static const List<ArcadeMode> passAndPlay = [passTheBomb];
+  static const List<ArcadeMode> passAndPlay = [passTheBomb, foreheadCharades];
 
   /// The modes Next Game cycles through, in order.
   static const List<ArcadeMode> active = [...solo, ...party];
