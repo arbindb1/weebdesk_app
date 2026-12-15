@@ -18,14 +18,13 @@ import '../../features/pass_and_play/pass_the_bomb/presentation/pass_the_bomb_sc
 import '../../features/pass_and_play/weeb_feud/presentation/weeb_feud_screen.dart';
 import '../../features/passport/presentation/passport_screen.dart';
 import '../../features/poster_snipe/presentation/poster_snipe_screen.dart';
-import '../../features/red_flag_scanner/presentation/red_flag_scanner_screen.dart';
 import '../../features/squad_builder/presentation/squad_builder_screen.dart';
 import '../../features/would_you_rather/presentation/would_you_rather_screen.dart';
 
 /// Every reachable path. Anything else (retired modes, stale deep links)
 /// lands on the Home Hub instead of an error screen.
 final _knownPath = RegExp(
-  r'^/(arcade(/(red-flag-scanner|blind-rank|poster-snipe|squad-builder|'
+  r'^/(arcade(/(blind-rank|poster-snipe|squad-builder|'
   r'keep-bench-cut|would-you-rather|blitz|gatekeeper|imposter|guess-who|pass-the-bomb|forehead-charades|weeb-feud))?|community(/post/[^/]+)?|passport)$',
 );
 
@@ -52,10 +51,6 @@ final appRouter = GoRouter(
               path: '/arcade',
               builder: (context, state) => const ArcadeHomeScreen(),
               routes: [
-                GoRoute(
-                  path: 'red-flag-scanner',
-                  builder: (context, state) => const RedFlagScannerScreen(),
-                ),
                 GoRoute(
                   path: 'blind-rank',
                   builder: (context, state) => const BlindRankScreen(),

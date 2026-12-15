@@ -26,7 +26,6 @@ class ArcadeStateRepository {
   static const String legacyStreakKey = 'current';
   static const String sfxMutedKey = 'sfx_muted';
   static const String guildArchetypeKey = 'guild_archetype';
-  static const String redFlagPercentKey = 'playstyle_red_flag_percent';
   static const String blindRankPlaysKey = 'playstyle_blind_rank_plays';
   static const String blindRankBoldKey = 'playstyle_blind_rank_bold_locks';
 
@@ -100,13 +99,6 @@ class ArcadeStateRepository {
 
   // Playstyle signals for perks: lightweight counters kept outside the
   // versioned progress JSON, like [sfxMuted].
-
-  /// Most recent Red Flag scan meter (0-100), or null before the first scan.
-  int? get latestRedFlagPercent =>
-      int.tryParse(_box.get(redFlagPercentKey) ?? '');
-
-  Future<void> setLatestRedFlagPercent(int percent) =>
-      _box.put(redFlagPercentKey, '${percent.clamp(0, 100)}');
 
   /// Finished Blind Rank 5 rounds.
   int get blindRankPlays =>

@@ -188,8 +188,6 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
   static String _statusFor(ArcadeMode mode, ArcadeState s) {
     if (!mode.isAvailable) return 'Coming soon';
     return switch (mode) {
-      ArcadeMode.redFlagScanner when s.redFlag.archetypeId != null =>
-        'Diagnosed',
       ArcadeMode.blindRank when s.bonus(mode.name).plays > 0 =>
         'Ranked ${s.bonus(mode.name).plays}x',
       ArcadeMode.animeBlitz when s.bonus(mode.name).highScore > 0 =>

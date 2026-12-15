@@ -26,7 +26,6 @@ class NextGameButton extends StatelessWidget {
     ArcadeMode.keepBenchCut: '/arcade/keep-bench-cut',
     ArcadeMode.wouldYouRather: '/arcade/would-you-rather',
     ArcadeMode.animeBlitz: '/arcade/blitz',
-    ArcadeMode.redFlagScanner: '/arcade/red-flag-scanner',
     ArcadeMode.blindRank: '/arcade/blind-rank',
     ArcadeMode.guildGatekeeper: '/arcade/gatekeeper',
     ArcadeMode.animeImposter: '/arcade/imposter',

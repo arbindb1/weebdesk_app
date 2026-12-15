@@ -16,7 +16,6 @@ class SharedPostCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (type) {
       SharePostType.guildLicense => _LicenseMini(metadata),
-      SharePostType.redFlagReport => _RedFlagMini(metadata),
       SharePostType.gameResult => _GameResultMini(metadata),
     };
   }
@@ -129,69 +128,6 @@ class _LicenseMini extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: text.labelSmall!.tabular,
                 ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RedFlagMini extends StatelessWidget {
-  const _RedFlagMini(this.m);
-
-  final Json m;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.arcade;
-    final text = context.arcadeText;
-    final charges = [
-      for (final c in (m['charges'] as List? ?? const []))
-        if (c is Map) '${c['label']} +${_int(c['weight'])}%',
-    ];
-
-    return _MiniFrame(
-      color: t.surface,
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            decoration: BoxDecoration(
-              color: t.redFlag,
-              borderRadius: BorderRadius.circular(10),
-              border: t.outline,
-            ),
-            child: Column(
-              children: [
-                const Icon(Icons.flag, size: 18),
-                Text('${_int(m['score'])}%', style: text.titleLarge!.tabular),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'RED FLAG RECEIPT',
-                  style: text.labelSmall!.copyWith(letterSpacing: 1),
-                ),
-                Text(
-                  _str(m['verdict'], 'Scanned'),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.titleMedium,
-                ),
-                if (charges.isNotEmpty)
-                  Text(
-                    charges.take(2).join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall,
-                  ),
               ],
             ),
           ),

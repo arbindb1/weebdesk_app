@@ -14,7 +14,6 @@ class PlaystyleSignals {
     this.posterWinGuesses,
     this.blitzHighScore = 0,
     this.blitzBestStreak = 0,
-    this.redFlagPercent,
     this.wyrPlays = 0,
     this.unhinged = 0,
     this.based = 0,
@@ -35,7 +34,6 @@ class PlaystyleSignals {
   final int? posterWinGuesses;
   final int blitzHighScore;
   final int blitzBestStreak;
-  final int? redFlagPercent;
 
   /// Stand-in for minority picks: WYR keeps no per-vote record on device.
   final int wyrPlays;
@@ -194,7 +192,6 @@ abstract final class CharacterMatcher {
 
     final kbcPlayed = s.unhinged + s.based > 0;
     final chaos = avg([
-      s.redFlagPercent,
       s.wyrPlays == 0 ? null : math.min(100, s.wyrPlays * 8),
       kbcPlayed ? math.min(100, s.unhinged * 20) : null,
     ]);

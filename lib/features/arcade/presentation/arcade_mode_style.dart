@@ -10,7 +10,6 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.dailyDrop => t.dailyDrop,
     ArcadeMode.malClash => t.malClash,
     ArcadeMode.arena1v1 => t.arena,
-    ArcadeMode.redFlagScanner => t.redFlag,
     ArcadeMode.tierList => t.tierList,
     ArcadeMode.blindRank => t.blindRank,
     ArcadeMode.chronoDrop => t.chronoDrop,
@@ -36,7 +35,6 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.dailyDrop => Icons.music_note_rounded,
     ArcadeMode.malClash => Icons.swap_vert_rounded,
     ArcadeMode.arena1v1 => Icons.emoji_events_rounded,
-    ArcadeMode.redFlagScanner => Icons.flag_rounded,
     ArcadeMode.tierList => Icons.leaderboard_rounded,
     ArcadeMode.blindRank => Icons.visibility_off_rounded,
     ArcadeMode.chronoDrop => Icons.timeline_rounded,
@@ -62,7 +60,6 @@ extension ArcadeModeStyle on ArcadeMode {
     ArcadeMode.dailyDrop => 'Name the opening in 1s, 2s, 4s.',
     ArcadeMode.malClash => 'Higher or lower on MAL score.',
     ArcadeMode.arena1v1 => 'Bracket your faves down to one.',
-    ArcadeMode.redFlagScanner => 'Get your anime red flags diagnosed.',
     ArcadeMode.tierList => 'Rank the season, S to F.',
     ArcadeMode.blindRank => 'Lock a top 5 before you see what is next.',
     ArcadeMode.chronoDrop => 'Drop anime onto the timeline in order.',
@@ -88,7 +85,6 @@ extension ArcadeModeStyle on ArcadeMode {
   String? get route => switch (this) {
     ArcadeMode.dailyDrop => '/arcade/daily-drop',
     ArcadeMode.malClash => '/arcade/mal-clash',
-    ArcadeMode.redFlagScanner => '/arcade/red-flag-scanner',
     ArcadeMode.tierList => '/arcade/tier-list',
     ArcadeMode.arena1v1 => '/arcade/arena',
     ArcadeMode.blindRank => '/arcade/blind-rank',
@@ -113,7 +109,6 @@ extension ArcadeModeStyle on ArcadeMode {
 
   PassportStamp? get stamp => switch (this) {
     ArcadeMode.posterSnipe => PassportStamp.posterSnipe,
-    ArcadeMode.redFlagScanner => PassportStamp.redFlag,
     ArcadeMode.blindRank => PassportStamp.blindRank,
     ArcadeMode.animeBlitz => PassportStamp.animeBlitz,
     ArcadeMode.wouldYouRather => PassportStamp.wouldYouRather,
@@ -124,7 +119,6 @@ extension ArcadeModeStyle on ArcadeMode {
 extension PassportStampMode on PassportStamp {
   ArcadeMode get mode => switch (this) {
     PassportStamp.posterSnipe => ArcadeMode.posterSnipe,
-    PassportStamp.redFlag => ArcadeMode.redFlagScanner,
     PassportStamp.blindRank => ArcadeMode.blindRank,
     PassportStamp.animeBlitz => ArcadeMode.animeBlitz,
     PassportStamp.wouldYouRather => ArcadeMode.wouldYouRather,

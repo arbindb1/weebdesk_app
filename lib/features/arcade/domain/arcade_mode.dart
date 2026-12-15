@@ -27,7 +27,6 @@ enum ArcadeMode {
 
   /// Best run streak is its `bonusModes` high score.
   animeBlitz(label: '4-Button Blitz', isAvailable: true),
-  redFlagScanner(label: 'Red Flag Scanner', isAvailable: true),
 
   /// Progress lives in `ArcadeState.bonusModes[name]`.
   blindRank(label: 'Blind Rank 5', isAvailable: true),
@@ -77,7 +76,6 @@ enum ArcadeMode {
     keepBenchCut,
     wouldYouRather,
     animeBlitz,
-    redFlagScanner,
     blindRank,
   ];
 
@@ -87,7 +85,6 @@ enum ArcadeMode {
     keepBenchCut,
     wouldYouRather,
     animeBlitz,
-    redFlagScanner,
     blindRank,
     guildGatekeeper,
   ];

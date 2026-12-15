@@ -11,7 +11,6 @@ enum DailyDropStatus { playing, won, lost }
 /// Cut and Squad Auction store nothing and cannot stamp.
 enum PassportStamp {
   posterSnipe,
-  redFlag,
   blindRank,
   animeBlitz,
   wouldYouRather,
@@ -138,24 +137,6 @@ class ArenaState {
   Map<String, Object?> toJson() => {
     'championId': championId,
     'decidedAt': decidedAt?.toIso8601String(),
-  };
-}
-
-@immutable
-class RedFlagState {
-  const RedFlagState({this.archetypeId, this.diagnosedAt});
-
-  factory RedFlagState.fromJson(Map<String, Object?> json) => RedFlagState(
-    archetypeId: _str(json['archetypeId']),
-    diagnosedAt: _date(json['diagnosedAt']),
-  );
-
-  final String? archetypeId;
-  final DateTime? diagnosedAt;
-
-  Map<String, Object?> toJson() => {
-    'archetypeId': archetypeId,
-    'diagnosedAt': diagnosedAt?.toIso8601String(),
   };
 }
 
@@ -378,7 +359,6 @@ class ArcadeState {
     this.dailyDrop = const DailyDropState(),
     this.malClash = const MalClashState(),
     this.arena = const ArenaState(),
-    this.redFlag = const RedFlagState(),
     this.passport = const PassportState(),
     this.bonusModes = const {},
     this.posterSnipe = const PosterSnipeState(),
@@ -390,7 +370,6 @@ class ArcadeState {
     dailyDrop: DailyDropState.fromJson(_map(json['dailyDrop'])),
     malClash: MalClashState.fromJson(_map(json['malClash'])),
     arena: ArenaState.fromJson(_map(json['arena'])),
-    redFlag: RedFlagState.fromJson(_map(json['redFlag'])),
     passport: PassportState.fromJson(_map(json['passport'])),
     bonusModes: Map.unmodifiable({
       for (final e in _map(json['bonusModes']).entries)
@@ -404,7 +383,6 @@ class ArcadeState {
   final DailyDropState dailyDrop;
   final MalClashState malClash;
   final ArenaState arena;
-  final RedFlagState redFlag;
   final PassportState passport;
 
   /// Progress for post-v1 modes, keyed by mode id (e.g. `blindRank`).
@@ -420,7 +398,6 @@ class ArcadeState {
     'dailyDrop': dailyDrop.toJson(),
     'malClash': malClash.toJson(),
     'arena': arena.toJson(),
-    'redFlag': redFlag.toJson(),
     'passport': passport.toJson(),
     'bonusModes': {for (final e in bonusModes.entries) e.key: e.value.toJson()},
     'posterSnipe': posterSnipe.toJson(),
@@ -431,7 +408,6 @@ class ArcadeState {
 
   Set<PassportStamp> get stamps => {
     if (bonus('posterSnipe').plays > 0) PassportStamp.posterSnipe,
-    if (redFlag.archetypeId != null) PassportStamp.redFlag,
     if (bonus('blindRank').plays > 0) PassportStamp.blindRank,
     if (bonus('animeBlitz').plays > 0) PassportStamp.animeBlitz,
     if (bonus('wouldYouRather').plays > 0) PassportStamp.wouldYouRather,
@@ -453,7 +429,6 @@ class ArcadeState {
     DailyDropState? dailyDrop,
     MalClashState? malClash,
     ArenaState? arena,
-    RedFlagState? redFlag,
     PassportState? passport,
     Map<String, BonusModeState>? bonusModes,
     PosterSnipeState? posterSnipe,
@@ -464,7 +439,6 @@ class ArcadeState {
       dailyDrop: dailyDrop ?? this.dailyDrop,
       malClash: malClash ?? this.malClash,
       arena: arena ?? this.arena,
-      redFlag: redFlag ?? this.redFlag,
       passport: passport ?? this.passport,
       bonusModes: bonusModes ?? this.bonusModes,
       posterSnipe: posterSnipe ?? this.posterSnipe,
@@ -547,10 +521,6 @@ class ArcadeState {
 
   ArcadeState withArenaChampion(String championId, DateTime now) => _with(
     arena: ArenaState(championId: championId, decidedAt: now),
-  );
-
-  ArcadeState withRedFlagResult(String archetypeId, DateTime now) => _with(
-    redFlag: RedFlagState(archetypeId: archetypeId, diagnosedAt: now),
   );
 
   ArcadeState withBonusRun(

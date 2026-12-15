@@ -47,7 +47,6 @@ class PassportRepository {
     final blitz = arcade.bonus('animeBlitz');
     final wyr = arcade.bonus('wouldYouRather');
     final blind = arcade.bonus('blindRank');
-    final redFlagPercent = store.latestRedFlagPercent;
 
     final stamped = <ArcadeMode>{
       if (poster.plays > 0) ArcadeMode.posterSnipe,
@@ -55,8 +54,6 @@ class PassportRepository {
       if (store.unhingedCount + store.basedCount > 0) ArcadeMode.keepBenchCut,
       if (wyr.plays > 0) ArcadeMode.wouldYouRather,
       if (blitz.plays > 0) ArcadeMode.animeBlitz,
-      if (redFlagPercent != null || arcade.redFlag.archetypeId != null)
-        ArcadeMode.redFlagScanner,
       if (blind.plays > 0 || store.blindRankPlays > 0) ArcadeMode.blindRank,
     };
 
@@ -76,7 +73,6 @@ class PassportRepository {
           : null,
       blitzHighScore: blitz.highScore,
       blitzBestStreak: blitz.bestStreak,
-      redFlagPercent: redFlagPercent,
       wyrPlays: wyr.plays,
       unhinged: store.unhingedCount,
       based: store.basedCount,

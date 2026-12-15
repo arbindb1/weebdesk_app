@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/dio_client.dart';
 import '../../../core/network/json.dart';
-import '../../red_flag_scanner/data/red_flag_repository.dart';
+import 'character_search_repository.dart';
 import '../domain/wordle_character.dart';
 import '../domain/wordle_puzzle.dart';
 import 'character_wordle_mock_deck.dart';
@@ -18,8 +18,8 @@ class CharacterWordleRepository {
 
   final Dio _dio;
 
-  /// Reused for search (`GET /api/v1/arcade/red-flag/characters`).
-  final RedFlagRepository _characters;
+  /// Character search (`GET /api/v1/arcade/red-flag/characters`).
+  final CharacterSearchRepository _characters;
 
   /// Throws on failure; the caller falls back to an offline puzzle.
   Future<WordlePuzzle> fetchToday() async {
@@ -81,6 +81,6 @@ final characterWordleRepositoryProvider = Provider<CharacterWordleRepository>((
 ) {
   return CharacterWordleRepository(
     ref.watch(dioClientProvider),
-    ref.watch(redFlagRepositoryProvider),
+    ref.watch(characterSearchRepositoryProvider),
   );
 });

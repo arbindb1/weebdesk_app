@@ -101,7 +101,6 @@ class BentoModeTile extends StatelessWidget {
       switch (mode.route?.split('/').last) {
         'squad-builder' => ArcadeStickerKind.swords,
         'blitz' => ArcadeStickerKind.headphones,
-        'red-flag-scanner' => ArcadeStickerKind.redFlag,
         'blind-rank' => ArcadeStickerKind.crown,
         _ => null,
       };

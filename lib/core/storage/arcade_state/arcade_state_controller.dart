@@ -116,8 +116,6 @@ class ArcadeStateController extends Notifier<ArcadeState> {
     ),
   );
 
-  Future<void> saveRedFlagResult(String archetypeId) =>
-      _commit((s, now) => s.withRedFlagResult(archetypeId, now));
 }
 
 final arcadeStateControllerProvider =

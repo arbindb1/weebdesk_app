@@ -131,7 +131,6 @@ void main() {
         'championId': 'frieren',
         'decidedAt': '2026-11-20T10:00:00.000',
       },
-      'redFlag': {'archetypeId': 'yandere', 'diagnosedAt': null},
       'passport': {'unlocked': false, 'unlockedAt': null},
     };
 
@@ -175,7 +174,6 @@ void main() {
       expect(state.dailyDrop.guesses, ['naruto']);
       expect(state.malClash.highScore, 23);
       expect(state.arena.championId, 'frieren');
-      expect(state.redFlag.archetypeId, 'yandere');
       expect(state.bonusModes, isEmpty);
       expect(stored()['schemaVersion'], kArcadeSchemaVersion);
       expect(stored()['bonusModes'], isEmpty);
@@ -388,17 +386,16 @@ void main() {
   });
 
   group('passport', () {
-    test('unlocks once all four stamps are earned', () {
+    test('unlocks once every stamp is earned', () {
       var s = const ArcadeState()
-          .rolledOver(now)
-          .withDailyResult(won: true, now: now)
-          .withMalClashScore(10)
-          .withArenaChampion('frieren', now)
+          .withBonusRun('posterSnipe', now)
+          .withBonusRun('blindRank', now)
+          .withBonusRun('animeBlitz', now)
           .withPassportEvaluated(now);
       expect(s.passportProgress, 3);
       expect(s.passport.unlocked, isFalse);
 
-      s = s.withRedFlagResult('toxic-yandere', now).withPassportEvaluated(now);
+      s = s.withBonusRun('wouldYouRather', now).withPassportEvaluated(now);
       expect(s.passportProgress, 4);
       expect(s.passport.unlocked, isTrue);
       expect(s.passport.unlockedAt, now);

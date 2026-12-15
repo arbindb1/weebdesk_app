@@ -5,8 +5,7 @@ import '../../app/theme/arcade_theme.dart';
 enum ArcadeStickerKind {
   headphones('headphones', Icons.headphones_rounded),
   swords('swords', Icons.sports_martial_arts_rounded),
-  crown('crowns', Icons.emoji_events_rounded),
-  redFlag('red_flag', Icons.flag_rounded);
+  crown('crowns', Icons.emoji_events_rounded);
 
   const ArcadeStickerKind(this.file, this.fallbackIcon);
 

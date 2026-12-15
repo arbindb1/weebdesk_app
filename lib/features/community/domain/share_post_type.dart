@@ -1,8 +1,7 @@
 /// What a shared Community post carries, as sent in `post_type`.
 enum SharePostType {
   gameResult('game_result'),
-  guildLicense('guild_license'),
-  redFlagReport('red_flag_report');
+  guildLicense('guild_license');
 
   const SharePostType(this.apiValue);
 
