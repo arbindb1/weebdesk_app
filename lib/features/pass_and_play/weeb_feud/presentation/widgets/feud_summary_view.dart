@@ -7,6 +7,7 @@ import '../../../../../core/ui/arcade_pill_tag.dart';
 import '../../../../../core/ui/arcade_section_title.dart';
 import '../../../../../core/ui/arcade_tile.dart';
 import '../../../../community/presentation/share/share_result_button.dart';
+import '../../../../progression/presentation/match_reward_recorder.dart';
 import '../../application/weeb_feud_controller.dart';
 import '../../application/weeb_feud_state.dart';
 
@@ -62,6 +63,15 @@ class FeudSummaryView extends StatelessWidget {
                   ),
               ],
             ),
+          ),
+          MatchRewardRecorder(
+            source: 'weeb_feud',
+            won: winner != null,
+            score: game.score(0) > game.score(1)
+                ? game.score(0)
+                : game.score(1),
+            roundsPlayed: game.results.length,
+            metadata: {'team_a': game.score(0), 'team_b': game.score(1)},
           ),
           if (game.offline) const Center(child: ArcadePillTag('Offline deck')),
           const ArcadeSectionTitle('Round by round'),

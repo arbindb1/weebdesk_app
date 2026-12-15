@@ -7,6 +7,7 @@ import '../../../../../app/theme/arcade_theme.dart';
 import '../../../../../core/ui/arcade_button.dart';
 import '../../../../../core/ui/arcade_pill_tag.dart';
 import '../../../../../core/ui/arcade_tile.dart';
+import '../../../../progression/presentation/match_reward_recorder.dart';
 import '../../application/bomb_game_controller.dart';
 
 /// Impact flash, the guilty prompt, and what to do next.
@@ -101,6 +102,16 @@ class _BombBoomViewState extends State<BombBoomView>
               ),
               if (game.offline)
                 const Center(child: ArcadePillTag('Offline deck')),
+              // Pays out once the whole game is done (every boom if endless).
+              if (game.isFinalRound || game.rounds.count == null)
+                MatchRewardRecorder(
+                  key: ValueKey('bomb-reward-${game.serial}'),
+                  source: 'pass_the_bomb',
+                  won: true,
+                  score: game.passes,
+                  roundsPlayed: game.round,
+                  metadata: {'rounds': game.rounds.count ?? game.round},
+                ),
               const SizedBox(height: 8),
               // Stops a last-second PASS tap from skipping this screen.
               AnimatedBuilder(

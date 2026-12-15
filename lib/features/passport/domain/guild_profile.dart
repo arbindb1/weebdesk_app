@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../progression/domain/player_progression.dart';
 import 'passport_stats.dart';
 
 /// Hunter-guild rank, E up to Monarch.
@@ -38,9 +39,46 @@ class GuildProfile {
     required this.serial,
     required this.statBars,
     required this.highlight,
+    required this.streak,
+    this.xp,
+    this.nextLevelXp,
   });
 
-  factory GuildProfile.from(PassportStats stats, {String? archetype}) {
+  /// Matches the server tier ("C", "C-Rank", "Monarch", "S+") to a rank.
+  static GuildRank? parseRank(String tier) {
+    final key = tier.trim().toLowerCase().replaceAll('-rank', '');
+    for (final r in GuildRank.values) {
+      if (r.letter.toLowerCase() == key || r.label.toLowerCase() == key) {
+        return r;
+      }
+    }
+    return null;
+  }
+
+  /// With [progression], level, rank, XP bar and streak are the live server
+  /// values; the rest stays derived from [stats].
+  factory GuildProfile.from(
+    PassportStats stats, {
+    String? archetype,
+    PlayerProgression? progression,
+  }) {
+    final base = GuildProfile._derive(stats, archetype: archetype);
+    if (progression == null) return base;
+    return GuildProfile(
+      rank: parseRank(progression.rankTier) ?? base.rank,
+      level: progression.level,
+      xpProgress: progression.progress,
+      archetype: base.archetype,
+      serial: base.serial,
+      statBars: base.statBars,
+      highlight: base.highlight,
+      streak: progression.currentStreak,
+      xp: progression.xp,
+      nextLevelXp: progression.nextLevelXp,
+    );
+  }
+
+  factory GuildProfile._derive(PassportStats stats, {String? archetype}) {
     final perkAvg = stats.perks.values.fold<int>(0, (a, b) => a + b) / 4;
     final stampPct = 100 * stats.stampCount / stats.stampTotal;
     final power = (perkAvg + stampPct) / 2;
@@ -68,6 +106,7 @@ class GuildProfile {
                 '${stats.bestStreak == 1 ? 'day' : 'days'} · '
                 'twin ${stats.twin.name}'
           : 'First quest still ahead · twin ${stats.twin.name}',
+      streak: stats.currentStreak,
     );
   }
 
@@ -114,4 +153,9 @@ class GuildProfile {
   final String serial;
   final List<(String, int)> statBars;
   final String highlight;
+  final int streak;
+
+  /// Live totals, only when backed by server progression.
+  final int? xp;
+  final int? nextLevelXp;
 }

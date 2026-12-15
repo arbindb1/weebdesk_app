@@ -13,6 +13,8 @@ import '../../../core/storage/arcade_state/date_key.dart';
 import '../../../core/ui/arcade_header.dart';
 import '../../../core/ui/next_game_button.dart';
 import '../../arcade/domain/arcade_mode.dart';
+import '../../progression/application/progression_controller.dart';
+import '../../progression/presentation/progression_stats_strip.dart';
 import '../application/passport_controller.dart';
 import 'widgets/core_stamp_strip.dart';
 import 'widgets/guild_license_card.dart';
@@ -99,9 +101,14 @@ class _PassportScreenState extends ConsumerState<PassportScreen> {
     super.initState();
     // Perk counters live outside Riverpod state: re-read them on entry.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.invalidate(passportControllerProvider);
+      if (!mounted) return;
+      ref.invalidate(passportControllerProvider);
+      ref.read(progressionControllerProvider.notifier).refresh();
     });
   }
+
+  Future<void> _refresh() =>
+      ref.read(progressionControllerProvider.notifier).refresh();
 
   void _play(ArcadeMode mode) => context.push(NextGameButton.routes[mode]!);
 
@@ -121,28 +128,34 @@ class _PassportScreenState extends ConsumerState<PassportScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(t.gutter),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ArcadeHeader(
-                eyebrow: 'Your record',
-                title: 'Guild License',
-                accent: t.dailyDrop,
-              ),
-              const SizedBox(height: 16),
-              card,
-              const SizedBox(height: 16),
-              CoreStampStrip(stamped: stats.stampedModes, onPlay: _play),
-              const SizedBox(height: 16),
-              PassportActions(
-                busy: _busy,
-                enabled: stats.revealed,
-                onSave: _save,
-                onShare: _share,
-              ),
-            ],
+        child: RefreshIndicator(
+          onRefresh: _refresh,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.all(t.gutter),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ArcadeHeader(
+                  eyebrow: 'Your record',
+                  title: 'Guild License',
+                  accent: t.dailyDrop,
+                ),
+                const SizedBox(height: 16),
+                card,
+                const SizedBox(height: 16),
+                const ProgressionStatsStrip(),
+                const SizedBox(height: 16),
+                CoreStampStrip(stamped: stats.stampedModes, onPlay: _play),
+                const SizedBox(height: 16),
+                PassportActions(
+                  busy: _busy,
+                  enabled: stats.revealed,
+                  onSave: _save,
+                  onShare: _share,
+                ),
+              ],
+            ),
           ),
         ),
       ),

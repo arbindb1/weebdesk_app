@@ -168,7 +168,7 @@ class LicenseFront extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          _XpRow(profile: profile, streak: stats.currentStreak),
+          _XpRow(profile: profile, streak: profile.streak),
         ],
       ),
     );

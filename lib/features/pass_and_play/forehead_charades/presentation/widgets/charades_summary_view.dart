@@ -5,6 +5,7 @@ import '../../../../../core/ui/arcade_button.dart';
 import '../../../../../core/ui/arcade_dotted_rule.dart';
 import '../../../../../core/ui/arcade_pill_tag.dart';
 import '../../../../community/presentation/share/share_result_button.dart';
+import '../../../../progression/presentation/match_reward_recorder.dart';
 import '../../application/charades_game_controller.dart';
 import '../../domain/tilt_detector.dart';
 
@@ -30,6 +31,13 @@ class CharadesSummaryView extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(gutter, 0, gutter, 24),
       children: [
+        MatchRewardRecorder(
+          source: 'forehead_charades',
+          won: game.correct > game.passed,
+          score: game.correct,
+          roundsPlayed: game.history.length,
+          metadata: {'correct': game.correct, 'passed': game.passed},
+        ),
         Text(
           '${game.correct} Correct • ${game.passed} Passed',
           textAlign: TextAlign.center,

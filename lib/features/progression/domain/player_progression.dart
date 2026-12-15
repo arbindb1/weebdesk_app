@@ -1,0 +1,165 @@
+import 'package:flutter/foundation.dart';
+
+int _int(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0;
+
+bool _bool(Object? v) => v == true || v == 1 || v == 'true';
+
+/// Accepts a bare object or a Laravel `{"data": {...}}` envelope.
+Map<String, dynamic> _unwrap(Object? body) {
+  final map = Map<String, dynamic>.from(body as Map);
+  final data = map['data'];
+  return data is Map ? Map<String, dynamic>.from(data) : map;
+}
+
+/// The player's server-side XP, level, rank, coins and streak snapshot.
+@immutable
+class PlayerProgression {
+  const PlayerProgression({
+    this.xp = 0,
+    this.level = 1,
+    this.currentLevelXp = 0,
+    this.nextLevelXp = 100,
+    this.progressPercent = 0,
+    this.coins = 0,
+    this.rankTier = 'E',
+    this.eloRating = 0,
+    this.currentStreak = 0,
+    this.longestStreak = 0,
+    this.gamesPlayed = 0,
+    this.gamesWon = 0,
+    this.recentTransactions = const [],
+  });
+
+  factory PlayerProgression.fromJson(Object? body) {
+    final j = _unwrap(body);
+    final tx = j['recent_transactions'];
+    return PlayerProgression(
+      xp: _int(j['xp']),
+      level: _int(j['level']).clamp(1, 1 << 20),
+      currentLevelXp: _int(j['current_level_xp']),
+      nextLevelXp: _int(j['next_level_xp']),
+      progressPercent: j['progress_percent'] is num
+          ? (j['progress_percent'] as num).toDouble()
+          : double.tryParse('${j['progress_percent'] ?? ''}') ?? 0,
+      coins: _int(j['coins']),
+      rankTier: '${j['rank_tier'] ?? 'E'}',
+      eloRating: _int(j['elo_rating']),
+      currentStreak: _int(j['current_streak']),
+      longestStreak: _int(j['longest_streak']),
+      gamesPlayed: _int(j['games_played']),
+      gamesWon: _int(j['games_won']),
+      recentTransactions: tx is List
+          ? [
+              for (final e in tx)
+                if (e is Map) Map<String, dynamic>.from(e),
+            ]
+          : const [],
+    );
+  }
+
+  final int xp;
+  final int level;
+
+  /// XP at which the current level began.
+  final int currentLevelXp;
+
+  /// XP needed to reach the next level.
+  final int nextLevelXp;
+  final double progressPercent;
+  final int coins;
+  final String rankTier;
+  final int eloRating;
+  final int currentStreak;
+  final int longestStreak;
+  final int gamesPlayed;
+  final int gamesWon;
+  final List<Map<String, dynamic>> recentTransactions;
+
+  /// 0..1 through the current level. The server may send 0..1 or 0..100.
+  double get progress {
+    if (progressPercent > 0) {
+      final p = progressPercent > 1 ? progressPercent / 100 : progressPercent;
+      return p.clamp(0.0, 1.0);
+    }
+    final span = nextLevelXp - currentLevelXp;
+    if (span <= 0) return 0;
+    return ((xp - currentLevelXp) / span).clamp(0.0, 1.0);
+  }
+
+  Map<String, dynamic> toJson() => {
+    'xp': xp,
+    'level': level,
+    'current_level_xp': currentLevelXp,
+    'next_level_xp': nextLevelXp,
+    'progress_percent': progressPercent,
+    'coins': coins,
+    'rank_tier': rankTier,
+    'elo_rating': eloRating,
+    'current_streak': currentStreak,
+    'longest_streak': longestStreak,
+    'games_played': gamesPlayed,
+    'games_won': gamesWon,
+    'recent_transactions': recentTransactions,
+  };
+}
+
+/// What one finished match paid out.
+@immutable
+class MatchAward {
+  const MatchAward({
+    this.xp = 0,
+    this.coins = 0,
+    this.streakBonusXp = 0,
+    this.leveledUp = false,
+    this.previousLevel = 1,
+    this.newLevel = 1,
+    this.rankedUp = false,
+    this.newRank = '',
+  });
+
+  factory MatchAward.fromJson(Object? body) {
+    if (body is! Map) return const MatchAward();
+    final j = Map<String, dynamic>.from(body);
+    return MatchAward(
+      xp: _int(j['xp']),
+      coins: _int(j['coins']),
+      streakBonusXp: _int(j['streak_bonus_xp']),
+      leveledUp: _bool(j['leveled_up']),
+      previousLevel: _int(j['previous_level']),
+      newLevel: _int(j['new_level']),
+      rankedUp: _bool(j['ranked_up']),
+      newRank: '${j['new_rank'] ?? ''}',
+    );
+  }
+
+  final int xp;
+  final int coins;
+  final int streakBonusXp;
+  final bool leveledUp;
+  final int previousLevel;
+  final int newLevel;
+  final bool rankedUp;
+  final String newRank;
+}
+
+@immutable
+class RecordMatchResult {
+  const RecordMatchResult({
+    required this.duplicate,
+    required this.awarded,
+    required this.progression,
+  });
+
+  factory RecordMatchResult.fromJson(Object? body) {
+    final j = _unwrap(body);
+    return RecordMatchResult(
+      duplicate: _bool(j['duplicate']),
+      awarded: MatchAward.fromJson(j['awarded']),
+      progression: PlayerProgression.fromJson(j['progression'] ?? const {}),
+    );
+  }
+
+  final bool duplicate;
+  final MatchAward awarded;
+  final PlayerProgression progression;
+}

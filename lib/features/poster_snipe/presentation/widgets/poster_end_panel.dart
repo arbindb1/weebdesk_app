@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/ui/arcade_button.dart';
+import '../../../progression/presentation/match_reward_recorder.dart';
 import '../../domain/poster_puzzle.dart';
 import 'blurred_poster.dart';
 import 'poster_verdict.dart';
@@ -19,7 +20,11 @@ class PosterEndPanel extends StatelessWidget {
     this.answerTitle,
     this.onReplay,
     this.extra,
+    this.rewardKey,
   });
+
+  /// Stable idempotency key for a result that can be reopened (the daily).
+  final String? rewardKey;
 
   final PosterPuzzle puzzle;
   final bool won;
@@ -54,6 +59,14 @@ class PosterEndPanel extends StatelessWidget {
       children: [
         PosterVerdict(won: won, guessCount: guessCount),
         const SizedBox(height: 10),
+        // Near the top so the lazy list builds (and records) it immediately.
+        MatchRewardRecorder(
+          source: 'poster_snipe',
+          won: won,
+          score: won ? kPosterAttempts - guessCount + 1 : 0,
+          idempotencyKey: rewardKey,
+          metadata: {'guesses': guessCount, 'puzzle_id': puzzle.id},
+        ),
         if (answerTitle != null) ...[
           Text(
             answerTitle!,

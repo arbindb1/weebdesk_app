@@ -30,6 +30,7 @@ class PosterResultView extends StatelessWidget {
       guessCount: result.guessCount,
       answerTitle: answerTitle,
       footer: 'Daily streak ${result.streak} · Best ${result.bestStreak}',
+      rewardKey: 'poster_snipe_daily_${result.dateKey}',
       onNext: onNext,
       onReplay: onReplay,
       extra: PosterShareSection(result: result),

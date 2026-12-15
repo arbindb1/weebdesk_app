@@ -6,6 +6,7 @@ import '../../../../core/ui/arcade_button.dart';
 import '../../../../core/ui/arcade_sheet.dart';
 import '../../../community/domain/share_post_type.dart';
 import '../../../community/presentation/share/share_to_community_sheet.dart';
+import '../../../progression/application/progression_controller.dart';
 import '../../application/guild_archetype_controller.dart';
 import '../../domain/guild_profile.dart';
 import '../../domain/passport_stats.dart';
@@ -57,7 +58,7 @@ class _GuildLicenseCardState extends ConsumerState<GuildLicenseCard> {
     'archetype': p.archetype,
     'level': p.level,
     'xp_pct': (p.xpProgress * 100).round(),
-    'streak': widget.stats.currentStreak,
+    'streak': p.streak,
     'twin': widget.stats.twin.name,
     'grade': widget.stats.grade.label,
     'stamps': widget.stats.stampCount,
@@ -78,7 +79,11 @@ class _GuildLicenseCardState extends ConsumerState<GuildLicenseCard> {
   Widget build(BuildContext context) {
     final accent = context.arcade.dailyDrop;
     final chosen = ref.watch(guildArchetypeProvider);
-    final profile = GuildProfile.from(widget.stats, archetype: chosen);
+    final profile = GuildProfile.from(
+      widget.stats,
+      archetype: chosen,
+      progression: ref.watch(progressionControllerProvider),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -13,6 +13,7 @@ import '../../../core/storage/arcade_state/arcade_state_controller.dart';
 import '../../../core/storage/seen_questions_store.dart';
 import '../../../core/ui/mascot_avatar.dart';
 import '../../arcade/domain/arcade_mode.dart';
+import '../../progression/presentation/match_reward_recorder.dart';
 import '../data/would_you_rather_repository.dart';
 import '../domain/dilemma.dart';
 import 'widgets/wyr_chrome.dart';
@@ -40,6 +41,10 @@ class _WouldYouRatherScreenState extends ConsumerState<WouldYouRatherScreen> {
   Dilemma? _result;
   bool _sharing = false;
   bool _stamped = false;
+
+  /// Settled votes this visit; every [_votesPerReward]th pays out.
+  int _votes = 0;
+  static const int _votesPerReward = 5;
 
   @override
   void dispose() {
@@ -69,7 +74,10 @@ class _WouldYouRatherScreenState extends ConsumerState<WouldYouRatherScreen> {
               .vote(dilemma, choice);
     if (!mounted) return;
     final result = dilemma.withPercentA(percentA);
-    setState(() => _result = result);
+    setState(() {
+      _result = result;
+      _votes++;
+    });
     final agree = result.agreement(choice);
     if (agree < 35) {
       sfx.play(ArcadeSound.redFlag);
@@ -218,6 +226,16 @@ class _WouldYouRatherScreenState extends ConsumerState<WouldYouRatherScreen> {
               onShare: () => _share(shown, choice),
               sharing: _sharing,
             ),
+          if (result != null && _votes % _votesPerReward == 0) ...[
+            const SizedBox(height: 12),
+            MatchRewardRecorder(
+              key: ValueKey('wyr-reward-$_votes'),
+              source: 'would_you_rather',
+              won: true,
+              score: _votesPerReward,
+              roundsPlayed: _votesPerReward,
+            ),
+          ],
         ],
       ),
     );
