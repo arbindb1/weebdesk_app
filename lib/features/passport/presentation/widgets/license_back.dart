@@ -3,16 +3,23 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../arcade/domain/arcade_mode.dart';
 import '../../../arcade/presentation/arcade_mode_style.dart';
+import '../../domain/guild_card_tier_theme.dart';
 import '../../domain/guild_profile.dart';
 import '../../domain/passport_stats.dart';
 import 'license_front.dart';
 
 /// Back: playstyle bars, achievement stamps and the recent highlight.
 class LicenseBack extends StatelessWidget {
-  const LicenseBack({super.key, required this.stats, required this.profile});
+  const LicenseBack({
+    super.key,
+    required this.stats,
+    required this.profile,
+    this.theme,
+  });
 
   final PassportStats stats;
   final GuildProfile profile;
+  final GuildCardTierTheme? theme;
 
   static List<GuildAchievement> achievements(PassportStats stats) => [
     for (final mode in ArcadeMode.core)
@@ -43,6 +50,7 @@ class LicenseBack extends StatelessWidget {
     final text = context.arcadeText;
 
     return LicenseFace(
+      theme: theme,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

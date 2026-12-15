@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/ui/mascot_avatar.dart';
+import '../../domain/guild_card_tier_theme.dart';
 import '../../domain/guild_profile.dart';
 import '../../domain/passport_stats.dart';
 import 'grade_badge.dart';
@@ -10,27 +11,50 @@ import 'twin_photo.dart';
 
 /// Shared surface for both license faces.
 class LicenseFace extends StatelessWidget {
-  const LicenseFace({super.key, required this.child});
+  const LicenseFace({super.key, required this.child, this.theme});
 
   final Widget child;
+  final GuildCardTierTheme? theme;
 
   @override
   Widget build(BuildContext context) {
     final t = context.arcade;
-    return Container(
+    final tier = theme;
+    final tierGlow = tier?.rimGlow;
+    Widget face = Container(
       height: LicenseFace.height,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: t.ink, width: t.borderWidth + 1),
+        border: Border.all(
+          color: tier?.borderColor ?? t.ink,
+          width: t.borderWidth + 1,
+        ),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [t.surface, t.dailyDrop.withValues(alpha: 0.55)],
+          colors:
+              tier?.faceColors ??
+              [t.surface, t.dailyDrop.withValues(alpha: 0.55)],
         ),
+        boxShadow: [
+          if (tierGlow != null)
+            BoxShadow(color: tierGlow.withValues(alpha: 0.7), blurRadius: 14),
+        ],
       ),
       child: child,
     );
+    if (tier != null && tier.doubleBorder && tierGlow != null) {
+      face = Container(
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(19),
+          border: Border.all(color: tierGlow, width: 2),
+        ),
+        child: face,
+      );
+    }
+    return face;
   }
 
   static const double height = 440;
@@ -43,11 +67,13 @@ class LicenseFront extends StatelessWidget {
     required this.stats,
     required this.profile,
     required this.onEditArchetype,
+    this.theme,
   });
 
   final PassportStats stats;
   final GuildProfile profile;
   final VoidCallback onEditArchetype;
+  final GuildCardTierTheme? theme;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +82,7 @@ class LicenseFront extends StatelessWidget {
     final twin = stats.twin;
 
     return LicenseFace(
+      theme: theme,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -115,7 +142,8 @@ class LicenseFront extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  profile.rank.label.toUpperCase(),
+                                  '${theme?.crown == true ? '👑 ' : ''}'
+                                  '${profile.rank.label.toUpperCase()}',
                                   maxLines: 1,
                                   style: text.titleMedium,
                                 ),
