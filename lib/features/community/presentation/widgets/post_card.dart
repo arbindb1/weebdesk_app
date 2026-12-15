@@ -8,6 +8,7 @@ import '../../../../core/ui/arcade_tile.dart';
 import '../../application/post_store.dart';
 import '../../domain/tier_list_post.dart';
 import '../community_actions.dart';
+import 'shared_post_cards.dart';
 import 'upvote_button.dart';
 
 class PostCard extends ConsumerWidget {
@@ -62,6 +63,13 @@ class PostCard extends ConsumerWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: text.bodySmall,
+                    ),
+                  ],
+                  if (post.postType != null) ...[
+                    const SizedBox(height: 8),
+                    SharedPostCard(
+                      type: post.postType!,
+                      metadata: post.metadata,
                     ),
                   ],
                   const SizedBox(height: 8),

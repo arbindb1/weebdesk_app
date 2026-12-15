@@ -6,6 +6,7 @@ import '../../../../../core/ui/arcade_dotted_rule.dart';
 import '../../../../../core/ui/arcade_pill_tag.dart';
 import '../../../../../core/ui/arcade_section_title.dart';
 import '../../../../../core/ui/arcade_tile.dart';
+import '../../../../community/presentation/share/share_result_button.dart';
 import '../../application/weeb_feud_controller.dart';
 import '../../application/weeb_feud_state.dart';
 
@@ -101,6 +102,19 @@ class FeudSummaryView extends StatelessWidget {
                 ],
               ],
             ),
+          ),
+          ShareResultButton(
+            game: 'Weeb Feud',
+            headline: winner == null
+                ? 'Ended in a draw'
+                : '${game.teamName(winner)} won',
+            detail:
+                '${game.teamName(0)} ${game.score(0)} - '
+                '${game.score(1)} ${game.teamName(1)}',
+            accent: accent,
+            defaultCaption: winner == null
+                ? 'Weeb Feud ended in a draw. Rivalry unresolved.'
+                : '${game.teamName(winner)} just won Weeb Feud!',
           ),
           ArcadeButton(
             key: const Key('feud-rematch'),

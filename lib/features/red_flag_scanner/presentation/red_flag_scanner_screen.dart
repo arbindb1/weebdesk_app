@@ -8,6 +8,7 @@ import '../../../core/ui/arcade_screen_header.dart';
 import '../application/red_flag_controller.dart';
 import 'widgets/picker_view.dart';
 import 'widgets/result_view.dart';
+import 'widgets/scanning_overlay.dart';
 
 class RedFlagScannerScreen extends ConsumerWidget {
   const RedFlagScannerScreen({super.key});
@@ -50,7 +51,18 @@ class RedFlagScannerScreen extends ConsumerWidget {
                 ),
               Expanded(
                 child: result == null
-                    ? PickerView(state: state, controller: controller)
+                    ? Stack(
+                        children: [
+                          Positioned.fill(
+                            child: PickerView(
+                              state: state,
+                              controller: controller,
+                            ),
+                          ),
+                          if (state.scanning)
+                            const Positioned.fill(child: ScanningOverlay()),
+                        ],
+                      )
                     : ResultView(
                         result: result,
                         archetype: state.archetype!,

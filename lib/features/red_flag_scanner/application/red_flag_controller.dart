@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_error.dart';
@@ -12,6 +13,9 @@ import 'scanner_state.dart';
 /// Pick five characters, then scan them.
 class RedFlagController extends AutoDisposeNotifier<ScannerState> {
   static const Duration debounce = Duration(milliseconds: 350);
+
+  /// The dramatic "Scanning..." beat: the result never lands sooner.
+  static const Duration scanReveal = Duration(milliseconds: 1200);
 
   Timer? _debounce;
 
@@ -82,13 +86,16 @@ class RedFlagController extends AutoDisposeNotifier<ScannerState> {
   }
 
   Future<void> scan() async {
-    if (state.scanning || !state.isFull) return;
+    if (state.scanning || !state.canScan) return;
     state = state.copyWith(scanning: true, scanError: () => null);
+    unawaited(HapticFeedback.mediumImpact());
     try {
-      final result = await _repository.scan([
-        for (final c in state.picks) c.id,
-      ]);
+      final (result, _) = await (
+        _repository.scan([for (final c in state.picks) c.id]),
+        Future<void>.delayed(scanReveal),
+      ).wait;
       if (_disposed) return;
+      unawaited(HapticFeedback.mediumImpact());
       state = state.copyWith(scanning: false, result: result);
       unawaited(
         ref

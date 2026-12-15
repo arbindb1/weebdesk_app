@@ -4,6 +4,7 @@ import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/sharing/share_card_frame.dart';
 import '../../../../core/ui/arcade_button.dart';
 import '../../../blind_rank/presentation/widgets/card_export_buttons.dart';
+import '../../../community/presentation/share/share_result_button.dart';
 import '../../domain/poster_snipe_result.dart';
 import 'poster_share_card.dart';
 
@@ -28,6 +29,21 @@ class _PosterShareSectionState extends State<PosterShareSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ShareResultButton(
+          game: 'Poster Snipe',
+          headline: widget.result.won
+              ? 'Sniped it in ${widget.result.guessCount}/6'
+              : 'The poster got away (X/6)',
+          detail:
+              'Puzzle #${widget.result.puzzleNumber} · '
+              'daily streak ${widget.result.streak}',
+          accent: t.posterSnipe,
+          defaultCaption: widget.result.won
+              ? 'Just sniped this in ${widget.result.guessCount} '
+                    '${widget.result.guessCount == 1 ? 'guess' : 'guesses'}!'
+              : 'This poster beat me. Rematch tomorrow.',
+        ),
+        const SizedBox(height: 12),
         ArcadeButton(
           key: const Key('poster-share-toggle'),
           label: _open ? 'Hide share card' : 'Share card',

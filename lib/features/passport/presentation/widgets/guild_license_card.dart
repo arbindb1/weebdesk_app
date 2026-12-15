@@ -1,94 +1,117 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
-import '../../../../core/ui/arcade_tile.dart';
-import '../../../../core/ui/mascot_avatar.dart';
+import '../../../../core/ui/arcade_button.dart';
+import '../../../../core/ui/arcade_sheet.dart';
+import '../../../community/domain/share_post_type.dart';
+import '../../../community/presentation/share/share_to_community_sheet.dart';
+import '../../application/guild_archetype_controller.dart';
+import '../../domain/guild_profile.dart';
 import '../../domain/passport_stats.dart';
-import 'grade_badge.dart';
-import 'perk_bars.dart';
-import 'twin_photo.dart';
+import 'license_back.dart';
+import 'license_front.dart';
+import 'tilt_flip_card.dart';
 
-/// Unlocked on-screen license: twin photo, name, grade, roast, perk bars.
-class GuildLicenseCard extends StatelessWidget {
+/// Unlocked, collectible Adventurer Guild ID: tilts, shimmers and flips.
+/// Flip with the button or a double-tap; share it right underneath.
+class GuildLicenseCard extends ConsumerStatefulWidget {
   const GuildLicenseCard({super.key, required this.stats});
 
   final PassportStats stats;
 
   @override
-  Widget build(BuildContext context) {
-    final t = context.arcade;
-    final text = context.arcadeText;
-    final twin = stats.twin;
+  ConsumerState<GuildLicenseCard> createState() => _GuildLicenseCardState();
+}
 
-    return ArcadeTile(
-      key: const Key('guild-license-card'),
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+class _GuildLicenseCardState extends ConsumerState<GuildLicenseCard> {
+  bool _flipped = false;
+
+  void _flip() => setState(() => _flipped = !_flipped);
+
+  Future<void> _pickArchetype() async {
+    final picked = await showArcadeSheet<String>(
+      context,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'ANIME GUILD LICENSE',
-                    style: text.titleLarge!.copyWith(letterSpacing: 1),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              const MascotAvatar(mood: MascotMood.celebrate, size: 40),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TwinPhoto(twin: twin, width: 96, height: 128),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'YOU PLAY LIKE:',
-                      style: text.labelSmall!.copyWith(letterSpacing: 1.2),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      twin.name.toUpperCase(),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.titleLarge,
-                    ),
-                    Text(
-                      twin.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall,
-                    ),
-                    const SizedBox(height: 8),
-                    GradeBadge(grade: stats.grade),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${stats.displayName}  #${stats.guestCode}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.labelSmall!.tabular,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(twin.roast, style: text.bodySmall!.copyWith(color: t.ink)),
-          const SizedBox(height: 12),
-          PerkBars(perks: stats.perks),
+          Text('YOUR ARCHETYPE', style: context.arcadeText.titleLarge),
+          const SizedBox(height: 8),
+          for (final title in GuildProfile.archetypes)
+            ListTile(
+              title: Text(title),
+              onTap: () => Navigator.of(context).pop(title),
+            ),
         ],
       ),
+    );
+    if (picked != null) {
+      await ref.read(guildArchetypeProvider.notifier).choose(picked);
+    }
+  }
+
+  Map<String, dynamic> _metadata(GuildProfile p) => {
+    'display_name': widget.stats.displayName,
+    'rank': p.rank.letter,
+    'rank_label': p.rank.label,
+    'archetype': p.archetype,
+    'level': p.level,
+    'xp_pct': (p.xpProgress * 100).round(),
+    'streak': widget.stats.currentStreak,
+    'twin': widget.stats.twin.name,
+    'grade': widget.stats.grade.label,
+    'stamps': widget.stats.stampCount,
+    'stamp_total': widget.stats.stampTotal,
+  };
+
+  void _share(GuildProfile p) => showShareToCommunitySheet(
+    context,
+    postType: SharePostType.guildLicense,
+    title: '${p.rank.label} · ${p.archetype}',
+    defaultCaption:
+        'Just got my ${p.rank.label} Guild License. '
+        'Beat that.',
+    metadata: _metadata(p),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.arcade.dailyDrop;
+    final chosen = ref.watch(guildArchetypeProvider);
+    final profile = GuildProfile.from(widget.stats, archetype: chosen);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TiltFlipCard(
+          key: const Key('guild-license-card'),
+          flipped: _flipped,
+          onDoubleTap: _flip,
+          front: LicenseFront(
+            stats: widget.stats,
+            profile: profile,
+            onEditArchetype: _pickArchetype,
+          ),
+          back: LicenseBack(stats: widget.stats, profile: profile),
+        ),
+        const SizedBox(height: 14),
+        ArcadeButton(
+          key: const Key('guild-flip-button'),
+          label: _flipped ? 'Flip to Front' : 'Flip Card',
+          icon: Icons.flip_rounded,
+          accent: accent,
+          variant: ArcadeButtonVariant.outline,
+          onPressed: _flip,
+        ),
+        const SizedBox(height: 10),
+        ArcadeButton(
+          key: const Key('guild-share-community'),
+          label: 'Share License to Community',
+          icon: Icons.groups_rounded,
+          accent: accent,
+          onPressed: () => _share(profile),
+        ),
+      ],
     );
   }
 }

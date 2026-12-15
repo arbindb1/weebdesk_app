@@ -5,6 +5,7 @@ import '../../../core/network/dio_client.dart';
 import '../../../core/network/json.dart';
 import '../domain/comment.dart';
 import '../domain/feed_sort.dart';
+import '../domain/share_post_type.dart';
 import '../domain/tier_list_post.dart';
 import '../domain/vote_result.dart';
 
@@ -34,6 +35,28 @@ class CommunityRepository {
       posts: dataList(response.data).map(TierListPost.fromJson).toList(),
       hasMore: page < jsonInt(meta?['last_page']),
     );
+  }
+
+  /// Publishes a result card (game, license or scan) to the feed.
+  Future<TierListPost> createSharePost({
+    required SharePostType type,
+    required String title,
+    required String caption,
+    required Json metadata,
+  }) async {
+    final response = await _dio.post<Json>(
+      _lists,
+      data: {
+        'title': title,
+        'description': caption,
+        'content': caption,
+        'caption': caption,
+        'post_type': type.apiValue,
+        'metadata': metadata,
+        'items': const <Object>[],
+      },
+    );
+    return TierListPost.fromJson(dataObject(response.data));
   }
 
   Future<TierListPost> fetchTierList(int id) async {

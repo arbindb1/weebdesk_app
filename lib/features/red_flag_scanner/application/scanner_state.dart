@@ -19,6 +19,9 @@ class ScannerState {
 
   static const int slots = 5;
 
+  /// A scan needs at least this many picks.
+  static const int minPicks = 3;
+
   final List<ScanCharacter> picks;
 
   /// Every character fetched so far, by id.
@@ -31,6 +34,7 @@ class ScannerState {
   final ScanResult? result;
 
   bool get isFull => picks.length >= slots;
+  bool get canScan => picks.length >= minPicks;
 
   bool isPicked(int id) => picks.any((c) => c.id == id);
 

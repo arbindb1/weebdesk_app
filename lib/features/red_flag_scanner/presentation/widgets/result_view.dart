@@ -6,16 +6,19 @@ import '../../../../core/storage/arcade_state/arcade_state_controller.dart';
 import '../../../../core/ui/arcade_button.dart';
 import '../../../../core/ui/next_game_button.dart';
 import '../../../arcade/domain/arcade_mode.dart';
+import '../../../community/domain/share_post_type.dart';
+import '../../../community/presentation/share/share_to_community_sheet.dart';
 import '../../domain/red_flag_archetype.dart';
+import '../../domain/red_flag_receipt.dart';
 import '../../domain/scan_result.dart';
 import 'passport_unlock_banner.dart';
+import 'receipt_card.dart';
 import 'red_flag_card.dart';
 import 'red_flag_card_preview.dart';
-import 'red_flag_verdict.dart';
 import 'result_actions.dart';
 
-/// The diagnosis, then Scan Again + Next Game directly above the share card,
-/// with Save and Share under it.
+/// The receipt, then Scan Again + Share to Community, with the image card
+/// (Save / Share) underneath.
 class ResultView extends ConsumerWidget {
   const ResultView({
     super.key,
@@ -34,6 +37,7 @@ class ResultView extends ConsumerWidget {
     final unlocked = ref.watch(
       arcadeStateControllerProvider.select((s) => s.passport.unlocked),
     );
+    final receipt = RedFlagReceipt.from(result);
     final card = RedFlagCard(result: result, archetype: archetype);
 
     return ListView(
@@ -44,7 +48,7 @@ class ResultView extends ConsumerWidget {
           const PassportUnlockBanner(),
           const SizedBox(height: 16),
         ],
-        RedFlagVerdict(result: result, archetype: archetype),
+        ReceiptCard(result: result, receipt: receipt),
         const SizedBox(height: 16),
         ArcadeButton(
           key: const Key('red-flag-restart'),
@@ -52,6 +56,22 @@ class ResultView extends ConsumerWidget {
           icon: Icons.refresh_rounded,
           accent: t.redFlag,
           onPressed: onRestart,
+        ),
+        const SizedBox(height: 12),
+        ArcadeButton(
+          key: const Key('red-flag-community'),
+          label: 'Share to Community',
+          icon: Icons.groups_rounded,
+          accent: t.redFlag,
+          variant: ArcadeButtonVariant.outline,
+          onPressed: () => showShareToCommunitySheet(
+            context,
+            postType: SharePostType.redFlagReport,
+            title: 'Red Flag Receipt: ${receipt.score}%',
+            defaultCaption:
+                'My Red Flag score is ${receipt.score}%... send help',
+            metadata: receipt.toMetadata(result),
+          ),
         ),
         const SizedBox(height: 12),
         NextGameButton(current: ArcadeMode.redFlagScanner, accent: t.redFlag),

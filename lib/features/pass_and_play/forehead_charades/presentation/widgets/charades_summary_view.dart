@@ -4,6 +4,7 @@ import '../../../../../app/theme/arcade_theme.dart';
 import '../../../../../core/ui/arcade_button.dart';
 import '../../../../../core/ui/arcade_dotted_rule.dart';
 import '../../../../../core/ui/arcade_pill_tag.dart';
+import '../../../../community/presentation/share/share_result_button.dart';
 import '../../application/charades_game_controller.dart';
 import '../../domain/tilt_detector.dart';
 
@@ -39,6 +40,13 @@ class CharadesSummaryView extends StatelessWidget {
           const Center(child: ArcadePillTag('Offline deck')),
         ],
         const SizedBox(height: 16),
+        ShareResultButton(
+          game: 'Forehead Charades',
+          headline: '${game.correct} correct, ${game.passed} passed',
+          accent: accent,
+          defaultCaption: 'Got ${game.correct} anime right in one round!',
+        ),
+        const SizedBox(height: 10),
         ArcadeButton(
           key: const Key('charades-again'),
           label: 'Play Again',

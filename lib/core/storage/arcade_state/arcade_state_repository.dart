@@ -25,6 +25,7 @@ class ArcadeStateRepository {
   static const String backupKey = 'arcade_state_corrupt_backup';
   static const String legacyStreakKey = 'current';
   static const String sfxMutedKey = 'sfx_muted';
+  static const String guildArchetypeKey = 'guild_archetype';
   static const String redFlagPercentKey = 'playstyle_red_flag_percent';
   static const String blindRankPlaysKey = 'playstyle_blind_rank_plays';
   static const String blindRankBoldKey = 'playstyle_blind_rank_bold_locks';
@@ -90,6 +91,12 @@ class ArcadeStateRepository {
   bool get sfxMuted => _box.get(sfxMutedKey) == 'true';
 
   Future<void> setSfxMuted(bool value) => _box.put(sfxMutedKey, '$value');
+
+  /// The Guild License title the player picked, or null for the default.
+  String? get guildArchetype => _box.get(guildArchetypeKey);
+
+  Future<void> setGuildArchetype(String title) =>
+      _box.put(guildArchetypeKey, title);
 
   // Playstyle signals for perks: lightweight counters kept outside the
   // versioned progress JSON, like [sfxMuted].

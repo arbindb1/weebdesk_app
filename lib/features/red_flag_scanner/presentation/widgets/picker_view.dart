@@ -19,7 +19,7 @@ class PickerView extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.arcade;
     final side = EdgeInsets.symmetric(horizontal: t.gutter);
-    final missing = ScannerState.slots - state.picks.length;
+    final missing = ScannerState.minPicks - state.picks.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -54,7 +54,7 @@ class PickerView extends StatelessWidget {
             icon: Icons.radar,
             accent: t.redFlag,
             loading: state.scanning,
-            onPressed: state.isFull ? controller.scan : null,
+            onPressed: state.canScan ? controller.scan : null,
           ),
         ),
       ],

@@ -16,6 +16,7 @@ import '../domain/tier_list_post.dart';
 import 'community_actions.dart';
 import 'widgets/comment_composer.dart';
 import 'widgets/comment_tile.dart';
+import 'widgets/shared_post_cards.dart';
 import 'widgets/tier_board.dart';
 import 'widgets/upvote_button.dart';
 
@@ -175,13 +176,14 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
               accent: t.tierList,
               actions: [
                 if (post != null && post.authorId == userId) ...[
-                  ArcadeIconTile(
-                    key: const Key('post-edit-button'),
-                    icon: Icons.edit_outlined,
-                    label: 'Edit tier list',
-                    accent: t.tierList,
-                    onTap: () => _editPost(post),
-                  ),
+                  if (post.postType == null)
+                    ArcadeIconTile(
+                      key: const Key('post-edit-button'),
+                      icon: Icons.edit_outlined,
+                      label: 'Edit tier list',
+                      accent: t.tierList,
+                      onTap: () => _editPost(post),
+                    ),
                   ArcadeIconTile(
                     key: const Key('post-delete-button'),
                     icon: Icons.delete_outline,
@@ -241,7 +243,10 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         Text(post.description!),
       ],
       const SizedBox(height: 12),
-      TierBoard(entries: post.items),
+      if (post.postType != null)
+        SharedPostCard(type: post.postType!, metadata: post.metadata)
+      else
+        TierBoard(entries: post.items),
       const SizedBox(height: 12),
       Row(
         children: [

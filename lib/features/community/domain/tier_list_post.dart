@@ -1,5 +1,6 @@
 import '../../../core/network/json.dart';
 import '../../tier_list/domain/tier_entry.dart';
+import 'share_post_type.dart';
 
 /// A published tier list: the Community feed's post type.
 class TierListPost {
@@ -15,6 +16,8 @@ class TierListPost {
     required this.author,
     required this.createdAt,
     this.myVote,
+    this.postType,
+    this.metadata = const {},
   });
 
   factory TierListPost.fromJson(Json json) {
@@ -33,6 +36,10 @@ class TierListPost {
       authorId: jsonInt(user?['id']),
       author: user?['name'] as String? ?? 'unknown',
       createdAt: jsonDate(json['created_at']),
+      postType: SharePostType.fromApi(json['post_type']),
+      metadata: json['metadata'] is Map
+          ? Json.from(json['metadata'] as Map)
+          : const {},
     );
   }
 
@@ -46,6 +53,10 @@ class TierListPost {
   final int authorId;
   final String author;
   final DateTime createdAt;
+
+  /// Set for posts shared from a game, license or scan; null for tier lists.
+  final SharePostType? postType;
+  final Json metadata;
 
   /// 1, -1 or null. The API never returns this on reads, so it only reflects
   /// votes cast in this app session.
@@ -76,6 +87,8 @@ class TierListPost {
       author: author,
       createdAt: createdAt,
       myVote: vote,
+      postType: postType,
+      metadata: metadata,
     );
   }
 }
