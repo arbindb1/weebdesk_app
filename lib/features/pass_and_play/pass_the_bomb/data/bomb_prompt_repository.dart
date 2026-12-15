@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/network/json.dart';
+import '../../../../core/storage/seen_questions_store.dart';
 import '../domain/bomb_prompt.dart';
 import '../domain/bomb_settings.dart';
 import 'bomb_fallback_prompts.dart';
@@ -18,9 +19,10 @@ class BombPromptLoad {
 }
 
 class BombPromptRepository {
-  const BombPromptRepository(this._dio);
+  const BombPromptRepository(this._dio, [this._seen = const SeenQuestionsStore()]);
 
   final Dio _dio;
+  final SeenQuestionsStore _seen;
 
   static const String path = '/api/v1/pass-and-play/bomb/prompts';
   static const int count = 40;
@@ -34,20 +36,26 @@ class BombPromptRepository {
     BombDifficulty difficulty,
   ) async {
     try {
-      final response = await _dio
-          .get<Object?>(
-            path,
-            queryParameters: {
-              'category': category.value,
-              'difficulty': difficulty.value,
-              'count': count,
-            },
-          )
-          .timeout(patience);
-      // Envelope is {data: [...], meta: {...}}; the game only needs `data`.
-      final prompts = [
-        for (final row in dataList(response.data)) BombPrompt.fromJson(row),
-      ];
+      final prompts = await _seen.fetchUnseen<BombPrompt>(
+        SeenQuestionsStore.bomb,
+        (exclude) async {
+          final response = await _dio
+              .get<Object?>(
+                path,
+                queryParameters: {
+                  'category': category.value,
+                  'difficulty': difficulty.value,
+                  'count': count,
+                  'exclude_ids': ?exclude,
+                },
+              )
+              .timeout(patience);
+          // Envelope is {data: [...], meta: {...}}; the game only needs `data`.
+          return [
+            for (final row in dataList(response.data)) BombPrompt.fromJson(row),
+          ];
+        },
+      );
       if (prompts.isNotEmpty) return BombPromptLoad(prompts);
     } catch (error) {
       debugPrint('Bomb prompts unavailable: $error');
@@ -60,5 +68,8 @@ class BombPromptRepository {
 }
 
 final bombPromptRepositoryProvider = Provider<BombPromptRepository>(
-  (ref) => BombPromptRepository(ref.watch(dioClientProvider)),
+  (ref) => BombPromptRepository(
+    ref.watch(dioClientProvider),
+    ref.watch(seenQuestionsStoreProvider),
+  ),
 );

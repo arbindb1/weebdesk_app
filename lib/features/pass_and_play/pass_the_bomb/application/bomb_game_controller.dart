@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/seen_questions_store.dart';
 import '../data/bomb_prompt_repository.dart';
 import '../domain/bomb_deck.dart';
 import '../domain/bomb_prompt.dart';
@@ -120,6 +121,16 @@ class BombGameController extends AutoDisposeNotifier<BombGameState> {
     _openRound(1);
   }
 
+  BombPrompt _nextPrompt() {
+    final prompt = _deck!.next();
+    if (!state.offline) {
+      ref
+          .read(seenQuestionsStoreProvider)
+          .record(SeenQuestionsStore.bomb, prompt.id);
+    }
+    return prompt;
+  }
+
   void pass() {
     if (state.phase != BombPhase.round) return;
     state = state.copyWith(passes: state.passes + 1);
@@ -128,7 +139,7 @@ class BombGameController extends AutoDisposeNotifier<BombGameState> {
   /// Swaps a stale prompt; the fuse keeps burning.
   void newPrompt() {
     if (state.phase != BombPhase.round) return;
-    state = state.copyWith(prompt: _deck!.next());
+    state = state.copyWith(prompt: _nextPrompt());
   }
 
   void explode() {
@@ -150,7 +161,7 @@ class BombGameController extends AutoDisposeNotifier<BombGameState> {
       round: round,
       serial: state.serial + 1,
       passes: 0,
-      prompt: _deck!.next(),
+      prompt: _nextPrompt(),
     );
   }
 }

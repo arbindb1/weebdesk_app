@@ -57,8 +57,8 @@ class Dilemma {
     optionB: json['option_b'] as String,
     percentA: (json['percent_a'] as num).round().clamp(0, 100),
     category: DilemmaCategory.tryParse(json['category']),
-    imageA: json['image_a_url'] as String?,
-    imageB: json['image_b_url'] as String?,
+    imageA: (json['image_a_url'] ?? json['option_a_image_url']) as String?,
+    imageB: (json['image_b_url'] ?? json['option_b_image_url']) as String?,
   );
 
   final int id;

@@ -29,7 +29,6 @@ class NextGameButton extends StatelessWidget {
     ArcadeMode.redFlagScanner: '/arcade/red-flag-scanner',
     ArcadeMode.blindRank: '/arcade/blind-rank',
     ArcadeMode.guildGatekeeper: '/arcade/gatekeeper',
-    ArcadeMode.truckKunSurvival: '/arcade/truck-kun',
     ArcadeMode.animeImposter: '/arcade/imposter',
     ArcadeMode.animeGuessWho: '/arcade/guess-who',
   };

@@ -9,6 +9,7 @@ import 'package:just_audio/just_audio.dart';
 import '../../../core/audio/arcade_sfx_service.dart';
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
 import '../../arcade/domain/arcade_mode.dart';
+import '../../../core/storage/seen_questions_store.dart';
 import '../data/blitz_repository.dart';
 import 'blitz_state.dart';
 
@@ -101,6 +102,9 @@ class BlitzController extends AutoDisposeNotifier<BlitzState> {
   void _startQuestion() {
     final q = state.current;
     if (q == null) return _finish(BlitzEnd.cleared);
+    if (!state.isOffline) {
+      ref.read(seenQuestionsStoreProvider).record(SeenQuestionsStore.blitz, q.id);
+    }
     state = state.copyWith(
       phase: BlitzPhase.playing,
       remaining: BlitzState.totalTime,

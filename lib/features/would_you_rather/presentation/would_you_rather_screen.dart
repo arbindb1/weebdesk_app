@@ -10,6 +10,7 @@ import '../../../core/audio/arcade_sfx_service.dart';
 import '../../../core/sharing/image_sharer.dart';
 import '../../../core/sharing/share_card_renderer.dart';
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
+import '../../../core/storage/seen_questions_store.dart';
 import '../../../core/ui/mascot_avatar.dart';
 import '../../arcade/domain/arcade_mode.dart';
 import '../data/would_you_rather_repository.dart';
@@ -56,6 +57,11 @@ class _WouldYouRatherScreenState extends ConsumerState<WouldYouRatherScreen> {
     final sfx = ref.read(arcadeSfxServiceProvider)..play(ArcadeSound.tap);
     setState(() => _choice = choice);
     _stampPassport();
+    if (!deck.isMock) {
+      ref
+          .read(seenQuestionsStoreProvider)
+          .record(SeenQuestionsStore.wouldYouRather, dilemma.id);
+    }
     final percentA = deck.isMock
         ? dilemma.percentA
         : await ref
@@ -181,6 +187,7 @@ class _WouldYouRatherScreenState extends ConsumerState<WouldYouRatherScreen> {
           const SizedBox(height: 16),
           WyrOptionCard(
             text: dilemma.optionA,
+            imageUrl: dilemma.imageA,
             color: t.redFlag,
             percent: result?.percentA,
             isPicked: choice == DilemmaChoice.a,
@@ -194,6 +201,7 @@ class _WouldYouRatherScreenState extends ConsumerState<WouldYouRatherScreen> {
           ),
           WyrOptionCard(
             text: dilemma.optionB,
+            imageUrl: dilemma.imageB,
             color: t.malClash,
             percent: result?.percentB,
             isPicked: choice == DilemmaChoice.b,

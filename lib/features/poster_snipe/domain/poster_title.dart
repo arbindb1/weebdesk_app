@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../core/network/json.dart';
+import '../../../core/ui/dual_anime_title.dart';
 
 /// Typed characters needed before titles are suggested.
 const int kPosterSearchMinChars = 2;
@@ -15,13 +16,20 @@ String normalizePosterTitle(String s) =>
 /// A searchable anime: the name submitted as a guess, plus its other names.
 @immutable
 class PosterTitle {
-  const PosterTitle(this.title, [this.aliases = const []]);
+  const PosterTitle(
+    this.title, [
+    this.aliases = const [],
+    this.japanese,
+    this.english,
+  ]);
 
   /// Null when the entry has no usable title.
   static PosterTitle? fromJson(Json json) {
     final title = json['title'];
     if (title is! String || title.trim().isEmpty) return null;
     final aliases = json['aliases'];
+    String? text(Object? v) =>
+        v is String && v.trim().isNotEmpty ? v.trim() : null;
     return PosterTitle(title, [
       for (final name in [
         json['title_english'],
@@ -29,11 +37,24 @@ class PosterTitle {
         if (aliases is List) ...aliases,
       ])
         if (name is String && name.trim().isNotEmpty) name,
-    ]);
+    ], text(json['title_japanese']), text(json['title_english']));
   }
 
   final String title;
   final List<String> aliases;
+
+  /// Native Japanese title, when the API sent one.
+  final String? japanese;
+  final String? english;
+
+  /// English name without season/movie clutter, for display.
+  String get displayTitle => basePosterDisplay(english ?? title);
+
+  /// Japanese line under [displayTitle]; null when empty or identical.
+  String? get subTitle => secondaryAnimeTitle(
+    displayTitle,
+    japanese ?? (english != null ? title : null),
+  );
 
   Iterable<String> get names => [title, ...aliases];
 
@@ -61,6 +82,8 @@ List<PosterTitle> mergePosterTitles(
       merged[at] = PosterTitle(
         kept.title,
         {...kept.aliases, ...entry.names}.difference({kept.title}).toList(),
+        kept.japanese ?? entry.japanese,
+        kept.english ?? entry.english,
       );
     }
   }
@@ -91,5 +114,38 @@ List<PosterTitle> matchPosterTitles(
       inner.add(entry);
     }
   }
-  return [...leading, ...inner].take(limit).toList();
+  return dedupePosterTitles([...leading, ...inner]).take(limit).toList();
+}
+
+/// Season / part / movie / OVA markers that make an entry a spin-off of its
+/// base anime ("Spy x Family Season 2", "Spy x Family Movie: Code: White").
+final RegExp _clutter = RegExp(
+  r'\s*[:\-–]?\s*\b(season\s*\d+|\d+(st|nd|rd|th)\s+season|final\s+season|'
+  r'part\s+\d+|cour\s+\d+|the\s+movie|movie|ova|ona|specials?)\b.*$',
+  caseSensitive: false,
+);
+
+/// [title] cut at its first season/movie marker; unchanged if nothing is left.
+String basePosterDisplay(String title) {
+  final cut = title.replaceFirst(_clutter, '').trim();
+  final clean = cut.replaceAll(RegExp(r'[:\-–\s]+$'), '');
+  return clean.isEmpty ? title : clean;
+}
+
+/// One entry per base anime, keeping the first one's place but preferring
+/// the shortest (base) title among its seasons, movies and OVAs.
+List<PosterTitle> dedupePosterTitles(List<PosterTitle> titles) {
+  final byBase = <String, int>{};
+  final out = <PosterTitle>[];
+  for (final entry in titles) {
+    final key = normalizePosterTitle(basePosterDisplay(entry.english ?? entry.title));
+    final at = byBase[key];
+    if (at == null) {
+      byBase[key] = out.length;
+      out.add(entry);
+    } else if (entry.title.length < out[at].title.length) {
+      out[at] = entry;
+    }
+  }
+  return out;
 }

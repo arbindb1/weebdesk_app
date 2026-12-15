@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/audio/arcade_sfx_service.dart';
 import '../../../../core/ui/arcade_pressable.dart';
+import '../../../../core/ui/dual_anime_title.dart';
 import '../../domain/poster_title.dart';
 
 /// Matching titles as manga chips, two to a row. One tap is the guess. A lone
@@ -37,7 +38,8 @@ class PosterTitleChips extends StatelessWidget {
                       : half,
                   child: _Chip(
                     key: Key('poster-chip-$i'),
-                    title: entry.title,
+                    title: entry.displayTitle,
+                    japanese: entry.subTitle,
                     onTap: () {
                       playArcadeSfx(context, ArcadeSound.tap);
                       onSelected(entry);
@@ -54,9 +56,10 @@ class PosterTitleChips extends StatelessWidget {
 
 /// [ArcadePressable] adds the haptic.
 class _Chip extends StatelessWidget {
-  const _Chip({super.key, required this.title, required this.onTap});
+  const _Chip({super.key, required this.title, this.japanese, required this.onTap});
 
   final String title;
+  final String? japanese;
   final VoidCallback onTap;
 
   @override
@@ -76,12 +79,10 @@ class _Chip extends StatelessWidget {
           border: t.outline,
           boxShadow: t.hardShadow,
         ),
-        child: Text(
-          title,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: context.arcadeText.titleSmall,
+        child: DualAnimeTitle(
+          english: title,
+          japanese: japanese,
+          primaryStyle: context.arcadeText.titleSmall,
         ),
       ),
     );

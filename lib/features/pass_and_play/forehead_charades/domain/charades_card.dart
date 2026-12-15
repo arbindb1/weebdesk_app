@@ -11,6 +11,7 @@ class CharadesCard {
     required this.label,
     this.subtitle,
     this.imageUrl,
+    this.japanese,
   });
 
   factory CharadesCard.fromJson(Json json) => CharadesCard(
@@ -19,6 +20,7 @@ class CharadesCard {
     label: json['label'] as String,
     subtitle: json['subtitle'] as String?,
     imageUrl: (json['image_url'] ?? json['imageUrl']) as String?,
+    japanese: (json['label_japanese'] ?? json['title_japanese']) as String?,
   );
 
   final int id;
@@ -26,4 +28,7 @@ class CharadesCard {
   final String label;
   final String? subtitle;
   final String? imageUrl;
+
+  /// Native Japanese title, when the API sends one.
+  final String? japanese;
 }

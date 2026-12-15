@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/dio_client.dart';
+import '../../../core/storage/seen_questions_store.dart';
 import '../domain/dilemma.dart';
 import 'mock_dilemmas.dart';
 
@@ -9,21 +10,30 @@ import 'mock_dilemmas.dart';
 /// - GET  `{"data": [{"id", "option_a", "option_b", "percent_a"}]}`
 /// - POST `{"prompt_id", "choice": "a"|"b"}` -> `{"data": {"percent_a"}}`
 class WouldYouRatherRepository {
-  const WouldYouRatherRepository(this._dio);
+  const WouldYouRatherRepository(this._dio, [this._seen = const SeenQuestionsStore()]);
 
   static const String _path = '/api/v1/arcade/would-you-rather';
 
   final Dio _dio;
+  final SeenQuestionsStore _seen;
 
   Future<DilemmaDeck> fetchDeck() async {
     try {
-      final response = await _dio
-          .get<Map<String, dynamic>>(_path)
-          .timeout(const Duration(seconds: 3));
-      final dilemmas = [
-        for (final item in response.data!['data'] as List)
-          Dilemma.fromJson(item as Map<String, dynamic>),
-      ];
+      final dilemmas = await _seen.fetchUnseen<Dilemma>(
+        SeenQuestionsStore.wouldYouRather,
+        (exclude) async {
+          final response = await _dio
+              .get<Map<String, dynamic>>(
+                _path,
+                queryParameters: {'exclude_ids': ?exclude},
+              )
+              .timeout(const Duration(seconds: 3));
+          return [
+            for (final item in response.data!['data'] as List)
+              Dilemma.fromJson(item as Map<String, dynamic>),
+          ];
+        },
+      );
       if (dilemmas.isNotEmpty) return DilemmaDeck(dilemmas);
     } catch (_) {
       // Offline or malformed: play the bundled deck.
@@ -49,7 +59,10 @@ class WouldYouRatherRepository {
 }
 
 final wouldYouRatherRepositoryProvider = Provider<WouldYouRatherRepository>(
-  (ref) => WouldYouRatherRepository(ref.watch(dioClientProvider)),
+  (ref) => WouldYouRatherRepository(
+    ref.watch(dioClientProvider),
+    ref.watch(seenQuestionsStoreProvider),
+  ),
 );
 
 final dilemmaDeckProvider = FutureProvider.autoDispose<DilemmaDeck>(

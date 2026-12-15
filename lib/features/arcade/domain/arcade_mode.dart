@@ -39,7 +39,6 @@ enum ArcadeMode {
     isMultiplayerOrParty: true,
   ),
   guildGatekeeper(label: 'Guild Gatekeeper', isAvailable: true),
-  truckKunSurvival(label: 'Truck-kun Survival', isAvailable: true),
   animeGuessWho(
     label: 'Anime Guess Who?',
     isAvailable: true,
@@ -91,7 +90,6 @@ enum ArcadeMode {
     redFlagScanner,
     blindRank,
     guildGatekeeper,
-    truckKunSurvival,
   ];
 
   /// Party & 1v1 tab: the hero first, then the cards.

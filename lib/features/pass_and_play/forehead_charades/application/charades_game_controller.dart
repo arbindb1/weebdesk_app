@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/seen_questions_store.dart';
 import '../data/charades_repository.dart';
 import '../domain/charades_card.dart';
 import '../domain/charades_deck.dart';
@@ -127,9 +128,19 @@ class CharadesGameController extends AutoDisposeNotifier<CharadesGameState> {
     );
   }
 
+  CharadesCard _nextCard() {
+    final card = _deck!.next();
+    if (!state.offline) {
+      ref
+          .read(seenQuestionsStoreProvider)
+          .record(SeenQuestionsStore.charades, card.id);
+    }
+    return card;
+  }
+
   void beginPlay() {
     if (state.phase != CharadesPhase.ready) return;
-    state = state.copyWith(phase: CharadesPhase.playing, card: _deck!.next());
+    state = state.copyWith(phase: CharadesPhase.playing, card: _nextCard());
   }
 
   /// Scores the card on screen and deals the next one.
@@ -137,7 +148,7 @@ class CharadesGameController extends AutoDisposeNotifier<CharadesGameState> {
     if (state.phase != CharadesPhase.playing) return;
     state = state.copyWith(
       history: [...state.history, CharadesPlay(state.card!, action)],
-      card: _deck!.next(),
+      card: _nextCard(),
     );
   }
 

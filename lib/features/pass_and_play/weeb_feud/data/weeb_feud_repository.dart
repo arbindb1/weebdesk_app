@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/network/json.dart';
+import '../../../../core/storage/seen_questions_store.dart';
 import '../domain/weeb_feud_question.dart';
 import '../domain/weeb_feud_settings.dart';
 import 'weeb_feud_fallback_questions.dart';
@@ -20,9 +21,10 @@ class WeebFeudLoad {
 }
 
 class WeebFeudRepository {
-  const WeebFeudRepository(this._dio);
+  const WeebFeudRepository(this._dio, [this._seen = const SeenQuestionsStore()]);
 
   final Dio _dio;
+  final SeenQuestionsStore _seen;
 
   static const String path = '/api/v1/pass-and-play/weeb-feud/questions';
 
@@ -36,21 +38,27 @@ class WeebFeudRepository {
     int count,
   ) async {
     try {
-      final response = await _dio
-          .get<Object?>(
-            path,
-            queryParameters: {
-              'category': category.value,
-              'difficulty': difficulty.value,
-              'count': count,
-            },
-          )
-          .timeout(patience);
-      // Envelope is {data: [...], meta: {...}}; the game only needs `data`.
-      final questions = [
-        for (final row in dataList(response.data))
-          WeebFeudQuestion.fromJson(row),
-      ].where((q) => q.answers.isNotEmpty).take(count).toList();
+      final questions = await _seen.fetchUnseen<WeebFeudQuestion>(
+        SeenQuestionsStore.weebFeud,
+        (exclude) async {
+          final response = await _dio
+              .get<Object?>(
+                path,
+                queryParameters: {
+                  'category': category.value,
+                  'difficulty': difficulty.value,
+                  'count': count,
+                  'exclude_ids': ?exclude,
+                },
+              )
+              .timeout(patience);
+          // Envelope is {data: [...], meta: {...}}; the game only needs `data`.
+          return [
+            for (final row in dataList(response.data))
+              WeebFeudQuestion.fromJson(row),
+          ].where((q) => q.answers.isNotEmpty).take(count).toList();
+        },
+      );
       if (questions.isNotEmpty) return WeebFeudLoad(questions);
     } catch (error) {
       debugPrint('Weeb Feud questions unavailable: $error');
@@ -63,5 +71,8 @@ class WeebFeudRepository {
 }
 
 final weebFeudRepositoryProvider = Provider<WeebFeudRepository>(
-  (ref) => WeebFeudRepository(ref.watch(dioClientProvider)),
+  (ref) => WeebFeudRepository(
+    ref.watch(dioClientProvider),
+    ref.watch(seenQuestionsStoreProvider),
+  ),
 );

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/seen_questions_store.dart';
 import '../data/weeb_feud_repository.dart';
 import '../domain/weeb_feud_settings.dart';
 import 'weeb_feud_state.dart';
@@ -150,6 +151,11 @@ class WeebFeudController extends AutoDisposeNotifier<WeebFeudState> {
   }
 
   void _openRound(int index) {
+    if (!state.offline) {
+      ref
+          .read(seenQuestionsStoreProvider)
+          .record(SeenQuestionsStore.weebFeud, state.questions[index].id);
+    }
     state = state.copyWith(
       phase: FeudPhase.faceOff,
       index: index,

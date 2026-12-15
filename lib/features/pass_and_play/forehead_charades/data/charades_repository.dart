@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/network/json.dart';
+import '../../../../core/storage/seen_questions_store.dart';
 import '../domain/charades_card.dart';
 import '../domain/charades_settings.dart';
 import 'charades_fallback_cards.dart';
@@ -18,9 +19,10 @@ class CharadesCardLoad {
 }
 
 class CharadesRepository {
-  const CharadesRepository(this._dio);
+  const CharadesRepository(this._dio, [this._seen = const SeenQuestionsStore()]);
 
   final Dio _dio;
+  final SeenQuestionsStore _seen;
 
   static const String path = '/api/v1/pass-and-play/charades/cards';
   static const int count = 40;
@@ -34,20 +36,27 @@ class CharadesRepository {
     CharadesDifficulty difficulty,
   ) async {
     try {
-      final response = await _dio
-          .get<Object?>(
-            path,
-            queryParameters: {
-              'deck': category.value,
-              'difficulty': difficulty.value,
-              'count': count,
-            },
-          )
-          .timeout(patience);
-      // Envelope is {data: [...], meta: {...}}; the game only needs `data`.
-      final cards = [
-        for (final row in dataList(response.data)) CharadesCard.fromJson(row),
-      ];
+      final cards = await _seen.fetchUnseen<CharadesCard>(
+        SeenQuestionsStore.charades,
+        (exclude) async {
+          final response = await _dio
+              .get<Object?>(
+                path,
+                queryParameters: {
+                  'deck': category.value,
+                  'difficulty': difficulty.value,
+                  'count': count,
+                  'exclude_ids': ?exclude,
+                },
+              )
+              .timeout(patience);
+          // Envelope is {data: [...], meta: {...}}; the game only needs `data`.
+          return [
+            for (final row in dataList(response.data))
+              CharadesCard.fromJson(row),
+          ];
+        },
+      );
       if (cards.isNotEmpty) return CharadesCardLoad(cards);
     } catch (error) {
       debugPrint('Charades cards unavailable: $error');
@@ -57,5 +66,8 @@ class CharadesRepository {
 }
 
 final charadesRepositoryProvider = Provider<CharadesRepository>(
-  (ref) => CharadesRepository(ref.watch(dioClientProvider)),
+  (ref) => CharadesRepository(
+    ref.watch(dioClientProvider),
+    ref.watch(seenQuestionsStoreProvider),
+  ),
 );
