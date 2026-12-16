@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:tilt_shine_card/tilt_shine_card.dart';
 import 'package:tilt_shine_card_export/tilt_shine_card_export.dart';
 import 'package:tilt_shine_card_sensors/tilt_shine_card_sensors.dart';
@@ -10,6 +11,7 @@ import '../../../../core/ui/arcade_button.dart';
 import '../../../../core/ui/arcade_sheet.dart';
 import '../../../community/domain/share_post_type.dart';
 import '../../../community/presentation/share/share_to_community_sheet.dart';
+import '../../../mascot/application/mascot_wardrobe_controller.dart';
 import '../../../progression/application/progression_controller.dart';
 import '../../application/guild_archetype_controller.dart';
 import '../../domain/guild_card_tier_theme.dart';
@@ -56,6 +58,8 @@ class _GuildLicenseCardState extends ConsumerState<GuildLicenseCard> {
   }
 
   void _flip() => _controller.flip();
+
+  void _openWardrobe() => context.push('/passport/wardrobe');
 
   void _onSensorError(Object _) {
     // Silent fallback to touch tilt. May fire while the tree is building.
@@ -205,11 +209,16 @@ class _GuildLicenseCardState extends ConsumerState<GuildLicenseCard> {
   Widget build(BuildContext context) {
     final accent = context.arcade.dailyDrop;
     final chosen = ref.watch(guildArchetypeProvider);
+    final progression = ref.watch(progressionControllerProvider);
     final profile = GuildProfile.from(
       widget.stats,
       archetype: chosen,
-      progression: ref.watch(progressionControllerProvider),
+      progression: progression,
     );
+    final mascotMetadata = ref
+        .watch(mascotWardrobeProvider)
+        .snapshot
+        ?.metadataByKey;
 
     final level = _debugRank == null
         ? profile.level
@@ -245,25 +254,36 @@ class _GuildLicenseCardState extends ConsumerState<GuildLicenseCard> {
                 profile: profile,
                 theme: tier,
                 onEditArchetype: _pickArchetype,
+                loadout: progression.mascotLoadout,
+                metadataByKey: mascotMetadata,
+                onOpenWardrobe: _openWardrobe,
               ),
             ),
           ),
         ),
         const SizedBox(height: 6),
-        Align(
-          alignment: Alignment.centerRight,
-          child: IconButton(
-            key: const Key('guild-motion-toggle'),
-            tooltip: _sensorsUnavailable
-                ? 'Motion sensors unavailable'
-                : (_motion ? 'Motion tilt on' : 'Motion tilt off'),
-            isSelected: _motion,
-            icon: const Icon(Icons.screen_rotation_alt_outlined),
-            selectedIcon: const Icon(Icons.screen_rotation_alt_rounded),
-            onPressed: _sensorsUnavailable
-                ? null
-                : () => setState(() => _motion = !_motion),
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            IconButton(
+              key: const Key('guild-wardrobe-button'),
+              tooltip: 'Mascot wardrobe',
+              icon: const Icon(Icons.checkroom_rounded),
+              onPressed: _openWardrobe,
+            ),
+            IconButton(
+              key: const Key('guild-motion-toggle'),
+              tooltip: _sensorsUnavailable
+                  ? 'Motion sensors unavailable'
+                  : (_motion ? 'Motion tilt on' : 'Motion tilt off'),
+              isSelected: _motion,
+              icon: const Icon(Icons.screen_rotation_alt_outlined),
+              selectedIcon: const Icon(Icons.screen_rotation_alt_rounded),
+              onPressed: _sensorsUnavailable
+                  ? null
+                  : () => setState(() => _motion = !_motion),
+            ),
+          ],
         ),
         const SizedBox(height: 4),
         TierUpgradeCue(level: level),

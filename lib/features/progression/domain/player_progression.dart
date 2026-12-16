@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../mascot/domain/mascot_models.dart';
+
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0;
 
 bool _bool(Object? v) => v == true || v == 1 || v == 'true';
@@ -28,6 +30,7 @@ class PlayerProgression {
     this.gamesPlayed = 0,
     this.gamesWon = 0,
     this.recentTransactions = const [],
+    this.serverLoadout,
   });
 
   factory PlayerProgression.fromJson(Object? body) {
@@ -54,6 +57,11 @@ class PlayerProgression {
                 if (e is Map) Map<String, dynamic>.from(e),
             ]
           : const [],
+      serverLoadout: j['mascot_loadout'] is Map
+          ? MascotLoadout.fromJson(
+              Map<String, dynamic>.from(j['mascot_loadout'] as Map),
+            )
+          : null,
     );
   }
 
@@ -74,6 +82,12 @@ class PlayerProgression {
   final int gamesPlayed;
   final int gamesWon;
   final List<Map<String, dynamic>> recentTransactions;
+
+  /// The `mascot_loadout` as sent; null when the response had none
+  /// (`record-match` does not send it).
+  final MascotLoadout? serverLoadout;
+
+  MascotLoadout get mascotLoadout => serverLoadout ?? MascotLoadout.starter;
 
   /// 0..1 through the current level. The server may send 0..1 or 0..100.
   double get progress {
@@ -100,6 +114,7 @@ class PlayerProgression {
     'games_played': gamesPlayed,
     'games_won': gamesWon,
     'recent_transactions': recentTransactions,
+    'mascot_loadout': ?serverLoadout?.toJson(),
   };
 }
 

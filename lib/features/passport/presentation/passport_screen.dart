@@ -11,6 +11,7 @@ import '../../../core/sharing/image_sharer.dart';
 import '../../../core/sharing/share_card_renderer.dart';
 import '../../../core/storage/arcade_state/date_key.dart';
 import '../../../core/ui/arcade_header.dart';
+import '../../../core/ui/arcade_icon_tile.dart';
 import '../../../core/ui/next_game_button.dart';
 import '../../arcade/domain/arcade_mode.dart';
 import '../../leagues/presentation/widgets/league_tier_badge.dart';
@@ -141,6 +142,16 @@ class _PassportScreenState extends ConsumerState<PassportScreen> {
                   eyebrow: 'Your record',
                   title: 'Guild License',
                   accent: t.dailyDrop,
+                  // A locked license has no actions of its own to sit with.
+                  trailing: stats.revealed
+                      ? null
+                      : ArcadeIconTile(
+                          key: const Key('passport-wardrobe-button'),
+                          icon: Icons.checkroom_rounded,
+                          label: 'Mascot wardrobe',
+                          accent: t.chronoDrop,
+                          onTap: () => context.push('/passport/wardrobe'),
+                        ),
                 ),
                 const SizedBox(height: 16),
                 card,

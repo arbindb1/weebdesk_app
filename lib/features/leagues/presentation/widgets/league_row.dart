@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
+import '../../../mascot/presentation/widgets/mascot_avatar.dart';
 import '../../domain/league_models.dart';
 
 /// One cohort member. Ranks 1-3 get a podium medal; [LeagueEntry.isMe] gets
-/// a tint, shadow and "YOU" avatar.
+/// a tint, shadow and "YOU" before the level.
 class LeagueRow extends StatelessWidget {
   const LeagueRow({super.key, required this.entry});
 
@@ -42,7 +43,11 @@ class LeagueRow extends StatelessWidget {
           children: [
             _RankBadge(rank: entry.rank),
             const SizedBox(width: 8),
-            _Avatar(name: entry.displayName, isMe: me),
+            MascotAvatar(
+              loadout: entry.mascotLoadout,
+              size: 40,
+              circular: true,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -55,6 +60,7 @@ class LeagueRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
+                    '${me ? 'YOU • ' : ''}'
                     'Lv. ${entry.level} • ${entry.rankTier}',
                     style: text.bodySmall,
                     maxLines: 1,
@@ -124,43 +130,6 @@ class _RankBadge extends StatelessWidget {
                   ],
                 ),
               ),
-      ),
-    );
-  }
-}
-
-/// Initials in a circle; the player's own reads "YOU" on ink.
-class _Avatar extends StatelessWidget {
-  const _Avatar({required this.name, required this.isMe});
-
-  final String name;
-  final bool isMe;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.arcade;
-    // Guest names are "Otaku-XXXXXX": the part after the dash tells them apart.
-    final tail = name.split(RegExp(r'[\s\-_]+')).last;
-    final label = isMe ? 'YOU' : tail.characters.take(2).toString();
-
-    return Container(
-      width: 36,
-      height: 36,
-      padding: const EdgeInsets.all(3),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: isMe ? t.ink : t.aniGrid,
-        shape: BoxShape.circle,
-        border: t.outline,
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          label.toUpperCase(),
-          style: context.arcadeText.labelMedium!.copyWith(
-            color: isMe ? t.surface : t.ink,
-          ),
-        ),
       ),
     );
   }

@@ -3,12 +3,16 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../mascot/domain/mascot_models.dart';
 import '../data/progression_repository.dart';
 import '../domain/player_progression.dart';
 
 /// App-wide XP / level / rank / coins snapshot. Cached for offline reads.
 class ProgressionController extends Notifier<PlayerProgression> {
   static final Random _random = Random();
+
+  /// Bumped by wardrobe changes, so a slower fetch cannot undo them.
+  int _wardrobeRevision = 0;
 
   @override
   PlayerProgression build() {
@@ -21,7 +25,11 @@ class ProgressionController extends Notifier<PlayerProgression> {
   Future<void> refresh() async {
     try {
       final repo = ref.read(progressionRepositoryProvider);
-      final fresh = await repo.fetchMe();
+      final started = _wardrobeRevision;
+      var fresh = await repo.fetchMe();
+      if (started != _wardrobeRevision) {
+        fresh = _withWardrobe(fresh, state.coins, state.serverLoadout);
+      }
       state = fresh;
       await repo.writeCache(fresh);
     } catch (e) {
@@ -34,6 +42,27 @@ class ProgressionController extends Notifier<PlayerProgression> {
     state = PlayerProgression.fromJson({...state.toJson(), 'coins': coins});
     await ref.read(progressionRepositoryProvider).writeCache(state);
   }
+
+  /// Applies what the wardrobe just changed, ahead of the next refresh.
+  Future<void> applyWardrobe({int? coins, MascotLoadout? loadout}) async {
+    _wardrobeRevision++;
+    state = _withWardrobe(
+      state,
+      coins ?? state.coins,
+      loadout ?? state.serverLoadout,
+    );
+    await ref.read(progressionRepositoryProvider).writeCache(state);
+  }
+
+  static PlayerProgression _withWardrobe(
+    PlayerProgression p,
+    int coins,
+    MascotLoadout? loadout,
+  ) => PlayerProgression.fromJson({
+    ...p.toJson(),
+    'coins': coins,
+    'mascot_loadout': ?loadout?.toJson(),
+  });
 
   /// Records one finished match. Returns null when offline or rejected, so
   /// callers just skip the reward UI. Never throws.
@@ -60,8 +89,13 @@ class ProgressionController extends Notifier<PlayerProgression> {
         idempotencyKey: key,
         metadata: metadata,
       );
-      state = result.progression;
-      await repo.writeCache(result.progression);
+      // The response carries no loadout: keep the one being worn.
+      state = _withWardrobe(
+        result.progression,
+        result.progression.coins,
+        result.progression.serverLoadout ?? state.serverLoadout,
+      );
+      await repo.writeCache(state);
       return result;
     } catch (e) {
       debugPrint('Record match failed: $e');

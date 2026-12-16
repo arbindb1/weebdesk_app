@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
-import '../../../../core/ui/mascot_avatar.dart';
+import '../../../mascot/domain/mascot_models.dart';
+import '../../../mascot/presentation/widgets/mascot_avatar.dart';
 import '../../domain/guild_card_tier_theme.dart';
 import '../../domain/guild_profile.dart';
 import '../../domain/passport_stats.dart';
@@ -67,12 +68,18 @@ class LicenseFront extends StatelessWidget {
     required this.stats,
     required this.profile,
     required this.onEditArchetype,
+    required this.loadout,
+    required this.onOpenWardrobe,
+    this.metadataByKey,
     this.theme,
   });
 
   final PassportStats stats;
   final GuildProfile profile;
   final VoidCallback onEditArchetype;
+  final MascotLoadout loadout;
+  final VoidCallback onOpenWardrobe;
+  final Map<String, Map<String, dynamic>>? metadataByKey;
   final GuildCardTierTheme? theme;
 
   @override
@@ -106,7 +113,21 @@ class LicenseFront extends StatelessWidget {
                   ],
                 ),
               ),
-              const MascotAvatar(mood: MascotMood.celebrate, size: 40),
+              Semantics(
+                button: true,
+                label: 'Your mascot. Open the wardrobe.',
+                excludeSemantics: true,
+                onTap: onOpenWardrobe,
+                child: GestureDetector(
+                  key: const Key('guild-mascot-avatar'),
+                  onTap: onOpenWardrobe,
+                  child: MascotAvatar(
+                    loadout: loadout,
+                    size: 48,
+                    metadataByKey: metadataByKey,
+                  ),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 10),

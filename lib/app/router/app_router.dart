@@ -14,6 +14,7 @@ import '../../features/community/presentation/post_detail_screen.dart';
 import '../../features/guild_gatekeeper/presentation/gatekeeper_screen.dart';
 import '../../features/keep_bench_cut/presentation/keep_bench_cut_screen.dart';
 import '../../features/leagues/presentation/leagues_screen.dart';
+import '../../features/mascot/presentation/mascot_wardrobe_screen.dart';
 import '../../features/pass_and_play/forehead_charades/presentation/forehead_charades_screen.dart';
 import '../../features/pass_and_play/pass_the_bomb/presentation/pass_the_bomb_screen.dart';
 import '../../features/pass_and_play/weeb_feud/presentation/weeb_feud_screen.dart';
@@ -26,7 +27,7 @@ import '../../features/would_you_rather/presentation/would_you_rather_screen.dar
 /// lands on the Home Hub instead of an error screen.
 final _knownPath = RegExp(
   r'^/(arcade(/(blind-rank|poster-snipe|squad-builder|'
-  r'keep-bench-cut|would-you-rather|blitz|gatekeeper|imposter|guess-who|pass-the-bomb|forehead-charades|weeb-feud))?|community(/post/[^/]+)?|leagues|passport)$',
+  r'keep-bench-cut|would-you-rather|blitz|gatekeeper|imposter|guess-who|pass-the-bomb|forehead-charades|weeb-feud))?|community(/post/[^/]+)?|leagues|passport(/wardrobe)?)$',
 );
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -141,6 +142,14 @@ final appRouter = GoRouter(
             GoRoute(
               path: '/passport',
               builder: (context, state) => const PassportScreen(),
+              routes: [
+                GoRoute(
+                  path: 'wardrobe',
+                  // Full screen: the purchase bar sits at the very bottom.
+                  parentNavigatorKey: _rootNavigatorKey,
+                  builder: (context, state) => const MascotWardrobeScreen(),
+                ),
+              ],
             ),
           ],
         ),

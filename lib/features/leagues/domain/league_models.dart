@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../mascot/domain/mascot_models.dart';
+
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0;
 
 int? _intOrNull(Object? v) => v == null ? null : _int(v);
@@ -145,6 +147,7 @@ class LeagueEntry {
     required this.weeklyXp,
     required this.zone,
     required this.isMe,
+    this.mascotLoadout = MascotLoadout.starter,
   });
 
   factory LeagueEntry.fromJson(Map<String, dynamic> j) => LeagueEntry(
@@ -155,6 +158,9 @@ class LeagueEntry {
     weeklyXp: _int(j['weekly_xp']),
     zone: LeagueZone.parse(j['zone']),
     isMe: j['is_me'] == true,
+    mascotLoadout: MascotLoadout.fromJson(
+      j['mascot_loadout'] is Map ? _map(j['mascot_loadout']) : null,
+    ),
   );
 
   final int rank;
@@ -164,6 +170,7 @@ class LeagueEntry {
   final int weeklyXp;
   final LeagueZone zone;
   final bool isMe;
+  final MascotLoadout mascotLoadout;
 
   Map<String, dynamic> toJson() => {
     'rank': rank,
@@ -173,6 +180,7 @@ class LeagueEntry {
     'weekly_xp': weeklyXp,
     'zone': zone.name,
     'is_me': isMe,
+    'mascot_loadout': mascotLoadout.toJson(),
   };
 }
 
