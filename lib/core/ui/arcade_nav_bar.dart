@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../../app/theme/arcade_theme.dart';
@@ -36,7 +38,12 @@ class ArcadeNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.arcade;
-    final accents = [t.dailyDrop, t.chronoDrop, t.blindRank];
+    final accents = [
+      t.dailyDrop,
+      t.chronoDrop,
+      t.connections,
+      t.blindRank,
+    ];
 
     return ColoredBox(
       color: t.canvas,
@@ -61,8 +68,12 @@ class ArcadeNavBar extends StatelessWidget {
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final width = constraints.maxWidth;
+                    // Idle items keep a 48pt hit area on narrow screens.
                     final selected = items.length > 1
-                        ? width * _selectedShare
+                        ? min(
+                            width * _selectedShare,
+                            width - 48.0 * (items.length - 1),
+                          )
                         : width;
                     final idle = items.length > 1
                         ? (width - selected) / (items.length - 1)

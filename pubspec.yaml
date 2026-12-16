@@ -46,6 +46,8 @@ dependencies:
   gal: ^3.0.1
   sensors_plus: ^7.1.1
   tilt_shine_card: ^0.1.0
+  tilt_shine_card_sensors: ^0.1.0
+  tilt_shine_card_export: ^0.1.0
 
 dev_dependencies:
   flutter_test:

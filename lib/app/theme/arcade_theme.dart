@@ -23,6 +23,16 @@ abstract final class ArcadePalette {
   static const Color connections = Color(0xFFFFB648);
   static const Color emojiPlot = Color(0xFF6FE3D2);
 
+  // Weekly League divisions, Bronze to Monarch: metals, then jewels.
+  static const List<Color> leagueTiers = [
+    Color(0xFFE2A06F),
+    Color(0xFFCBD3E0),
+    Color(0xFFFFD25C),
+    Color(0xFFA6E6DA),
+    Color(0xFF9AD0FF),
+    Color(0xFFC3A2FF),
+  ];
+
   // Connections difficulty tiers, easiest to hardest.
   static const Color groupYellow = Color(0xFFFFD25C);
   static const Color groupGreen = Color(0xFF86DDA8);
@@ -176,6 +186,10 @@ class ArcadeTokens extends ThemeExtension<ArcadeTokens> {
 
   /// Bold red for slash strokes. A fill only, never text.
   Color get slashRed => ArcadePalette.slashRed;
+
+  /// Fill for Weekly League division [level] (1 Bronze to 6 Monarch).
+  Color leagueTier(int level) =>
+      ArcadePalette.leagueTiers[level.clamp(1, 6) - 1];
 
   /// Depth of the 3D bottom lip on [ArcadeButton]-style pressables.
   double get lipDepth => offset + 2;

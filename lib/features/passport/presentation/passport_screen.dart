@@ -13,6 +13,7 @@ import '../../../core/storage/arcade_state/date_key.dart';
 import '../../../core/ui/arcade_header.dart';
 import '../../../core/ui/next_game_button.dart';
 import '../../arcade/domain/arcade_mode.dart';
+import '../../leagues/presentation/widgets/league_tier_badge.dart';
 import '../../progression/application/progression_controller.dart';
 import '../../progression/presentation/progression_stats_strip.dart';
 import '../application/passport_controller.dart';
@@ -143,6 +144,8 @@ class _PassportScreenState extends ConsumerState<PassportScreen> {
                 ),
                 const SizedBox(height: 16),
                 card,
+                const SizedBox(height: 16),
+                const LeagueTierBadge(),
                 const SizedBox(height: 16),
                 const ProgressionStatsStrip(),
                 const SizedBox(height: 16),

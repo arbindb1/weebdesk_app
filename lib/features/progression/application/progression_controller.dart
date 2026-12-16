@@ -29,6 +29,12 @@ class ProgressionController extends Notifier<PlayerProgression> {
     }
   }
 
+  /// Patches the balance from a server response ahead of the next refresh.
+  Future<void> applyCoins(int coins) async {
+    state = PlayerProgression.fromJson({...state.toJson(), 'coins': coins});
+    await ref.read(progressionRepositoryProvider).writeCache(state);
+  }
+
   /// Records one finished match. Returns null when offline or rejected, so
   /// callers just skip the reward UI. Never throws.
   Future<RecordMatchResult?> recordMatch({

@@ -13,6 +13,7 @@ import '../../features/community/presentation/community_feed_screen.dart';
 import '../../features/community/presentation/post_detail_screen.dart';
 import '../../features/guild_gatekeeper/presentation/gatekeeper_screen.dart';
 import '../../features/keep_bench_cut/presentation/keep_bench_cut_screen.dart';
+import '../../features/leagues/presentation/leagues_screen.dart';
 import '../../features/pass_and_play/forehead_charades/presentation/forehead_charades_screen.dart';
 import '../../features/pass_and_play/pass_the_bomb/presentation/pass_the_bomb_screen.dart';
 import '../../features/pass_and_play/weeb_feud/presentation/weeb_feud_screen.dart';
@@ -25,7 +26,7 @@ import '../../features/would_you_rather/presentation/would_you_rather_screen.dar
 /// lands on the Home Hub instead of an error screen.
 final _knownPath = RegExp(
   r'^/(arcade(/(blind-rank|poster-snipe|squad-builder|'
-  r'keep-bench-cut|would-you-rather|blitz|gatekeeper|imposter|guess-who|pass-the-bomb|forehead-charades|weeb-feud))?|community(/post/[^/]+)?|passport)$',
+  r'keep-bench-cut|would-you-rather|blitz|gatekeeper|imposter|guess-who|pass-the-bomb|forehead-charades|weeb-feud))?|community(/post/[^/]+)?|leagues|passport)$',
 );
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -130,6 +131,14 @@ final appRouter = GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
+              path: '/leagues',
+              builder: (context, state) => const LeaguesScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
               path: '/passport',
               builder: (context, state) => const PassportScreen(),
             ),
@@ -165,6 +174,11 @@ class _AppShell extends StatelessWidget {
             icon: Icons.forum_outlined,
             activeIcon: Icons.forum,
             label: 'Community',
+          ),
+          ArcadeNavItem(
+            icon: Icons.emoji_events_outlined,
+            activeIcon: Icons.emoji_events,
+            label: 'Leagues',
           ),
           ArcadeNavItem(
             icon: Icons.badge_outlined,
