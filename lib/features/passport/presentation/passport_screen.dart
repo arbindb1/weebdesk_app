@@ -122,7 +122,7 @@ class _PassportScreenState extends ConsumerState<PassportScreen> {
 
     final next = stats.nextUnstamped;
     final card = stats.revealed
-        ? GuildLicenseCard(stats: stats)
+        ? GuildLicenseSection(stats: stats)
         : LockedTwinCard(
             stats: stats,
             onPlayNext: next == null ? null : () => _play(next),

@@ -1,87 +1,73 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
-import '../../../arcade/domain/arcade_mode.dart';
-import '../../../arcade/presentation/arcade_mode_style.dart';
 import '../../domain/guild_card_tier_theme.dart';
-import '../../domain/guild_profile.dart';
-import '../../domain/passport_stats.dart';
+import '../../domain/guild_license_snapshot.dart';
 import 'license_front.dart';
 
-/// Back: playstyle bars, achievement stamps and the recent highlight.
+/// Back: win rate, level progress and the rest of the player's record.
 class LicenseBack extends StatelessWidget {
-  const LicenseBack({
-    super.key,
-    required this.stats,
-    required this.profile,
-    this.theme,
-  });
+  const LicenseBack({super.key, required this.snapshot, this.theme});
 
-  final PassportStats stats;
-  final GuildProfile profile;
+  final GuildLicenseSnapshot snapshot;
   final GuildCardTierTheme? theme;
-
-  static List<GuildAchievement> achievements(PassportStats stats) => [
-    for (final mode in ArcadeMode.core)
-      GuildAchievement(
-        mode.icon,
-        mode.label,
-        earned: stats.stampedModes.contains(mode),
-      ),
-    GuildAchievement(
-      Icons.local_fire_department_rounded,
-      '7-day streak',
-      earned: stats.bestStreak >= 7,
-    ),
-    GuildAchievement(
-      Icons.workspace_premium_rounded,
-      '30-day legend',
-      earned: stats.bestStreak >= 30,
-    ),
-    GuildAchievement(
-      Icons.auto_awesome_rounded,
-      'Twin revealed',
-      earned: stats.revealed,
-    ),
-  ];
 
   @override
   Widget build(BuildContext context) {
     final text = context.arcadeText;
+    final tier = theme ?? GuildCardTierTheme.fromLevel(snapshot.level);
+    final left = tier.levelsUntilNextUpgrade(snapshot.level);
+    final next = left == null
+        ? 'Max prestige'
+        : '$left ${left == 1 ? 'level' : 'levels'} to ${tier.nextTierName}';
 
     return LicenseFace(
-      theme: theme,
+      theme: tier,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'PLAYSTYLE',
+            'GUILD RECORD',
             style: text.titleMedium!.copyWith(letterSpacing: 1),
           ),
-          const SizedBox(height: 8),
-          for (final (label, value) in profile.statBars)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: _StatBar(label: label, value: value),
-            ),
+          const SizedBox(height: 10),
+          _StatBar(label: 'Win rate', value: snapshot.winRatePercent),
           const SizedBox(height: 6),
-          Text(
-            'STAMPS & BADGES',
-            style: text.titleMedium!.copyWith(letterSpacing: 1),
+          _StatBar(
+            label: 'Level',
+            value: (snapshot.xpProgress * 100).round().clamp(0, 100),
           ),
-          const SizedBox(height: 8),
-          Expanded(child: _StampGrid(items: achievements(stats))),
-          const SizedBox(height: 8),
-          Text(
-            'RECENT HIGHLIGHT',
-            style: text.labelSmall!.copyWith(letterSpacing: 1),
-          ),
-          Text(
-            profile.highlight,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: text.bodySmall,
-          ),
+          const SizedBox(height: 12),
+          _Line('ELO rating', '${snapshot.eloRating}'),
+          _Line('Games played', '${snapshot.gamesPlayed}'),
+          _Line('Games won', '${snapshot.gamesWon}'),
+          _Line('Current streak', '${snapshot.currentStreak}'),
+          _Line('Total XP', '${snapshot.xp}'),
+          const Spacer(),
+          Text('FINISH', style: text.labelSmall!.copyWith(letterSpacing: 1)),
+          Text(tier.finishName, style: text.titleMedium),
+          Text(next, style: text.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = context.arcadeText;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: text.labelMedium)),
+          Text(value, style: text.titleMedium!.tabular),
         ],
       ),
     );
@@ -125,7 +111,7 @@ class _StatBar extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: 30,
+            width: 38,
             child: Text(
               '$value',
               textAlign: TextAlign.end,
@@ -134,45 +120,6 @@ class _StatBar extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _StampGrid extends StatelessWidget {
-  const _StampGrid({required this.items});
-
-  final List<GuildAchievement> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.arcade;
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final item in items)
-          Semantics(
-            label: '${item.label}, ${item.earned ? 'earned' : 'locked'}',
-            excludeSemantics: true,
-            child: Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: item.earned ? t.dailyDrop : t.surface,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: item.earned ? t.ink : t.divider,
-                  width: t.borderWidth,
-                ),
-              ),
-              child: Icon(
-                item.earned ? item.icon : Icons.lock_outline_rounded,
-                size: 18,
-                color: item.earned ? t.ink : t.inkMuted,
-              ),
-            ),
-          ),
-      ],
     );
   }
 }

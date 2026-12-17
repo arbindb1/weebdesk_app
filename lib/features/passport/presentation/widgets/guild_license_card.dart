@@ -15,6 +15,7 @@ import '../../../mascot/application/mascot_wardrobe_controller.dart';
 import '../../../progression/application/progression_controller.dart';
 import '../../application/guild_archetype_controller.dart';
 import '../../domain/guild_card_tier_theme.dart';
+import '../../domain/guild_license_snapshot.dart';
 import '../../domain/guild_profile.dart';
 import '../../domain/passport_stats.dart';
 import 'license_back.dart';
@@ -23,16 +24,17 @@ import 'guild_tier_extras.dart';
 
 /// Unlocked, collectible Adventurer Guild ID. The finish evolves with level
 /// (see [GuildCardTierTheme]). Flip with the button, a double-tap or a swipe.
-class GuildLicenseCard extends ConsumerStatefulWidget {
-  const GuildLicenseCard({super.key, required this.stats});
+class GuildLicenseSection extends ConsumerStatefulWidget {
+  const GuildLicenseSection({super.key, required this.stats});
 
   final PassportStats stats;
 
   @override
-  ConsumerState<GuildLicenseCard> createState() => _GuildLicenseCardState();
+  ConsumerState<GuildLicenseSection> createState() =>
+      _GuildLicenseSectionState();
 }
 
-class _GuildLicenseCardState extends ConsumerState<GuildLicenseCard> {
+class _GuildLicenseSectionState extends ConsumerState<GuildLicenseSection> {
   final _controller = TiltShineController();
 
   /// Debug-only finish preview; null uses the real level.
@@ -179,31 +181,16 @@ class _GuildLicenseCardState extends ConsumerState<GuildLicenseCard> {
     }
   }
 
-  Map<String, dynamic> _metadata(GuildProfile p) => {
-    'display_name': widget.stats.displayName,
-    'rank': p.rank.letter,
-    'rank_tier': p.rank.label,
-    'rank_label': p.rank.label,
-    'archetype': p.archetype,
-    'level': p.level,
-    'elo_rating': ref.read(progressionControllerProvider).eloRating,
-    'xp_pct': (p.xpProgress * 100).round(),
-    'streak': p.streak,
-    'twin': widget.stats.twin.name,
-    'grade': widget.stats.grade.label,
-    'stamps': widget.stats.stampCount,
-    'stamp_total': widget.stats.stampTotal,
-  };
-
-  void _share(GuildProfile p) => showShareToCommunitySheet(
-    context,
-    postType: SharePostType.guildLicense,
-    title: '${p.rank.label} · ${p.archetype}',
-    defaultCaption:
-        'Just got my ${p.rank.label} Guild License. '
-        'Beat that.',
-    metadata: _metadata(p),
-  );
+  void _share(GuildProfile p, GuildLicenseSnapshot snapshot) =>
+      showShareToCommunitySheet(
+        context,
+        postType: SharePostType.guildLicense,
+        title: '${p.rank.label} · ${p.archetype}',
+        defaultCaption:
+            'Just got my ${p.rank.label} Guild License. '
+            'Beat that.',
+        metadata: snapshot.toMetadataJson(),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -224,42 +211,28 @@ class _GuildLicenseCardState extends ConsumerState<GuildLicenseCard> {
         ? profile.level
         : GuildCardTierTheme.levelFor(_debugRank!);
     final tier = GuildCardTierTheme.fromLevel(level);
+    final base = GuildLicenseSnapshot.fromProfile(
+      profile,
+      displayName: widget.stats.displayName,
+      progression: progression,
+      loadout: progression.mascotLoadout,
+    );
+    final snapshot = _debugRank == null
+        ? base
+        : base.copyWith(level: level, rankTier: _debugRank!.label);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Pointer-based tilt/spin never blocks this double-tap.
-        SensorTilt(
+        GuildLicenseCard(
+          snapshot: snapshot,
           controller: _controller,
-          enabled:
-              _motion && !_exporting && TickerMode.valuesOf(context).enabled,
-          onError: _onSensorError,
-          child: GestureDetector(
-            onDoubleTap: _flip,
-            child: TiltShineCard(
-              key: const Key('guild-license-card'),
-              controller: _controller,
-              tilt: TiltConfig(maxAngle: tier.maxAngle),
-              shine: tier.shine,
-              shadow: const ShadowConfig(),
-              borderRadius: BorderRadius.circular(16),
-              spin: const SpinConfig(),
-              back: LicenseBack(
-                stats: widget.stats,
-                profile: profile,
-                theme: tier,
-              ),
-              child: LicenseFront(
-                stats: widget.stats,
-                profile: profile,
-                theme: tier,
-                onEditArchetype: _pickArchetype,
-                loadout: progression.mascotLoadout,
-                metadataByKey: mascotMetadata,
-                onOpenWardrobe: _openWardrobe,
-              ),
-            ),
-          ),
+          enableSensors: true,
+          sensorsActive: _motion && !_exporting,
+          onSensorError: _onSensorError,
+          onEditArchetype: _pickArchetype,
+          onOpenWardrobe: _openWardrobe,
+          metadataByKey: mascotMetadata,
         ),
         const SizedBox(height: 6),
         Row(
@@ -330,9 +303,108 @@ class _GuildLicenseCardState extends ConsumerState<GuildLicenseCard> {
           label: 'Share License to Community',
           icon: Icons.groups_rounded,
           accent: accent,
-          onPressed: () => _share(profile),
+          onPressed: () => _share(profile, snapshot),
         ),
       ],
     );
+  }
+}
+
+/// A Guild License for any player: tilt, shine, parallax and (optionally) a
+/// flip to the back. It only needs a [GuildLicenseSnapshot], so it renders the
+/// owner's card, a share preview and a feed post the same way.
+class GuildLicenseCard extends StatefulWidget {
+  const GuildLicenseCard({
+    super.key,
+    required this.snapshot,
+    this.controller,
+    this.enableSensors = false,
+    this.sensorsActive = true,
+    this.enableFlip = true,
+    this.interactiveTilt = true,
+    this.onSensorError,
+    this.onEditArchetype,
+    this.onOpenWardrobe,
+    this.metadataByKey,
+  });
+
+  final GuildLicenseSnapshot snapshot;
+
+  /// Supplied by a parent that needs flip/export; otherwise the card owns one.
+  final TiltShineController? controller;
+
+  /// Mounts the gyro listener. Keep false for cards inside a scrolling list.
+  final bool enableSensors;
+
+  /// Pauses the gyro without remounting the card (for example while exporting).
+  final bool sensorsActive;
+
+  /// Swipe or double-tap to the back face.
+  final bool enableFlip;
+
+  /// Touch/hover tilt. The package uses raw pointer events, so it never
+  /// blocks a parent scroll view.
+  final bool interactiveTilt;
+  final void Function(Object error)? onSensorError;
+  final VoidCallback? onEditArchetype;
+  final VoidCallback? onOpenWardrobe;
+  final Map<String, Map<String, dynamic>>? metadataByKey;
+
+  @override
+  State<GuildLicenseCard> createState() => _GuildLicenseCardState();
+}
+
+class _GuildLicenseCardState extends State<GuildLicenseCard> {
+  TiltShineController? _own;
+
+  TiltShineController get _controller =>
+      widget.controller ?? (_own ??= TiltShineController());
+
+  @override
+  void dispose() {
+    _own?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final snapshot = widget.snapshot;
+    final tier = GuildCardTierTheme.fromLevel(snapshot.level);
+    final flip = widget.enableFlip;
+
+    Widget card = TiltShineCard(
+      key: const Key('guild-license-card'),
+      controller: _controller,
+      tilt: TiltConfig(
+        maxAngle: tier.maxAngle,
+        enableTouch: widget.interactiveTilt,
+        enableMouse: widget.interactiveTilt,
+      ),
+      shine: tier.shine,
+      shadow: const ShadowConfig(),
+      borderRadius: BorderRadius.circular(16),
+      spin: flip ? const SpinConfig() : null,
+      back: flip ? LicenseBack(snapshot: snapshot, theme: tier) : null,
+      child: LicenseFront(
+        snapshot: snapshot,
+        theme: tier,
+        onEditArchetype: widget.onEditArchetype,
+        onOpenWardrobe: widget.onOpenWardrobe,
+        metadataByKey: widget.metadataByKey,
+      ),
+    );
+    if (flip) {
+      // Pointer-based tilt/spin never blocks this double-tap.
+      card = GestureDetector(onDoubleTap: _controller.flip, child: card);
+    }
+    if (widget.enableSensors) {
+      card = SensorTilt(
+        controller: _controller,
+        enabled: widget.sensorsActive && TickerMode.valuesOf(context).enabled,
+        onError: widget.onSensorError,
+        child: card,
+      );
+    }
+    return card;
   }
 }

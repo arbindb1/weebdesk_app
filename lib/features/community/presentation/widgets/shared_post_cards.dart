@@ -3,19 +3,31 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/network/json.dart';
 import '../../domain/share_post_type.dart';
+import 'guild_license_feed_card.dart';
 
 /// Embedded mini-card for a shared post: used in the feed, the detail screen
 /// and the share sheet preview, all driven by the post's `metadata`.
 class SharedPostCard extends StatelessWidget {
-  const SharedPostCard({super.key, required this.type, required this.metadata});
+  const SharedPostCard({
+    super.key,
+    required this.type,
+    required this.metadata,
+    this.authorName,
+  });
 
   final SharePostType type;
   final Json metadata;
 
+  /// Fallback name for legacy license posts without `display_name`.
+  final String? authorName;
+
   @override
   Widget build(BuildContext context) {
     return switch (type) {
-      SharePostType.guildLicense => _LicenseMini(metadata),
+      SharePostType.guildLicense => GuildLicenseFeedCard(
+        metadata: metadata,
+        authorName: authorName,
+      ),
       SharePostType.gameResult => _GameResultMini(metadata),
     };
   }
@@ -25,8 +37,6 @@ String _str(Object? v, [String fallback = '']) {
   final s = v?.toString().trim() ?? '';
   return s.isEmpty ? fallback : s;
 }
-
-int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 
 class _MiniFrame extends StatelessWidget {
   const _MiniFrame({required this.color, required this.child});
@@ -46,93 +56,6 @@ class _MiniFrame extends StatelessWidget {
         border: t.outline,
       ),
       child: child,
-    );
-  }
-}
-
-class _Badge extends StatelessWidget {
-  const _Badge(this.label, {required this.size});
-
-  final String label;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.arcade;
-    return Container(
-      constraints: BoxConstraints(minWidth: size, minHeight: size),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: t.outline,
-      ),
-      child: Text(
-        label,
-        maxLines: 1,
-        style: context.arcadeText.headlineMedium!.tabular,
-      ),
-    );
-  }
-}
-
-class _LicenseMini extends StatelessWidget {
-  const _LicenseMini(this.m);
-
-  final Json m;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.arcade;
-    final text = context.arcadeText;
-    final progress = (_int(m['xp_pct']) / 100).clamp(0.0, 1.0);
-
-    return _MiniFrame(
-      color: t.dailyDrop,
-      child: Row(
-        children: [
-          _Badge(_str(m['rank'], '?'), size: 52),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'GUILD LICENSE · ${_str(m['rank_label'], 'Adventurer')}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.labelSmall!.copyWith(letterSpacing: 1),
-                ),
-                Text(
-                  _str(m['archetype'], 'Guild Member'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.titleMedium,
-                ),
-                const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius: t.pillRadius,
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    minHeight: 8,
-                    color: t.ink,
-                    backgroundColor: t.surface,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Lv ${_int(m['level'])} · 🔥 ${_int(m['streak'])} · '
-                  '${_int(m['stamps'])}/${_int(m['stamp_total'])} stamps',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.labelSmall!.tabular,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

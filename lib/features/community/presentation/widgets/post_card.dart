@@ -70,6 +70,7 @@ class PostCard extends ConsumerWidget {
                     SharedPostCard(
                       type: post.postType!,
                       metadata: post.metadata,
+                      authorName: post.author,
                     ),
                   ],
                   const SizedBox(height: 8),

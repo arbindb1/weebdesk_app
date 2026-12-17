@@ -89,7 +89,7 @@ void main() {
             theme: ArcadeTheme.light,
             home: Scaffold(
               body: SingleChildScrollView(
-                child: GuildLicenseCard(stats: _stats()),
+                child: GuildLicenseSection(stats: _stats()),
               ),
             ),
           ),
@@ -101,7 +101,7 @@ void main() {
       await tester.tap(find.byKey(const Key('guild-flip-button')));
       await tester.pump();
       await tester.pump(const Duration(seconds: 2));
-      expect(find.text('PLAYSTYLE'), findsOneWidget);
+      expect(find.text('GUILD RECORD'), findsOneWidget);
       expect(find.text('Flip to Front'), findsNWidgets(1));
 
       await tester.ensureVisible(

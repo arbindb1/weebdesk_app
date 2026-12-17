@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:tilt_shine_card/tilt_shine_card.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
-import '../../../mascot/domain/mascot_models.dart';
 import '../../../mascot/presentation/widgets/mascot_avatar.dart';
 import '../../domain/guild_card_tier_theme.dart';
+import '../../../mascot/domain/mascot_models.dart';
+import '../../domain/guild_license_snapshot.dart';
 import '../../domain/guild_profile.dart';
-import '../../domain/passport_stats.dart';
-import 'grade_badge.dart';
 import 'rank_emblem.dart';
-import 'twin_photo.dart';
 
 /// Shared surface for both license faces.
 ///
@@ -94,11 +92,9 @@ class LicenseFace extends StatelessWidget {
 class LicenseFront extends StatelessWidget {
   const LicenseFront({
     super.key,
-    required this.stats,
-    required this.profile,
-    required this.onEditArchetype,
-    required this.loadout,
-    required this.onOpenWardrobe,
+    required this.snapshot,
+    this.onEditArchetype,
+    this.onOpenWardrobe,
     this.metadataByKey,
     this.theme,
   });
@@ -106,11 +102,11 @@ class LicenseFront extends StatelessWidget {
   /// Hero mascot size.
   static const double mascotSize = 84;
 
-  final PassportStats stats;
-  final GuildProfile profile;
-  final VoidCallback onEditArchetype;
-  final MascotLoadout loadout;
-  final VoidCallback onOpenWardrobe;
+  final GuildLicenseSnapshot snapshot;
+
+  /// Null on someone else's card.
+  final VoidCallback? onEditArchetype;
+  final VoidCallback? onOpenWardrobe;
   final Map<String, Map<String, dynamic>>? metadataByKey;
   final GuildCardTierTheme? theme;
 
@@ -118,8 +114,8 @@ class LicenseFront extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.arcade;
     final text = context.arcadeText;
-    final twin = stats.twin;
-    final tier = theme ?? GuildCardTierTheme.fromLevel(profile.level);
+    final tier = theme ?? GuildCardTierTheme.fromLevel(snapshot.level);
+    final profileRank = snapshot.rank;
     final d = tier.depths;
 
     return LicenseFace(
@@ -130,7 +126,7 @@ class LicenseFront extends StatelessWidget {
         scale: d.backScale,
         child: _Backdrop(
           tier: tier,
-          loadout: loadout,
+          loadout: snapshot.mascotLoadout,
           metadataByKey: metadataByKey,
         ),
       ),
@@ -163,7 +159,7 @@ class LicenseFront extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                'No. ${profile.serial}',
+                                snapshot.guildId,
                                 style: text.labelSmall!.tabular,
                               ),
                             ],
@@ -179,20 +175,20 @@ class LicenseFront extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        TwinPhoto(twin: twin, width: 110, height: 150),
+                        _StatGrid(snapshot: snapshot),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                stats.displayName,
+                                snapshot.displayName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: text.titleLarge,
                               ),
                               Text(
-                                'YOU PLAY LIKE ${twin.name.toUpperCase()}',
+                                'GUILD ADVENTURER',
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: text.labelSmall,
@@ -203,7 +199,7 @@ class LicenseFront extends StatelessWidget {
                                   // Layer 2: rank seal.
                                   TiltParallax(
                                     depth: d.hero,
-                                    child: RankEmblem(rank: profile.rank),
+                                    child: RankEmblem(rank: profileRank),
                                   ),
                                   const SizedBox(width: 8),
                                   Flexible(
@@ -213,12 +209,12 @@ class LicenseFront extends StatelessWidget {
                                       children: [
                                         Text(
                                           '${tier.crown ? '👑 ' : ''}'
-                                          '${profile.rank.label.toUpperCase()}',
+                                          '${profileRank.label.toUpperCase()}',
                                           maxLines: 1,
                                           style: text.titleMedium,
                                         ),
                                         const SizedBox(height: 4),
-                                        GradeBadge(grade: stats.grade),
+                                        _EloChip(elo: snapshot.eloRating),
                                       ],
                                     ),
                                   ),
@@ -233,7 +229,7 @@ class LicenseFront extends StatelessWidget {
                   const SizedBox(height: 8),
                   Semantics(
                     button: true,
-                    label: 'Archetype ${profile.archetype}. Tap to change.',
+                    label: 'Archetype ${snapshot.archetypeTitle}.',
                     excludeSemantics: true,
                     child: GestureDetector(
                       key: const Key('guild-archetype-edit'),
@@ -253,20 +249,21 @@ class LicenseFront extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                profile.archetype,
+                                snapshot.archetypeTitle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: text.titleMedium,
                               ),
                             ),
-                            const Icon(Icons.edit_outlined, size: 16),
+                            if (onEditArchetype != null)
+                              const Icon(Icons.edit_outlined, size: 16),
                           ],
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(height: 10),
-                  _XpRow(profile: profile, depth: d.front),
+                  _XpRow(snapshot: snapshot, depth: d.front),
                 ],
               ),
             ),
@@ -286,7 +283,7 @@ class LicenseFront extends StatelessWidget {
                   key: const Key('guild-mascot-avatar'),
                   onTap: onOpenWardrobe,
                   child: MascotAvatar(
-                    loadout: loadout,
+                    loadout: snapshot.mascotLoadout,
                     size: mascotSize,
                     parts: const {MascotPart.body, MascotPart.frame},
                     metadataByKey: metadataByKey,
@@ -400,9 +397,9 @@ class _Backdrop extends StatelessWidget {
 }
 
 class _XpRow extends StatelessWidget {
-  const _XpRow({required this.profile, required this.depth});
+  const _XpRow({required this.snapshot, required this.depth});
 
-  final GuildProfile profile;
+  final GuildLicenseSnapshot snapshot;
 
   /// Parallax depth of the floating level badge (layer 3).
   final double depth;
@@ -425,7 +422,7 @@ class _XpRow extends StatelessWidget {
               boxShadow: t.hardShadow,
             ),
             child: Text(
-              'LV ${profile.level}',
+              'LV ${snapshot.level}',
               style: text.labelMedium!.tabular,
             ),
           ),
@@ -441,7 +438,7 @@ class _XpRow extends StatelessWidget {
                 borderRadius: t.pillRadius,
               ),
               child: LinearProgressIndicator(
-                value: profile.xpProgress,
+                value: snapshot.xpProgress,
                 minHeight: 12,
                 color: t.redFlag,
                 backgroundColor: t.surface,
@@ -451,8 +448,88 @@ class _XpRow extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Icon(Icons.local_fire_department_rounded, color: t.redFlag, size: 22),
-        Text('${profile.streak}', style: text.titleMedium!.tabular),
+        Text('${snapshot.currentStreak}', style: text.titleMedium!.tabular),
       ],
+    );
+  }
+}
+
+class _EloChip extends StatelessWidget {
+  const _EloChip({required this.elo});
+
+  final int elo;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arcade;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: t.dailyDrop,
+        borderRadius: t.pillRadius,
+        border: t.outline,
+      ),
+      child: Text('ELO $elo', style: context.arcadeText.labelSmall!.tabular),
+    );
+  }
+}
+
+/// 2 x 2 record tiles where the anime twin photo used to be.
+class _StatGrid extends StatelessWidget {
+  const _StatGrid({required this.snapshot});
+
+  final GuildLicenseSnapshot snapshot;
+
+  @override
+  Widget build(BuildContext context) {
+    final tiles = [
+      ('PLAYED', '${snapshot.gamesPlayed}'),
+      ('WON', '${snapshot.gamesWon}'),
+      ('WIN RATE', '${snapshot.winRatePercent}%'),
+      ('STREAK', '${snapshot.currentStreak}'),
+    ];
+    return SizedBox(
+      width: 110,
+      height: 150,
+      child: GridView.count(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.zero,
+        crossAxisCount: 2,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        children: [for (final (label, value) in tiles) _StatTile(label, value)],
+      ),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arcade;
+    final text = context.arcadeText;
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: t.outline,
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(value, style: text.titleLarge!.tabular),
+            Text(label, style: text.labelSmall),
+          ],
+        ),
+      ),
     );
   }
 }

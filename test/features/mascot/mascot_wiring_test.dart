@@ -127,7 +127,7 @@ void main() {
     // No motion sensors here, so the card must not try to listen to any.
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     setScreen(tester, kSmallSize, textScale: 1.3);
-    await tester.pumpWidget(_app(GuildLicenseCard(stats: _stats())));
+    await tester.pumpWidget(_app(GuildLicenseSection(stats: _stats())));
     await tester.pump(const Duration(seconds: 2));
 
     final avatar = tester.widget<MascotAvatar>(

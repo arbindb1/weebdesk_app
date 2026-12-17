@@ -244,7 +244,11 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       ],
       const SizedBox(height: 12),
       if (post.postType != null)
-        SharedPostCard(type: post.postType!, metadata: post.metadata)
+        SharedPostCard(
+          type: post.postType!,
+          metadata: post.metadata,
+          authorName: post.author,
+        )
       else
         TierBoard(entries: post.items),
       const SizedBox(height: 12),
