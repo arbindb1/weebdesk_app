@@ -3,6 +3,32 @@ import 'package:tilt_shine_card/tilt_shine_card.dart';
 
 import 'guild_profile.dart';
 
+/// Parallax offsets (logical px at full tilt) for the four depth planes of
+/// the license front. Negative sits behind the card surface.
+class ParallaxDepths {
+  const ParallaxDepths({
+    required this.back,
+    required this.mid,
+    required this.hero,
+    required this.front,
+  });
+
+  /// Layer 0: tier foil, watermark and mascot aura.
+  final double back;
+
+  /// Layer 1: card body, ID strip and stat containers.
+  final double mid;
+
+  /// Layer 2: the mascot and the rank seal.
+  final double hero;
+
+  /// Layer 3: level badge, sparkles and the crown.
+  final double front;
+
+  /// Over-scale for the backplane so its edges stay hidden as it shifts.
+  double get backScale => 1 + back.abs() / 140 + 0.01;
+}
+
 /// Pure level -> card finish mapper (matches the backend rank tiers).
 /// Faces stay light-toned so ink text is legible on every finish.
 class GuildCardTierTheme {
@@ -11,6 +37,7 @@ class GuildCardTierTheme {
     required this.finishName,
     required this.minLevel,
     required this.maxAngle,
+    required this.depths,
     required this.shine,
     required this.faceColors,
     required this.borderColor,
@@ -25,6 +52,9 @@ class GuildCardTierTheme {
 
   /// Tilt in degrees at the card edge.
   final double maxAngle;
+
+  /// Parallax separation; grows with the rank.
+  final ParallaxDepths depths;
   final ShineConfig shine;
 
   /// Light face tints, top-left to bottom-right.
@@ -75,6 +105,7 @@ class GuildCardTierTheme {
       finishName: 'Matte Slate',
       minLevel: 1,
       maxAngle: 6,
+      depths: ParallaxDepths(back: -3, mid: 0, hero: 3, front: 5),
       shine: ShineConfig(intensity: 0.12),
       faceColors: [Color(0xFFF1F3F6), Color(0xFFCFD6DF)],
       borderColor: Color(0xFF6B7684),
@@ -84,6 +115,7 @@ class GuildCardTierTheme {
       finishName: 'Brushed Bronze',
       minLevel: 5,
       maxAngle: 10,
+      depths: ParallaxDepths(back: -5, mid: 0, hero: 6, front: 9),
       shine: ShineConfig(
         type: ShineType.metallic,
         intensity: 0.3,
@@ -98,6 +130,7 @@ class GuildCardTierTheme {
       finishName: 'Brushed Steel',
       minLevel: 10,
       maxAngle: 14,
+      depths: ParallaxDepths(back: -7, mid: 1, hero: 9, front: 13),
       shine: ShineConfig.silver(intensity: 0.5),
       faceColors: [Color(0xFFF4F7FA), Color(0xFFB4C0CA)],
       borderColor: Color(0xFF546E7A),
@@ -107,6 +140,7 @@ class GuildCardTierTheme {
       finishName: 'Polished Gold',
       minLevel: 17,
       maxAngle: 18,
+      depths: ParallaxDepths(back: -9, mid: 1, hero: 12, front: 17),
       shine: ShineConfig.gold(intensity: 0.6),
       faceColors: [Color(0xFFFFF6D6), Color(0xFFF0C85A)],
       borderColor: Color(0xFFB8860B),
@@ -117,6 +151,7 @@ class GuildCardTierTheme {
       finishName: 'Crimson Amethyst',
       minLevel: 25,
       maxAngle: 22,
+      depths: ParallaxDepths(back: -11, mid: 2, hero: 15, front: 21),
       shine: ShineConfig(
         type: ShineType.metallic,
         intensity: 0.7,
@@ -132,6 +167,7 @@ class GuildCardTierTheme {
       finishName: 'Prismatic Foil',
       minLevel: 35,
       maxAngle: 26,
+      depths: ParallaxDepths(back: -14, mid: 2, hero: 20, front: 28),
       shine: ShineConfig.holographic(intensity: 0.7),
       faceColors: [Color(0xFFF3ECFF), Color(0xFFD6F4FF)],
       borderColor: Color(0xFF3D5AFE),
@@ -142,6 +178,7 @@ class GuildCardTierTheme {
       finishName: 'Monarch Foil',
       minLevel: 50,
       maxAngle: 30,
+      depths: ParallaxDepths(back: -17, mid: 3, hero: 24, front: 34),
       shine: ShineConfig.holographic(
         intensity: 0.85,
         colors: [

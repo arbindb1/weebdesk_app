@@ -130,7 +130,12 @@ void main() {
     await tester.pumpWidget(_app(GuildLicenseCard(stats: _stats())));
     await tester.pump(const Duration(seconds: 2));
 
-    final avatar = tester.widget<MascotAvatar>(find.byType(MascotAvatar));
+    final avatar = tester.widget<MascotAvatar>(
+      find.descendant(
+        of: find.byKey(const Key('guild-mascot-avatar')),
+        matching: find.byType(MascotAvatar),
+      ),
+    );
     expect(avatar.loadout[MascotSlot.base], 'base_frost_kit');
     expect(find.byKey(const Key('guild-wardrobe-button')), findsOneWidget);
     expect(tester.takeException(), isNull);

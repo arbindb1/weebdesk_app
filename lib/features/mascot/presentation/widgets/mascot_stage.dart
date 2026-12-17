@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:tilt_shine_card/tilt_shine_card.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/ui/arcade_icon_tile.dart';
@@ -92,8 +93,7 @@ class _MascotStageState extends State<MascotStage>
                   child: Transform.scale(scale: 1 + 0.012 * wave, child: child),
                 );
               },
-              child: MascotAvatar(
-                key: const Key('wardrobe-stage-avatar'),
+              child: _ParallaxMascot(
                 loadout: widget.loadout,
                 size: size,
                 metadataByKey: widget.metadataByKey,
@@ -154,6 +154,56 @@ class _CoinBadge extends StatelessWidget {
               key: const Key('wardrobe-coins'),
               style: context.arcadeText.labelLarge!.tabular,
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The stage mascot on three tilt planes: background behind, mascot and
+/// cosmetics in the middle, frame on top.
+class _ParallaxMascot extends StatelessWidget {
+  const _ParallaxMascot({
+    required this.loadout,
+    required this.size,
+    required this.metadataByKey,
+  });
+
+  final MascotLoadout loadout;
+  final double size;
+  final Map<String, Map<String, dynamic>>? metadataByKey;
+
+  Widget _part(MascotPart part, [Key? key]) => MascotAvatar(
+    key: key,
+    loadout: loadout,
+    size: size,
+    metadataByKey: metadataByKey,
+    parts: {part},
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: size,
+      child: TiltShineCard(
+        tilt: const TiltConfig(maxAngle: 12, hoverScale: 1),
+        shine: ShineConfig.none,
+        clipBehavior: Clip.none,
+        child: Stack(
+          fit: StackFit.expand,
+          clipBehavior: Clip.none,
+          children: [
+            TiltParallax(
+              depth: -5,
+              scale: 1.04,
+              child: _part(MascotPart.background),
+            ),
+            TiltParallax(
+              depth: 7,
+              child: _part(MascotPart.body, const Key('wardrobe-stage-avatar')),
+            ),
+            TiltParallax(depth: 12, child: _part(MascotPart.frame)),
           ],
         ),
       ),
