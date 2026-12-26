@@ -32,3 +32,8 @@ also allow share to community
 - put games that doesnt effect the level up/doesnt make sense in level up like would you rather,keep,bench,cut and tier list put them/ arrange them is suitable manner and also remove community and weeb feud
 
 - mascot customization is not good .. the customs doesnt even match mascot and add more anime related customization 
+
+- why is player able to change guild license to higher tier card even though they are level 1??
+
+- what is the criteria for streak to go up... because i played some games but streak is still 0
+

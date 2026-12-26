@@ -50,11 +50,18 @@ class MultiplayerHubScreen extends ConsumerWidget {
   }
 }
 
-class _RankedCard extends ConsumerWidget {
+class _RankedCard extends ConsumerStatefulWidget {
   const _RankedCard();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_RankedCard> createState() => _RankedCardState();
+}
+
+class _RankedCardState extends ConsumerState<_RankedCard> {
+  String _game = MultiplayerGame.posterSnipe1v1;
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.arcade;
     final text = context.arcadeText;
     final p = ref.watch(progressionControllerProvider);
@@ -82,23 +89,27 @@ class _RankedCard extends ConsumerWidget {
             '${p.eloRating} Elo',
             style: text.headlineSmall!.copyWith(color: t.ink),
           ),
-          const Wrap(
+          Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
               ArenaChoiceChip(
                 label: 'Poster Snipe 1v1',
-                selected: true,
+                selected: _game == MultiplayerGame.posterSnipe1v1,
                 accent: Colors.white,
                 icon: Icons.image_search_rounded,
+                onTap: () =>
+                    setState(() => _game = MultiplayerGame.posterSnipe1v1),
               ),
               ArenaChoiceChip(
                 label: 'Anime Blitz Duel',
-                selected: false,
+                selected: _game == MultiplayerGame.animeBlitzDuel,
                 accent: Colors.white,
-                soon: true,
+                icon: Icons.bolt_rounded,
+                onTap: () =>
+                    setState(() => _game = MultiplayerGame.animeBlitzDuel),
               ),
-              ArenaChoiceChip(
+              const ArenaChoiceChip(
                 label: 'Anime Chain',
                 selected: false,
                 accent: Colors.white,
@@ -124,9 +135,7 @@ class _RankedCard extends ConsumerWidget {
               label: 'Find Ranked Match',
               icon: Icons.search_rounded,
               accent: t.surface,
-              onPressed: () => context.push(
-                multiplayerQueuePath(MultiplayerGame.posterSnipe1v1),
-              ),
+              onPressed: () => context.push(multiplayerQueuePath(_game)),
             ),
           ),
         ],
@@ -259,6 +268,13 @@ class _PrivateRoomCardState extends ConsumerState<_PrivateRoomCard> {
                 accent: t.posterSnipe,
                 onTap: () =>
                     setState(() => _game = MultiplayerGame.posterSnipe1v1),
+              ),
+              ArenaChoiceChip(
+                label: 'Anime Blitz Duel',
+                selected: _game == MultiplayerGame.animeBlitzDuel,
+                accent: t.posterSnipe,
+                onTap: () =>
+                    setState(() => _game = MultiplayerGame.animeBlitzDuel),
               ),
               ArenaChoiceChip(
                 label: 'Anime Fibbage',
