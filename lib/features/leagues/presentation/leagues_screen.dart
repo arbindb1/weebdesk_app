@@ -12,6 +12,8 @@ import '../../../core/ui/arcade_tile.dart';
 import '../application/league_controller.dart';
 import '../domain/league_models.dart';
 import 'widgets/division_header.dart';
+import 'widgets/global_elo_tab.dart';
+import 'widgets/league_mode_switcher.dart';
 import 'widgets/league_history_sheet.dart';
 import 'widgets/league_leaderboard.dart';
 import 'widgets/league_result_dialog.dart';
@@ -28,6 +30,7 @@ class _LeaguesScreenState extends ConsumerState<LeaguesScreen> {
   late final AppLifecycleListener _lifecycle;
   bool _visible = false;
   bool _dialogOpen = false;
+  LeagueBoard _board = LeagueBoard.weekly;
 
   @override
   void initState() {
@@ -115,7 +118,15 @@ class _LeaguesScreenState extends ConsumerState<LeaguesScreen> {
                 ),
               ],
             ),
-            Expanded(child: _body(context, state)),
+            LeagueModeSwitcher(
+              value: _board,
+              onChanged: (b) => setState(() => _board = b),
+            ),
+            Expanded(
+              child: _board == LeagueBoard.globalElo
+                  ? const GlobalEloTab()
+                  : _body(context, state),
+            ),
           ],
         ),
       ),

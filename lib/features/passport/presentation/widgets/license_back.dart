@@ -39,6 +39,9 @@ class LicenseBack extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _Line('ELO rating', '${snapshot.eloRating}'),
+          if (snapshot.eloBracketName.isNotEmpty)
+            _Line('Bracket', snapshot.eloBracketName),
+          if (snapshot.peakElo > 0) _Line('Peak ELO', '${snapshot.peakElo}'),
           _Line('Games played', '${snapshot.gamesPlayed}'),
           _Line('Games won', '${snapshot.gamesWon}'),
           _Line('Current streak', '${snapshot.currentStreak}'),

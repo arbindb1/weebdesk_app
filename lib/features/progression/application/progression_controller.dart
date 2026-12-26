@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../mascot/domain/mascot_models.dart';
+import '../../matches/application/match_providers.dart';
 import '../data/progression_repository.dart';
 import '../domain/player_progression.dart';
 
@@ -96,6 +97,11 @@ class ProgressionController extends Notifier<PlayerProgression> {
         result.progression.serverLoadout ?? state.serverLoadout,
       );
       await repo.writeCache(state);
+      if (!result.duplicate) {
+        // New match: stats and the feed must show it without a restart.
+        ref.invalidate(matchStatsProvider);
+        ref.invalidate(matchHistoryProvider);
+      }
       return result;
     } catch (e) {
       debugPrint('Record match failed: $e');

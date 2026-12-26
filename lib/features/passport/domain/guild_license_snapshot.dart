@@ -26,6 +26,8 @@ class GuildLicenseSnapshot {
     this.xpProgress = 0,
     this.currentStreak = 0,
     this.eloRating = 0,
+    this.peakElo = 0,
+    this.eloBracketName = '',
     this.archetypeTitle = 'Guild Member',
     this.gamesPlayed = 0,
     this.gamesWon = 0,
@@ -48,6 +50,8 @@ class GuildLicenseSnapshot {
     xpProgress: profile.xpProgress,
     currentStreak: profile.streak,
     eloRating: progression.eloRating,
+    peakElo: progression.peakElo,
+    eloBracketName: progression.eloBracket?.name ?? '',
     archetypeTitle: profile.archetype,
     gamesPlayed: progression.gamesPlayed,
     gamesWon: progression.gamesWon,
@@ -85,6 +89,8 @@ class GuildLicenseSnapshot {
       xpProgress: progress.toDouble(),
       currentStreak: _int(j['current_streak'] ?? j['streak']),
       eloRating: _int(j['elo_rating']),
+      peakElo: _int(j['peak_elo']),
+      eloBracketName: _str(j['elo_bracket_name'], ''),
       archetypeTitle: _str(
         j['archetype_title'] ?? j['archetype'],
         'Guild Member',
@@ -108,6 +114,10 @@ class GuildLicenseSnapshot {
   final double xpProgress;
   final int currentStreak;
   final int eloRating;
+
+  /// 0 / empty on legacy posts that predate Elo brackets.
+  final int peakElo;
+  final String eloBracketName;
   final String archetypeTitle;
   final int gamesPlayed;
   final int gamesWon;
@@ -133,6 +143,8 @@ class GuildLicenseSnapshot {
         xpProgress: xpProgress,
         currentStreak: currentStreak,
         eloRating: eloRating,
+        peakElo: peakElo,
+        eloBracketName: eloBracketName,
         archetypeTitle: archetypeTitle,
         gamesPlayed: gamesPlayed,
         gamesWon: gamesWon,
@@ -151,6 +163,8 @@ class GuildLicenseSnapshot {
     'xp_pct': (xpProgress * 100).round(),
     'current_streak': currentStreak,
     'elo_rating': eloRating,
+    'peak_elo': peakElo,
+    'elo_bracket_name': eloBracketName,
     'archetype_title': archetypeTitle,
     'games_played': gamesPlayed,
     'games_won': gamesWon,

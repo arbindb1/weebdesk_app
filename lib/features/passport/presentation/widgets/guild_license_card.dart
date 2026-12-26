@@ -239,6 +239,12 @@ class _GuildLicenseSectionState extends ConsumerState<GuildLicenseSection> {
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             IconButton(
+              key: const Key('guild-matches-button'),
+              tooltip: 'Match history & Elo',
+              icon: const Icon(Icons.insights_rounded),
+              onPressed: () => context.push('/passport/matches'),
+            ),
+            IconButton(
               key: const Key('guild-wardrobe-button'),
               tooltip: 'Mascot wardrobe',
               icon: const Icon(Icons.checkroom_rounded),

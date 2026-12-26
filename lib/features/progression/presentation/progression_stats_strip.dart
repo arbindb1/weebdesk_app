@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/arcade_theme.dart';
 import '../../../core/ui/arcade_tile.dart';
@@ -24,6 +25,8 @@ class ProgressionStatsStrip extends ConsumerWidget {
     return ArcadeTile(
       key: const Key('progression-stats'),
       padding: const EdgeInsets.all(12),
+      semanticLabel: 'Open match history and Elo stats',
+      onTap: () => context.push('/passport/matches'),
       child: Wrap(
         spacing: 20,
         runSpacing: 10,

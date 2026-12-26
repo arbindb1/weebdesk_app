@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../mascot/domain/mascot_models.dart';
+import '../../matches/domain/match_models.dart';
 
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0;
 
@@ -25,6 +26,10 @@ class PlayerProgression {
     this.coins = 0,
     this.rankTier = 'E',
     this.eloRating = 0,
+    this.peakElo = 0,
+    this.rankedMatchesPlayed = 0,
+    this.rankedWins = 0,
+    this.eloBracket,
     this.currentStreak = 0,
     this.longestStreak = 0,
     this.gamesPlayed = 0,
@@ -47,6 +52,12 @@ class PlayerProgression {
       coins: _int(j['coins']),
       rankTier: '${j['rank_tier'] ?? 'E'}',
       eloRating: _int(j['elo_rating']),
+      peakElo: _int(j['peak_elo']),
+      rankedMatchesPlayed: _int(j['ranked_matches_played']),
+      rankedWins: _int(j['ranked_wins']),
+      eloBracket: j['elo_bracket'] is Map
+          ? EloBracket.fromJson(j['elo_bracket'])
+          : null,
       currentStreak: _int(j['current_streak']),
       longestStreak: _int(j['longest_streak']),
       gamesPlayed: _int(j['games_played']),
@@ -77,6 +88,14 @@ class PlayerProgression {
   final int coins;
   final String rankTier;
   final int eloRating;
+
+  /// Highest Elo reached; 0 until the server sends it.
+  final int peakElo;
+  final int rankedMatchesPlayed;
+  final int rankedWins;
+
+  /// Null until the server sends `elo_bracket`.
+  final EloBracket? eloBracket;
   final int currentStreak;
   final int longestStreak;
   final int gamesPlayed;
@@ -109,6 +128,10 @@ class PlayerProgression {
     'coins': coins,
     'rank_tier': rankTier,
     'elo_rating': eloRating,
+    'peak_elo': peakElo,
+    'ranked_matches_played': rankedMatchesPlayed,
+    'ranked_wins': rankedWins,
+    'elo_bracket': ?eloBracket?.toJson(),
     'current_streak': currentStreak,
     'longest_streak': longestStreak,
     'games_played': gamesPlayed,
