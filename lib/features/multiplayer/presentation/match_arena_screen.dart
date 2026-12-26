@@ -6,6 +6,7 @@ import '../domain/multiplayer_models.dart';
 import '../anime_blitz/presentation/anime_blitz_pvp_screen.dart';
 import '../anime_chain/presentation/anime_chain_pvp_screen.dart';
 import '../poster_snipe/presentation/poster_snipe_pvp_screen.dart';
+import '../the_floor/presentation/the_floor_pvp_screen.dart';
 import '../tic_tac_toe/presentation/anime_tic_tac_toe_pvp_screen.dart';
 import 'live_match_arena_placeholder_screen.dart';
 
@@ -28,6 +29,7 @@ class MatchArenaScreen extends ConsumerWidget {
       MultiplayerGame.animeBlitzDuel => AnimeBlitzPvpScreen(roomCode: code),
       MultiplayerGame.animeChain => AnimeChainPvpScreen(roomCode: code),
       MultiplayerGame.ticTacToe => AnimeTicTacToePvpScreen(roomCode: code),
+      MultiplayerGame.theFloor => TheFloorPvpScreen(roomCode: code),
       _ => LiveMatchArenaPlaceholderScreen(code: code),
     };
   }

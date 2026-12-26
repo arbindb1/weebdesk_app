@@ -184,6 +184,8 @@ class PosterSnipeSettlementPlayer {
     this.livesRemaining,
     this.mark,
     this.cellsClaimed,
+    this.passes,
+    this.remainingClockMs,
   });
 
   factory PosterSnipeSettlementPlayer.fromJson(Map<String, dynamic> j) =>
@@ -202,6 +204,10 @@ class PosterSnipeSettlementPlayer {
         cellsClaimed: j['cells_claimed'] == null
             ? null
             : _int(j['cells_claimed']),
+        passes: j['passes'] == null ? null : _int(j['passes']),
+        remainingClockMs: j['remaining_clock_ms'] == null
+            ? null
+            : _int(j['remaining_clock_ms']),
       );
 
   final int score;
@@ -220,6 +226,10 @@ class PosterSnipeSettlementPlayer {
   /// Tic-Tac-Toe only: `X` or `O`, and squares owned at the end.
   final String? mark;
   final int? cellsClaimed;
+
+  /// The Floor only: passes used and clock left when the match ended.
+  final int? passes;
+  final int? remainingClockMs;
 }
 
 @immutable

@@ -42,7 +42,11 @@ abstract final class MultiplayerGame {
   static const ticTacToe = 'tic_tac_toe';
   static const animeFibbage = 'anime_fibbage';
 
+  /// ASSUMPTION: no existing reference to the backend slug in this repo.
+  static const theFloor = 'the_floor';
+
   static String label(String type) => switch (type) {
+    theFloor => 'The Floor',
     posterSnipe1v1 => 'Poster Snipe 1v1',
     animeBlitzDuel => 'Anime Blitz Duel',
     animeChain => 'Anime Chain',
