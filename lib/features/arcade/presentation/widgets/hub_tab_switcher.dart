@@ -14,7 +14,11 @@ enum HubTab {
 
 /// Chunky pill switcher between the Solo, Party & 1v1 and Pass & Play lists.
 class HubTabSwitcher extends StatelessWidget {
-  const HubTabSwitcher({super.key, required this.selected, required this.onChanged});
+  const HubTabSwitcher({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
 
   final HubTab selected;
   final ValueChanged<HubTab> onChanged;

@@ -19,6 +19,10 @@ import '../../features/matches/presentation/match_history_screen.dart';
 import '../../features/pass_and_play/forehead_charades/presentation/forehead_charades_screen.dart';
 import '../../features/pass_and_play/pass_the_bomb/presentation/pass_the_bomb_screen.dart';
 import '../../features/pass_and_play/weeb_feud/presentation/weeb_feud_screen.dart';
+import '../../features/multiplayer/presentation/live_match_arena_placeholder_screen.dart';
+import '../../features/multiplayer/presentation/matchmaking_queue_screen.dart';
+import '../../features/multiplayer/presentation/multiplayer_hub_screen.dart';
+import '../../features/multiplayer/presentation/room_lobby_screen.dart';
 import '../../features/passport/presentation/passport_screen.dart';
 import '../../features/poster_snipe/presentation/poster_snipe_screen.dart';
 import '../../features/squad_builder/presentation/squad_builder_screen.dart';
@@ -28,7 +32,7 @@ import '../../features/would_you_rather/presentation/would_you_rather_screen.dar
 /// lands on the Home Hub instead of an error screen.
 final _knownPath = RegExp(
   r'^/(arcade(/(blind-rank|poster-snipe|squad-builder|'
-  r'keep-bench-cut|would-you-rather|blitz|gatekeeper|imposter|guess-who|pass-the-bomb|forehead-charades|weeb-feud))?|community(/post/[^/]+)?|leagues|passport(/wardrobe|/matches)?)$',
+  r'keep-bench-cut|would-you-rather|blitz|gatekeeper|imposter|guess-who|pass-the-bomb|forehead-charades|weeb-feud|multiplayer(/queue|/room/[A-Za-z0-9]{6}|/match/[A-Za-z0-9]{6})?))?|community(/post/[^/]+)?|leagues|passport(/wardrobe|/matches)?)$',
 );
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -102,6 +106,37 @@ final appRouter = GoRouter(
                   // Full screen: the round is landscape and immersive.
                   parentNavigatorKey: _rootNavigatorKey,
                   builder: (context, state) => const ForeheadCharadesScreen(),
+                ),
+                GoRoute(
+                  path: 'multiplayer',
+                  parentNavigatorKey: _rootNavigatorKey,
+                  builder: (context, state) => const MultiplayerHubScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'queue',
+                      parentNavigatorKey: _rootNavigatorKey,
+                      builder: (context, state) => MatchmakingQueueScreen(
+                        gameType:
+                            state.uri.queryParameters['game'] ??
+                            'poster_snipe_1v1',
+                      ),
+                    ),
+                    GoRoute(
+                      path: 'room/:code',
+                      parentNavigatorKey: _rootNavigatorKey,
+                      builder: (context, state) => RoomLobbyScreen(
+                        code: state.pathParameters['code']!.toUpperCase(),
+                      ),
+                    ),
+                    GoRoute(
+                      path: 'match/:code',
+                      parentNavigatorKey: _rootNavigatorKey,
+                      builder: (context, state) =>
+                          LiveMatchArenaPlaceholderScreen(
+                            code: state.pathParameters['code']!.toUpperCase(),
+                          ),
+                    ),
+                  ],
                 ),
                 GoRoute(
                   path: 'weeb-feud',

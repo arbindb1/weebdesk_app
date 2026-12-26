@@ -14,6 +14,7 @@ import 'widgets/daily_ticket.dart';
 import 'widgets/featured_mode_grid.dart';
 import 'widgets/home_greeting_strip.dart';
 import 'widgets/hub_tab_switcher.dart';
+import '../../multiplayer/presentation/widgets/multiplayer_entry_card.dart';
 import 'widgets/party_mode_card.dart';
 
 class ArcadeHomeScreen extends ConsumerStatefulWidget {
@@ -62,6 +63,13 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
                 total: ArcadeState.passportTotal,
                 unlocked: arcade.passport.unlocked,
                 onPassportTap: () => context.go('/passport'),
+              ),
+            ),
+            const SizedBox(height: 14),
+            _Padded(
+              MultiplayerEntryCard(
+                key: const Key('multiplayer-entry'),
+                onTap: () => context.push('/arcade/multiplayer'),
               ),
             ),
             const SizedBox(height: 14),

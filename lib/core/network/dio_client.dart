@@ -10,6 +10,36 @@ const String apiBaseUrl = String.fromEnvironment(
   defaultValue: 'https://qc7sxwaclnodsjem8hloroxi.130.210.9.192.sslip.io',
 );
 
+/// Laravel Reverb (Pusher protocol) settings. Only the PUBLIC app key belongs
+/// here; the app secret must never ship in the client.
+///
+/// Local: `--dart-define=REVERB_HOST=10.0.2.2 --dart-define=REVERB_PORT=8080
+/// --dart-define=REVERB_SCHEME=http --dart-define=REVERB_APP_KEY=...`
+/// Prod: `--dart-define=REVERB_HOST=ws.yourdomain.com
+/// --dart-define=REVERB_APP_KEY=...` (443 / https by default).
+const String _reverbHostDefine = String.fromEnvironment('REVERB_HOST');
+const String _reverbPortDefine = String.fromEnvironment('REVERB_PORT');
+const String _reverbSchemeDefine = String.fromEnvironment('REVERB_SCHEME');
+const String reverbAppKey = String.fromEnvironment('REVERB_APP_KEY');
+
+final Uri _apiUri = Uri.parse(apiBaseUrl);
+
+/// `http` -> `ws`, `https` -> `wss`; defaults from the API scheme.
+final String reverbScheme = switch ((_reverbSchemeDefine.isEmpty
+        ? _apiUri.scheme
+        : _reverbSchemeDefine)
+    .toLowerCase()) {
+  'http' || 'ws' => 'ws',
+  _ => 'wss',
+};
+
+final String reverbHost = _reverbHostDefine.isEmpty
+    ? _apiUri.host
+    : _reverbHostDefine;
+
+final int reverbPort =
+    int.tryParse(_reverbPortDefine) ?? (reverbScheme == 'wss' ? 443 : 8080);
+
 final guestIdentityServiceProvider = Provider<GuestIdentityService>((ref) {
   return GuestIdentityService();
 });
