@@ -30,7 +30,9 @@ class BlitzQuestionCard extends StatelessWidget {
       return const Center(child: CircularProgressIndicator());
     }
     final x2 = round.isDoublePoints;
-    final reveal = s.phase == PosterSnipePhase.roundReveal ? s.lastReveal : null;
+    final reveal = s.phase == PosterSnipePhase.roundReveal
+        ? s.lastReveal
+        : null;
     final hasImage = round.imageUrl != null;
 
     final prompt = Text(

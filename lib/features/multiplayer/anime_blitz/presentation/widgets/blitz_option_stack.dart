@@ -18,7 +18,9 @@ class BlitzOptionStack extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final options = s.activeRound?.options ?? const <AnimeBlitzOption>[];
-    final reveal = s.phase == PosterSnipePhase.roundReveal ? s.lastReveal : null;
+    final reveal = s.phase == PosterSnipePhase.roundReveal
+        ? s.lastReveal
+        : null;
     final opp = s.room?.opponent;
     final oppPick = reveal?.answers[opp?.progressionId]?.optionId;
     final canTap =

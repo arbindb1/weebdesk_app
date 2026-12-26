@@ -177,7 +177,8 @@ class AnimeBlitzMatchController
       opponentLocked = _P.boolean(j['opponent_locked']);
     } else if (j['opponent_answered'] != null) {
       opponentLocked = _P.boolean(j['opponent_answered']);
-    } else if (newRound || (newPhase && phase == PosterSnipePhase.roundActive)) {
+    } else if (newRound ||
+        (newPhase && phase == PosterSnipePhase.roundActive)) {
       opponentLocked = false;
     }
 

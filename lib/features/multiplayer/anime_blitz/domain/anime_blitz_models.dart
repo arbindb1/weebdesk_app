@@ -15,11 +15,10 @@ typedef _P = PosterSnipeParse;
 class AnimeBlitzOption {
   const AnimeBlitzOption({required this.id, required this.label});
 
-  factory AnimeBlitzOption.fromJson(Map<String, dynamic> j) =>
-      AnimeBlitzOption(
-        id: j['id'] ?? j['option_id'],
-        label: (j['label'] ?? j['title'] ?? '—').toString(),
-      );
+  factory AnimeBlitzOption.fromJson(Map<String, dynamic> j) => AnimeBlitzOption(
+    id: j['id'] ?? j['option_id'],
+    label: (j['label'] ?? j['title'] ?? '—').toString(),
+  );
 
   /// Opaque: ints or strings.
   final Object? id;
@@ -83,7 +82,9 @@ class AnimeBlitzPlayerAnswer {
       AnimeBlitzPlayerAnswer(
         optionId: j['option_id'],
         isCorrect: _P.boolean(j['is_correct']),
-        responseMs: j['response_ms'] == null ? null : _P.integer(j['response_ms']),
+        responseMs: j['response_ms'] == null
+            ? null
+            : _P.integer(j['response_ms']),
         isFirstStrike: _P.boolean(j['is_first_strike']),
         pointsEarned: _P.integer(j['points_earned']),
         streakBonus: _P.integer(j['streak_bonus']),

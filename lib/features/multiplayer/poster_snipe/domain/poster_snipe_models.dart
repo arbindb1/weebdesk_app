@@ -181,6 +181,7 @@ class PosterSnipeSettlementPlayer {
     this.eloDelta = 0,
     this.xpEarned = 0,
     this.coinsEarned = 0,
+    this.livesRemaining,
   });
 
   factory PosterSnipeSettlementPlayer.fromJson(Map<String, dynamic> j) =>
@@ -192,6 +193,9 @@ class PosterSnipeSettlementPlayer {
         eloDelta: _int(j['elo_delta']),
         xpEarned: _int(j['xp_earned']),
         coinsEarned: _int(j['coins_earned']),
+        livesRemaining: j['lives_remaining'] == null
+            ? null
+            : _int(j['lives_remaining']),
       );
 
   final int score;
@@ -203,6 +207,9 @@ class PosterSnipeSettlementPlayer {
   final int eloDelta;
   final int xpEarned;
   final int coinsEarned;
+
+  /// Anime Chain only.
+  final int? livesRemaining;
 }
 
 @immutable

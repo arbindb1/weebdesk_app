@@ -38,11 +38,13 @@ abstract final class RoomMode {
 abstract final class MultiplayerGame {
   static const posterSnipe1v1 = 'poster_snipe_1v1';
   static const animeBlitzDuel = 'anime_blitz_duel';
+  static const animeChain = 'anime_chain';
   static const animeFibbage = 'anime_fibbage';
 
   static String label(String type) => switch (type) {
     posterSnipe1v1 => 'Poster Snipe 1v1',
     animeBlitzDuel => 'Anime Blitz Duel',
+    animeChain => 'Anime Chain',
     animeFibbage => 'Anime Fibbage',
     _ => type.replaceAll('_', ' '),
   };

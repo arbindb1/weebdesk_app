@@ -5,6 +5,7 @@ import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/ui/arcade_button.dart';
 import '../../../mascot/presentation/widgets/mascot_avatar.dart';
 import '../../domain/multiplayer_models.dart';
+import '../../anime_chain/presentation/widgets/chain_hud.dart' show ChainHearts;
 import '../../poster_snipe/domain/poster_snipe_models.dart';
 
 enum PvpOutcome { victory, defeat, draw }
@@ -30,6 +31,9 @@ class PvpMatchResultView extends StatelessWidget {
     required this.scores,
     required this.settlement,
     required this.accent,
+    this.reasonLabel,
+    this.livesOf,
+    this.footerBadge,
   });
 
   final GameRoom room;
@@ -37,6 +41,15 @@ class PvpMatchResultView extends StatelessWidget {
   final Map<int, int> scores;
   final PosterSnipeSettlement? settlement;
   final Color accent;
+
+  /// Contextual chip under the banner (Anime Chain: knockout, turn limit).
+  final String? reasonLabel;
+
+  /// Hearts left per progression id; null hides hearts.
+  final int? Function(int? id)? livesOf;
+
+  /// Optional stat badge above the rewards (e.g. chain length).
+  final String? footerBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +67,7 @@ class PvpMatchResultView extends StatelessWidget {
     if (st != null && st.isForfeit) {
       forfeitNote = myWinner ? 'Opponent Forfeited' : 'Match Forfeited';
     }
+    forfeitNote ??= reasonLabel;
     final me = room.me;
     final opp = room.opponent;
     int scoreOf(GameRoomPlayer? p) =>
@@ -71,6 +85,7 @@ class PvpMatchResultView extends StatelessWidget {
               child: _PodiumCard(
                 player: me,
                 score: scoreOf(me),
+                lives: livesOf?.call(me?.progressionId),
                 winner: myWinner,
                 accent: accent,
               ),
@@ -86,6 +101,7 @@ class PvpMatchResultView extends StatelessWidget {
               child: _PodiumCard(
                 player: opp,
                 score: scoreOf(opp),
+                lives: livesOf?.call(opp?.progressionId),
                 winner: outcome == PvpOutcome.defeat,
                 accent: accent,
               ),
@@ -93,6 +109,12 @@ class PvpMatchResultView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
+        if (footerBadge != null) ...[
+          Center(
+            child: _Pill(label: footerBadge!, color: t.malClash, bold: true),
+          ),
+          const SizedBox(height: 12),
+        ],
         _RewardsCard(isRanked: room.isRanked, mine: st?.players[myId]),
         const SizedBox(height: 20),
         ArcadeButton(
@@ -191,12 +213,14 @@ class _PodiumCard extends StatelessWidget {
     required this.score,
     required this.winner,
     required this.accent,
+    this.lives,
   });
 
   final GameRoomPlayer? player;
   final int score;
   final bool winner;
   final Color accent;
+  final int? lives;
 
   @override
   Widget build(BuildContext context) {
@@ -245,6 +269,7 @@ class _PodiumCard extends StatelessWidget {
                   .tabular,
             ),
           ),
+          if (lives != null) ChainHearts(lives: lives!, size: 18),
         ],
       ),
     );

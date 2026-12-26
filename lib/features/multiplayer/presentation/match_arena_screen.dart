@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../application/room_controller.dart';
 import '../domain/multiplayer_models.dart';
 import '../anime_blitz/presentation/anime_blitz_pvp_screen.dart';
+import '../anime_chain/presentation/anime_chain_pvp_screen.dart';
 import '../poster_snipe/presentation/poster_snipe_pvp_screen.dart';
 import 'live_match_arena_placeholder_screen.dart';
 
@@ -24,6 +25,7 @@ class MatchArenaScreen extends ConsumerWidget {
     return switch (room.gameType) {
       MultiplayerGame.posterSnipe1v1 => PosterSnipePvpScreen(roomCode: code),
       MultiplayerGame.animeBlitzDuel => AnimeBlitzPvpScreen(roomCode: code),
+      MultiplayerGame.animeChain => AnimeChainPvpScreen(roomCode: code),
       _ => LiveMatchArenaPlaceholderScreen(code: code),
     };
   }
