@@ -158,9 +158,21 @@ class _PrivateRoomCardState extends ConsumerState<_PrivateRoomCard> {
   final _code = TextEditingController();
   String _mode = RoomMode.pvp1v1;
   String _game = MultiplayerGame.posterSnipe1v1;
+  int _rounds = 5;
+  int _maxPlayers = 8;
   bool _creating = false;
   bool _joining = false;
   String? _error;
+
+  bool get _isFibbage =>
+      _mode == RoomMode.party && _game == MultiplayerGame.animeFibbage;
+
+  void _setMode(String mode) => setState(() {
+    _mode = mode;
+    _game = mode == RoomMode.party
+        ? MultiplayerGame.animeFibbage
+        : MultiplayerGame.posterSnipe1v1;
+  });
 
   @override
   void dispose() {
@@ -176,7 +188,12 @@ class _PrivateRoomCardState extends ConsumerState<_PrivateRoomCard> {
     try {
       final room = await ref
           .read(multiplayerRepositoryProvider)
-          .createRoom(gameType: _game, mode: _mode);
+          .createRoom(
+            gameType: _game,
+            mode: _mode,
+            maxPlayers: _isFibbage ? _maxPlayers : null,
+            settings: _isFibbage ? {'rounds': _rounds} : null,
+          );
       if (!mounted) return;
       setState(() => _creating = false);
       context.push(multiplayerRoomPath(room.code));
@@ -250,61 +267,65 @@ class _PrivateRoomCardState extends ConsumerState<_PrivateRoomCard> {
                 icon: Icons.sports_mma_rounded,
                 selected: _mode == RoomMode.pvp1v1,
                 accent: t.malClash,
-                onTap: () => setState(() => _mode = RoomMode.pvp1v1),
+                onTap: () => _setMode(RoomMode.pvp1v1),
               ),
               ArenaChoiceChip(
                 label: 'Party Room',
                 icon: Icons.groups_rounded,
                 selected: _mode == RoomMode.party,
                 accent: t.malClash,
-                onTap: () => setState(() => _mode = RoomMode.party),
+                onTap: () => _setMode(RoomMode.party),
               ),
             ],
           ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              ArenaChoiceChip(
-                label: 'Poster Snipe 1v1',
-                selected: _game == MultiplayerGame.posterSnipe1v1,
-                accent: t.posterSnipe,
-                onTap: () =>
-                    setState(() => _game = MultiplayerGame.posterSnipe1v1),
-              ),
-              ArenaChoiceChip(
-                label: 'Anime Blitz Duel',
-                selected: _game == MultiplayerGame.animeBlitzDuel,
-                accent: t.posterSnipe,
-                onTap: () =>
-                    setState(() => _game = MultiplayerGame.animeBlitzDuel),
-              ),
-              ArenaChoiceChip(
-                label: 'Anime Chain',
-                selected: _game == MultiplayerGame.animeChain,
-                accent: t.posterSnipe,
-                onTap: () => setState(() => _game = MultiplayerGame.animeChain),
-              ),
-              ArenaChoiceChip(
-                label: 'Anime Tic-Tac-Toe',
-                selected: _game == MultiplayerGame.ticTacToe,
-                accent: t.posterSnipe,
-                onTap: () => setState(() => _game = MultiplayerGame.ticTacToe),
-              ),
-              ArenaChoiceChip(
-                label: 'The Floor',
-                selected: _game == MultiplayerGame.theFloor,
-                accent: t.posterSnipe,
-                onTap: () => setState(() => _game = MultiplayerGame.theFloor),
-              ),
-              ArenaChoiceChip(
-                label: 'Anime Fibbage',
-                selected: false,
-                accent: t.posterSnipe,
-                soon: true,
-              ),
-            ],
-          ),
+          if (_mode == RoomMode.party)
+            _FibbageOptions(
+              rounds: _rounds,
+              maxPlayers: _maxPlayers,
+              onRounds: (v) => setState(() => _rounds = v),
+              onMaxPlayers: (v) => setState(() => _maxPlayers = v),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ArenaChoiceChip(
+                  label: 'Poster Snipe 1v1',
+                  selected: _game == MultiplayerGame.posterSnipe1v1,
+                  accent: t.posterSnipe,
+                  onTap: () =>
+                      setState(() => _game = MultiplayerGame.posterSnipe1v1),
+                ),
+                ArenaChoiceChip(
+                  label: 'Anime Blitz Duel',
+                  selected: _game == MultiplayerGame.animeBlitzDuel,
+                  accent: t.posterSnipe,
+                  onTap: () =>
+                      setState(() => _game = MultiplayerGame.animeBlitzDuel),
+                ),
+                ArenaChoiceChip(
+                  label: 'Anime Chain',
+                  selected: _game == MultiplayerGame.animeChain,
+                  accent: t.posterSnipe,
+                  onTap: () =>
+                      setState(() => _game = MultiplayerGame.animeChain),
+                ),
+                ArenaChoiceChip(
+                  label: 'Anime Tic-Tac-Toe',
+                  selected: _game == MultiplayerGame.ticTacToe,
+                  accent: t.posterSnipe,
+                  onTap: () =>
+                      setState(() => _game = MultiplayerGame.ticTacToe),
+                ),
+                ArenaChoiceChip(
+                  label: 'The Floor',
+                  selected: _game == MultiplayerGame.theFloor,
+                  accent: t.posterSnipe,
+                  onTap: () => setState(() => _game = MultiplayerGame.theFloor),
+                ),
+              ],
+            ),
           SizedBox(
             width: double.infinity,
             child: ArcadeButton(
@@ -356,6 +377,63 @@ class _PrivateRoomCardState extends ConsumerState<_PrivateRoomCard> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Compact Rounds / Max Players selectors for an Anime Fibbage party room.
+class _FibbageOptions extends StatelessWidget {
+  const _FibbageOptions({
+    required this.rounds,
+    required this.maxPlayers,
+    required this.onRounds,
+    required this.onMaxPlayers,
+  });
+
+  final int rounds;
+  final int maxPlayers;
+  final ValueChanged<int> onRounds;
+  final ValueChanged<int> onMaxPlayers;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arcade;
+    final text = context.arcadeText;
+    Widget row(
+      String label,
+      List<int> values,
+      int current,
+      ValueChanged<int> on,
+    ) => Row(
+      spacing: 8,
+      children: [
+        SizedBox(
+          width: 84,
+          child: Text(label, style: text.labelLarge!.copyWith(color: t.ink)),
+        ),
+        for (final v in values)
+          ArenaChoiceChip(
+            label: '$v',
+            selected: v == current,
+            accent: t.dailyDrop,
+            onTap: () => on(v),
+          ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Text(
+          'Anime Fibbage · Party Rooms (3–8 Players)',
+          style: text.labelLarge!.copyWith(
+            color: t.ink,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        row('Rounds', const [3, 5, 7], rounds, onRounds),
+        row('Max Players', const [4, 6, 8], maxPlayers, onMaxPlayers),
+      ],
     );
   }
 }

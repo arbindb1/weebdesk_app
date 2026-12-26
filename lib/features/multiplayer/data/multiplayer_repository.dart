@@ -32,6 +32,7 @@ class MultiplayerRepository {
     required String gameType,
     required String mode,
     bool isRanked = false,
+    int? maxPlayers,
     Map<String, dynamic>? settings,
   }) async {
     final res = await _dio.post<Object?>(
@@ -40,6 +41,7 @@ class MultiplayerRepository {
         'game_type': gameType,
         'mode': mode,
         'is_ranked': isRanked,
+        'max_players': ?maxPlayers,
         'settings': ?settings,
       },
     );

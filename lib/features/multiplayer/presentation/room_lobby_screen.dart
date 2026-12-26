@@ -43,7 +43,13 @@ class _RoomLobbyScreenState extends ConsumerState<RoomLobbyScreen> {
       final room = next.room;
       if (room != null && room.isLive && !_countdown) {
         HapticFeedback.heavyImpact();
-        setState(() => _countdown = true);
+        if (room.gameType == MultiplayerGame.animeFibbage) {
+          // Party mode runs its own BLUFF! countdown inside the arena.
+          _countdown = true;
+          _enterMatch();
+        } else {
+          setState(() => _countdown = true);
+        }
       }
     });
     final s = ref.watch(provider);
@@ -122,8 +128,11 @@ class _RoomLobbyScreenState extends ConsumerState<RoomLobbyScreen> {
               const SizedBox(height: 16),
               if (room.is1v1)
                 DuelLayout(room: room)
-              else
+              else ...[
+                PartyStatusBar(room: room),
+                const SizedBox(height: 10),
                 PartyLayout(room: room),
+              ],
               if (s.error != null) ...[
                 const SizedBox(height: 12),
                 Text(
