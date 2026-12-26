@@ -10,3 +10,19 @@ games that need to go:
 guild license make more interesting
 
 in poster snipe dont show multiple anime name like if i type spy x family dont show multiple spy x family like s2, movies etc etc just show spy x family 
+
+image in would you rather
+
+either remove red flag scanner or make it interesting
+
+also allow share to community
+
+
+
+- English title in poster snipe
+- When i go back and open poster snipe again it should show the last thing i got wrong instead it should start new poster snipe game
+- even after playing guild gatekeeper it doesnt show tick mark... same for keep bench and cut
+
+- i havent even played 4 button blitz but it shows tick mark ... same for would you rather..
+
+- in anime imposter it says the player name field is required even though i have entered your nickname ( this happense when i cllick create room)

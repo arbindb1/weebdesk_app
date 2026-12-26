@@ -1,6 +1,7 @@
 # Project docs
 PRD.md
 CLAUDE.md
+reverb.env.json
 
 # Miscellaneous
 *.class
@@ -51,3 +52,4 @@ app.*.map.json
 # Local project documentation and deployment notes
 /docs/documentation/
 /docs/deployment/
+
