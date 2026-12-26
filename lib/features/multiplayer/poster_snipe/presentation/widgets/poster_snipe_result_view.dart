@@ -1,0 +1,312 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../../app/theme/arcade_theme.dart';
+import '../../../../../core/ui/arcade_button.dart';
+import '../../../../mascot/presentation/widgets/mascot_avatar.dart';
+import '../../../domain/multiplayer_models.dart';
+import '../../domain/poster_snipe_models.dart';
+
+enum PosterSnipeOutcome { victory, defeat, draw }
+
+PosterSnipeOutcome posterSnipeOutcome(PosterSnipeMatchState s) {
+  final st = s.settlement;
+  if (st == null) return PosterSnipeOutcome.draw;
+  final mine = st.players[s.myId]?.result;
+  if (mine == 'win') return PosterSnipeOutcome.victory;
+  if (mine == 'loss') return PosterSnipeOutcome.defeat;
+  if (st.isDraw || st.winnerProgressionId == null) {
+    return PosterSnipeOutcome.draw;
+  }
+  return st.winnerProgressionId == s.myId
+      ? PosterSnipeOutcome.victory
+      : PosterSnipeOutcome.defeat;
+}
+
+/// Post-match settlement: banner, VS podium, Elo and rewards, exits.
+class PosterSnipeResultView extends StatelessWidget {
+  const PosterSnipeResultView({super.key, required this.s});
+
+  final PosterSnipeMatchState s;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arcade;
+    final text = context.arcadeText;
+    final room = s.room!;
+    final outcome = posterSnipeOutcome(s);
+    final st = s.settlement;
+    final myWinner = outcome == PosterSnipeOutcome.victory;
+    final (label, color) = switch (outcome) {
+      PosterSnipeOutcome.victory => ('VICTORY', ArcadePalette.blindRank),
+      PosterSnipeOutcome.defeat => ('DEFEAT', ArcadePalette.redFlag),
+      PosterSnipeOutcome.draw => ('DRAW', ArcadePalette.dailyDrop),
+    };
+    String? forfeitNote;
+    if (st != null && st.isForfeit) {
+      forfeitNote = myWinner ? 'Opponent Forfeited' : 'Match Forfeited';
+    }
+    final me = room.me;
+    final opp = room.opponent;
+    int scoreOf(GameRoomPlayer? p) =>
+        s.scores[p?.progressionId] ?? st?.players[p?.progressionId]?.score ?? 0;
+
+    return ListView(
+      padding: EdgeInsets.fromLTRB(t.gutter, 12, t.gutter, t.gutter),
+      children: [
+        _Banner(label: label, color: color, sub: forfeitNote),
+        const SizedBox(height: 16),
+        Row(
+          spacing: 10,
+          children: [
+            Expanded(
+              child: _PodiumCard(
+                player: me,
+                score: scoreOf(me),
+                winner: myWinner,
+              ),
+            ),
+            Text(
+              'VS',
+              style: text.titleMedium!.copyWith(
+                color: t.inkMuted,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            Expanded(
+              child: _PodiumCard(
+                player: opp,
+                score: scoreOf(opp),
+                winner: outcome == PosterSnipeOutcome.defeat,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        _RewardsCard(isRanked: room.isRanked, mine: st?.players[s.myId]),
+        const SizedBox(height: 20),
+        ArcadeButton(
+          label: 'Back to Multiplayer Hub',
+          icon: Icons.home_rounded,
+          accent: t.posterSnipe,
+          onPressed: () => context.go('/arcade/multiplayer'),
+        ),
+        const SizedBox(height: 10),
+        ArcadeButton(
+          label: 'Match History',
+          icon: Icons.history_rounded,
+          accent: t.surface,
+          variant: ArcadeButtonVariant.outline,
+          onPressed: () => context.push('/passport/matches'),
+        ),
+      ],
+    );
+  }
+}
+
+class _Banner extends StatelessWidget {
+  const _Banner({required this.label, required this.color, this.sub});
+
+  final String label;
+  final Color color;
+  final String? sub;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arcade;
+    final text = context.arcadeText;
+    return Column(
+      spacing: 6,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: t.borderRadius,
+            border: t.outline,
+            boxShadow: t.hardShadow,
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: text.headlineMedium!.copyWith(
+              color: t.ink,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 2,
+            ),
+          ),
+        ),
+        if (sub != null) _Pill(label: sub!, color: t.surface),
+      ],
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.label, required this.color, this.bold = false});
+
+  final String label;
+  final Color color;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arcade;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: t.pillRadius,
+        border: Border.all(color: t.ink, width: 2),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: Text(
+          label,
+          style: context.arcadeText.labelLarge!
+              .copyWith(
+                color: t.ink,
+                fontWeight: bold ? FontWeight.w900 : FontWeight.w700,
+              )
+              .tabular,
+        ),
+      ),
+    );
+  }
+}
+
+class _PodiumCard extends StatelessWidget {
+  const _PodiumCard({
+    required this.player,
+    required this.score,
+    required this.winner,
+  });
+
+  final GameRoomPlayer? player;
+  final int score;
+  final bool winner;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arcade;
+    final text = context.arcadeText;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      decoration: BoxDecoration(
+        color: winner ? t.posterSnipe : t.surface,
+        borderRadius: t.borderRadius,
+        border: t.outline,
+        boxShadow: t.hardShadow,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          SizedBox(
+            height: 22,
+            child: winner
+                ? const Icon(
+                    Icons.workspace_premium_rounded,
+                    color: ArcadePalette.connections,
+                  )
+                : null,
+          ),
+          if (player != null)
+            MascotAvatar(loadout: player!.mascotLoadout, size: 64),
+          Text(
+            player?.displayName ?? '—',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.labelLarge!.copyWith(
+              color: t.ink,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          TweenAnimationBuilder<int>(
+            tween: IntTween(begin: 0, end: score),
+            duration: const Duration(milliseconds: 900),
+            curve: Curves.easeOutCubic,
+            builder: (_, v, _) => Text(
+              '$v',
+              style: text.headlineSmall!
+                  .copyWith(color: t.ink, fontWeight: FontWeight.w900)
+                  .tabular,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RewardsCard extends StatelessWidget {
+  const _RewardsCard({required this.isRanked, required this.mine});
+
+  final bool isRanked;
+  final PosterSnipeSettlementPlayer? mine;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arcade;
+    final text = context.arcadeText;
+    final m = mine;
+    Widget elo;
+    if (!isRanked) {
+      elo = _Pill(label: 'Unranked Friendly Duel', color: t.surface);
+    } else if (m == null || m.eloBefore == null || m.eloAfter == null) {
+      elo = Text(
+        'Elo updating…',
+        style: text.bodyMedium!.copyWith(color: t.inkMuted),
+      );
+    } else {
+      final up = m.eloDelta >= 0;
+      elo = Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 12,
+        children: [
+          TweenAnimationBuilder<int>(
+            tween: IntTween(begin: m.eloBefore!, end: m.eloAfter!),
+            duration: const Duration(milliseconds: 1200),
+            curve: Curves.easeOutCubic,
+            builder: (_, v, _) => Text(
+              '$v',
+              style: text.displaySmall!
+                  .copyWith(color: t.ink, fontWeight: FontWeight.w900)
+                  .tabular,
+            ),
+          ),
+          _Pill(
+            label: '${up ? '+' : ''}${m.eloDelta} ELO',
+            color: up ? ArcadePalette.blindRank : ArcadePalette.redFlag,
+            bold: true,
+          ),
+        ],
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: t.borderRadius,
+        border: t.outline,
+        boxShadow: t.hardShadow,
+      ),
+      child: Column(
+        spacing: 12,
+        children: [
+          elo,
+          if (m != null)
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              alignment: WrapAlignment.center,
+              children: [
+                _Pill(label: '+${m.xpEarned} XP', color: t.malClash),
+                _Pill(label: '+${m.coinsEarned} Coins', color: t.dailyDrop),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}

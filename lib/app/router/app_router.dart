@@ -19,7 +19,7 @@ import '../../features/matches/presentation/match_history_screen.dart';
 import '../../features/pass_and_play/forehead_charades/presentation/forehead_charades_screen.dart';
 import '../../features/pass_and_play/pass_the_bomb/presentation/pass_the_bomb_screen.dart';
 import '../../features/pass_and_play/weeb_feud/presentation/weeb_feud_screen.dart';
-import '../../features/multiplayer/presentation/live_match_arena_placeholder_screen.dart';
+import '../../features/multiplayer/presentation/match_arena_screen.dart';
 import '../../features/multiplayer/presentation/matchmaking_queue_screen.dart';
 import '../../features/multiplayer/presentation/multiplayer_hub_screen.dart';
 import '../../features/multiplayer/presentation/room_lobby_screen.dart';
@@ -131,10 +131,9 @@ final appRouter = GoRouter(
                     GoRoute(
                       path: 'match/:code',
                       parentNavigatorKey: _rootNavigatorKey,
-                      builder: (context, state) =>
-                          LiveMatchArenaPlaceholderScreen(
-                            code: state.pathParameters['code']!.toUpperCase(),
-                          ),
+                      builder: (context, state) => MatchArenaScreen(
+                        code: state.pathParameters['code']!.toUpperCase(),
+                      ),
                     ),
                   ],
                 ),

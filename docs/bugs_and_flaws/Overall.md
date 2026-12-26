@@ -26,3 +26,9 @@ also allow share to community
 - i havent even played 4 button blitz but it shows tick mark ... same for would you rather..
 
 - in anime imposter it says the player name field is required even though i have entered your nickname ( this happense when i cllick create room)
+
+- in forehead charades also add swipe left for right optin for correct or pass
+
+- put games that doesnt effect the level up/doesnt make sense in level up like would you rather,keep,bench,cut and tier list put them/ arrange them is suitable manner and also remove community and weeb feud
+
+- mascot customization is not good .. the customs doesnt even match mascot and add more anime related customization 
