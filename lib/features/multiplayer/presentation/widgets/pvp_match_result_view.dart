@@ -34,6 +34,7 @@ class PvpMatchResultView extends StatelessWidget {
     this.reasonLabel,
     this.livesOf,
     this.footerBadge,
+    this.extras = const [],
   });
 
   final GameRoom room;
@@ -50,6 +51,9 @@ class PvpMatchResultView extends StatelessWidget {
 
   /// Optional stat badge above the rewards (e.g. chain length).
   final String? footerBadge;
+
+  /// Extra mode-specific widgets shown above the rewards card.
+  final List<Widget> extras;
 
   @override
   Widget build(BuildContext context) {
@@ -115,6 +119,7 @@ class PvpMatchResultView extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
+        for (final w in extras) ...[w, const SizedBox(height: 12)],
         _RewardsCard(isRanked: room.isRanked, mine: st?.players[myId]),
         const SizedBox(height: 20),
         ArcadeButton(

@@ -6,6 +6,7 @@ import '../domain/multiplayer_models.dart';
 import '../anime_blitz/presentation/anime_blitz_pvp_screen.dart';
 import '../anime_chain/presentation/anime_chain_pvp_screen.dart';
 import '../poster_snipe/presentation/poster_snipe_pvp_screen.dart';
+import '../tic_tac_toe/presentation/anime_tic_tac_toe_pvp_screen.dart';
 import 'live_match_arena_placeholder_screen.dart';
 
 /// Picks the live arena for a started room by game type. Unknown games keep
@@ -26,6 +27,7 @@ class MatchArenaScreen extends ConsumerWidget {
       MultiplayerGame.posterSnipe1v1 => PosterSnipePvpScreen(roomCode: code),
       MultiplayerGame.animeBlitzDuel => AnimeBlitzPvpScreen(roomCode: code),
       MultiplayerGame.animeChain => AnimeChainPvpScreen(roomCode: code),
+      MultiplayerGame.ticTacToe => AnimeTicTacToePvpScreen(roomCode: code),
       _ => LiveMatchArenaPlaceholderScreen(code: code),
     };
   }

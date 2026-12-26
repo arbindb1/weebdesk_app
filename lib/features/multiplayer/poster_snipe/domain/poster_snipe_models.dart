@@ -182,6 +182,8 @@ class PosterSnipeSettlementPlayer {
     this.xpEarned = 0,
     this.coinsEarned = 0,
     this.livesRemaining,
+    this.mark,
+    this.cellsClaimed,
   });
 
   factory PosterSnipeSettlementPlayer.fromJson(Map<String, dynamic> j) =>
@@ -196,6 +198,10 @@ class PosterSnipeSettlementPlayer {
         livesRemaining: j['lives_remaining'] == null
             ? null
             : _int(j['lives_remaining']),
+        mark: _str(j['mark']),
+        cellsClaimed: j['cells_claimed'] == null
+            ? null
+            : _int(j['cells_claimed']),
       );
 
   final int score;
@@ -210,6 +216,10 @@ class PosterSnipeSettlementPlayer {
 
   /// Anime Chain only.
   final int? livesRemaining;
+
+  /// Tic-Tac-Toe only: `X` or `O`, and squares owned at the end.
+  final String? mark;
+  final int? cellsClaimed;
 }
 
 @immutable
@@ -220,6 +230,7 @@ class PosterSnipeSettlement {
     this.reason,
     this.matchRecordId,
     this.players = const {},
+    this.winningLine,
   });
 
   static PosterSnipeSettlement? tryParse(Object? raw) {
@@ -246,6 +257,9 @@ class PosterSnipeSettlement {
           ? null
           : _int(j['match_record_id']),
       players: players,
+      winningLine: j['winning_line'] is List
+          ? [for (final v in j['winning_line'] as List) _int(v)]
+          : null,
     );
   }
 
@@ -254,6 +268,9 @@ class PosterSnipeSettlement {
   final String? reason;
   final int? matchRecordId;
   final Map<int, PosterSnipeSettlementPlayer> players;
+
+  /// Tic-Tac-Toe only: the three winning square indexes.
+  final List<int>? winningLine;
 
   bool get isForfeit => reason == 'forfeit';
 }

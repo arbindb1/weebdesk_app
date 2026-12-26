@@ -118,9 +118,10 @@ class _RankedCardState extends ConsumerState<_RankedCard> {
               ),
               ArenaChoiceChip(
                 label: 'Tic-Tac-Toe',
-                selected: false,
+                selected: _game == MultiplayerGame.ticTacToe,
                 accent: Colors.white,
-                soon: true,
+                icon: Icons.grid_3x3_rounded,
+                onTap: () => setState(() => _game = MultiplayerGame.ticTacToe),
               ),
               ArenaChoiceChip(
                 label: 'The Floor',
@@ -282,6 +283,12 @@ class _PrivateRoomCardState extends ConsumerState<_PrivateRoomCard> {
                 selected: _game == MultiplayerGame.animeChain,
                 accent: t.posterSnipe,
                 onTap: () => setState(() => _game = MultiplayerGame.animeChain),
+              ),
+              ArenaChoiceChip(
+                label: 'Anime Tic-Tac-Toe',
+                selected: _game == MultiplayerGame.ticTacToe,
+                accent: t.posterSnipe,
+                onTap: () => setState(() => _game = MultiplayerGame.ticTacToe),
               ),
               ArenaChoiceChip(
                 label: 'Anime Fibbage',
