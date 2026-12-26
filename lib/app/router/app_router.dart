@@ -31,9 +31,14 @@ import '../../features/would_you_rather/presentation/would_you_rather_screen.dar
 /// Every reachable path. Anything else (retired modes, stale deep links)
 /// lands on the Home Hub instead of an error screen.
 final _knownPath = RegExp(
-  r'^/(arcade(/(blind-rank|poster-snipe|squad-builder|'
+  r'^/(join/[A-Za-z0-9]{6}|arcade(/(blind-rank|poster-snipe|squad-builder|'
   r'keep-bench-cut|would-you-rather|blitz|gatekeeper|imposter|guess-who|pass-the-bomb|forehead-charades|weeb-feud|multiplayer(/queue|/room/[A-Za-z0-9]{6}|/match/[A-Za-z0-9]{6})?))?|community(/post/[^/]+)?|leagues|passport(/wardrobe|/matches)?)$',
 );
+
+/// Lands an invite on the Multiplayer Hub, which opens the preview sheet.
+String _joinLocation(String code) => RegExp(r'^[A-Za-z0-9]{6}$').hasMatch(code)
+    ? '/arcade/multiplayer?join=${code.toUpperCase()}'
+    : '/arcade';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -41,6 +46,11 @@ final appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: '/arcade',
   redirect: (context, state) {
+    // weebdesk://join/CODE: "join" parses as the host, the code as the path.
+    final uri = state.uri;
+    if (uri.host == 'join' && uri.pathSegments.isNotEmpty) {
+      return _joinLocation(uri.pathSegments.first);
+    }
     final path = state.uri.path;
     final normalized = path.length > 1 && path.endsWith('/')
         ? path.substring(0, path.length - 1)
@@ -48,6 +58,11 @@ final appRouter = GoRouter(
     return _knownPath.hasMatch(normalized) ? null : '/arcade';
   },
   routes: [
+    GoRoute(
+      path: '/join/:code',
+      redirect: (context, state) =>
+          _joinLocation(state.pathParameters['code'] ?? ''),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) =>
           _AppShell(navigationShell: navigationShell),

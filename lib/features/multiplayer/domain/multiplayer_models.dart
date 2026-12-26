@@ -294,3 +294,118 @@ extension GameRoomMerge on GameRoom {
     players: players,
   );
 }
+
+/// Pre-join look at a room (`GET /rooms/{code}/preview`).
+@immutable
+class RoomPreview {
+  const RoomPreview({
+    required this.code,
+    required this.gameType,
+    required this.status,
+    required this.isRanked,
+    required this.playerCount,
+    required this.maxPlayers,
+    required this.minPlayers,
+    required this.hostProgressionId,
+    required this.hostName,
+    required this.hostMascot,
+    required this.canJoin,
+    this.cannotJoinReason,
+  });
+
+  factory RoomPreview.fromJson(Object? body) {
+    final j = unwrapBody(body);
+    final host = _map(j['host']) ?? const <String, dynamic>{};
+    return RoomPreview(
+      code: '${j['code'] ?? ''}'.toUpperCase(),
+      gameType: _strOrNull(j['game_type']) ?? MultiplayerGame.posterSnipe1v1,
+      status: _strOrNull(j['status']) ?? RoomStatus.waiting,
+      isRanked: _bool(j['is_ranked']),
+      playerCount: _int(j['player_count']),
+      maxPlayers: _int(j['max_players']).clamp(1, 16),
+      minPlayers: _int(j['min_players']).clamp(1, 16),
+      hostProgressionId: _int(host['progression_id'] ?? host['id']),
+      hostName: _strOrNull(host['display_name']) ?? 'Host',
+      hostMascot: MascotLoadout.fromJson(
+        _map(host['mascot'] ?? host['mascot_loadout']),
+      ),
+      canJoin: _bool(j['can_join']),
+      cannotJoinReason: _strOrNull(j['cannot_join_reason']),
+    );
+  }
+
+  final String code;
+  final String gameType;
+  final String status;
+  final bool isRanked;
+  final int playerCount;
+  final int maxPlayers;
+  final int minPlayers;
+  final int hostProgressionId;
+  final String hostName;
+  final MascotLoadout hostMascot;
+  final bool canJoin;
+  final String? cannotJoinReason;
+
+  /// Plain-language reason the room cannot be joined.
+  String get blockedMessage {
+    final r = (cannotJoinReason ?? '').toLowerCase();
+    if (r.contains('full') || playerCount >= maxPlayers) {
+      return 'Room is full';
+    }
+    if (r.contains('start') ||
+        r.contains('progress') ||
+        r.contains('live') ||
+        RoomStatus.isLive(status)) {
+      return 'Match already started';
+    }
+    return 'Room is closed';
+  }
+}
+
+/// `room.rematch_offered` payload.
+@immutable
+class RematchOffer {
+  const RematchOffer({
+    required this.oldRoomCode,
+    required this.rematchRoomCode,
+    required this.offeredByProgressionId,
+    required this.offeredByName,
+    required this.gameType,
+  });
+
+  factory RematchOffer.fromJson(Object? body) {
+    final j = unwrapBody(body);
+    final inner = _map(j['rematch']) ?? j;
+    return RematchOffer(
+      oldRoomCode: '${inner['old_room_code'] ?? ''}'.toUpperCase(),
+      rematchRoomCode: '${inner['rematch_room_code'] ?? ''}'.toUpperCase(),
+      offeredByProgressionId: _int(inner['offered_by_progression_id']),
+      offeredByName: _strOrNull(inner['offered_by_name']) ?? 'Your opponent',
+      gameType: _strOrNull(inner['game_type']) ?? '',
+    );
+  }
+
+  final String oldRoomCode;
+  final String rematchRoomCode;
+  final int offeredByProgressionId;
+  final String offeredByName;
+  final String gameType;
+}
+
+/// `POST /rooms/{code}/rematch` response.
+@immutable
+class RematchResponse {
+  const RematchResponse({required this.rematchRoom, required this.created});
+
+  factory RematchResponse.fromJson(Object? body) {
+    final j = unwrapBody(body);
+    return RematchResponse(
+      rematchRoom: GameRoom.fromJson(j['rematch_room'] ?? j['room']),
+      created: _bool(j['created']),
+    );
+  }
+
+  final GameRoom rematchRoom;
+  final bool created;
+}

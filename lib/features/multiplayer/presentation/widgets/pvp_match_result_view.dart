@@ -5,6 +5,7 @@ import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/ui/arcade_button.dart';
 import '../../../mascot/presentation/widgets/mascot_avatar.dart';
 import '../../domain/multiplayer_models.dart';
+import 'rematch_widgets.dart';
 import '../../anime_chain/presentation/widgets/chain_hud.dart' show ChainHearts;
 import '../../poster_snipe/domain/poster_snipe_models.dart';
 
@@ -80,6 +81,7 @@ class PvpMatchResultView extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(t.gutter, 12, t.gutter, t.gutter),
       children: [
+        RematchBanner(code: room.code),
         _Banner(label: label, color: color, sub: forfeitNote),
         const SizedBox(height: 16),
         Row(
@@ -122,6 +124,8 @@ class PvpMatchResultView extends StatelessWidget {
         for (final w in extras) ...[w, const SizedBox(height: 12)],
         _RewardsCard(isRanked: room.isRanked, mine: st?.players[myId]),
         const SizedBox(height: 20),
+        RematchButton(code: room.code, isRanked: room.isRanked),
+        const SizedBox(height: 10),
         ArcadeButton(
           label: 'Back to Multiplayer Hub',
           icon: Icons.home_rounded,

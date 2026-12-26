@@ -8,9 +8,28 @@ import 'vs_badge.dart';
 
 /// Side-by-side VS cards for `pvp_1v1`.
 class DuelLayout extends StatelessWidget {
-  const DuelLayout({super.key, required this.room});
+  const DuelLayout({super.key, required this.room, this.onKick});
 
   final GameRoom room;
+
+  /// Host-only remove action; shown on every card but the host's own.
+  final ValueChanged<GameRoomPlayer>? onKick;
+
+  Widget _card(GameRoomPlayer p) {
+    final card = ArenaPlayerCard(player: p);
+    if (onKick == null || p.isMe || p.isHost) return card;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        card,
+        Positioned(
+          top: -6,
+          left: -6,
+          child: KickButton(player: p, onKick: onKick!),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,17 +45,9 @@ class DuelLayout extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       spacing: 8,
       children: [
-        Expanded(
-          child: left == null
-              ? const WaitingSlot()
-              : ArenaPlayerCard(player: left),
-        ),
+        Expanded(child: left == null ? const WaitingSlot() : _card(left)),
         const VsBadge(),
-        Expanded(
-          child: right == null
-              ? const WaitingSlot()
-              : ArenaPlayerCard(player: right),
-        ),
+        Expanded(child: right == null ? const WaitingSlot() : _card(right)),
       ],
     );
   }
@@ -45,9 +56,10 @@ class DuelLayout extends StatelessWidget {
 /// Compact list of 3-8 seats for party rooms: avatar, name, host crown and
 /// ready check per row, plus open seats.
 class PartyLayout extends StatelessWidget {
-  const PartyLayout({super.key, required this.room});
+  const PartyLayout({super.key, required this.room, this.onKick});
 
   final GameRoom room;
+  final ValueChanged<GameRoomPlayer>? onKick;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +68,8 @@ class PartyLayout extends StatelessWidget {
     return Column(
       spacing: 8,
       children: [
-        for (final p in room.players) _PartySeat(player: p),
+        for (final p in room.players)
+          _PartySeat(player: p, onKick: p.isMe || p.isHost ? null : onKick),
         for (var i = 0; i < open; i++) const _OpenSeat(),
       ],
     );
@@ -64,9 +77,10 @@ class PartyLayout extends StatelessWidget {
 }
 
 class _PartySeat extends StatelessWidget {
-  const _PartySeat({required this.player});
+  const _PartySeat({required this.player, this.onKick});
 
   final GameRoomPlayer player;
+  final ValueChanged<GameRoomPlayer>? onKick;
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +133,44 @@ class _PartySeat extends StatelessWidget {
               color: ready ? ArcadePalette.blindRank : t.inkMuted,
               size: 22,
             ),
+            if (onKick != null) KickButton(player: player, onKick: onKick!),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Small remove-player icon shown to the host on other players' cards.
+class KickButton extends StatelessWidget {
+  const KickButton({super.key, required this.player, required this.onKick});
+
+  final GameRoomPlayer player;
+  final ValueChanged<GameRoomPlayer> onKick;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arcade;
+    return Semantics(
+      button: true,
+      label: 'Remove ${player.displayName}',
+      child: InkResponse(
+        onTap: () => onKick(player),
+        radius: 22,
+        child: Container(
+          width: 32,
+          height: 32,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: t.surface,
+            shape: BoxShape.circle,
+            border: Border.all(color: t.ink, width: 2),
+          ),
+          child: Icon(
+            Icons.person_remove_rounded,
+            size: 16,
+            color: ArcadePalette.redFlag,
+          ),
         ),
       ),
     );

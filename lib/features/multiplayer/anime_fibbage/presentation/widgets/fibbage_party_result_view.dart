@@ -6,6 +6,7 @@ import '../../../../../core/ui/arcade_button.dart';
 import '../../../../mascot/presentation/widgets/mascot_avatar.dart';
 import '../../domain/anime_fibbage_models.dart';
 import 'fibbage_common.dart';
+import '../../../presentation/widgets/rematch_widgets.dart';
 
 /// Party podium, standings, superlative awards and rewards.
 class FibbagePartyResultView extends StatelessWidget {
@@ -40,6 +41,7 @@ class FibbagePartyResultView extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(t.gutter, 12, t.gutter, t.gutter),
       children: [
+        if (s.room != null) RematchBanner(code: s.room!.code),
         _Banner(endedEarly: st?.endedEarly ?? false),
         const SizedBox(height: 16),
         _Podium(s: s, top: top),
@@ -55,6 +57,10 @@ class FibbagePartyResultView extends StatelessWidget {
         ],
         _Rewards(xp: mine?.xpEarned ?? 0, coins: mine?.coinsEarned ?? 0),
         const SizedBox(height: 20),
+        if (s.room != null) ...[
+          RematchButton(code: s.room!.code, isRanked: s.room!.isRanked),
+          const SizedBox(height: 10),
+        ],
         ArcadeButton(
           label: 'Back to Multiplayer Hub',
           icon: Icons.home_rounded,

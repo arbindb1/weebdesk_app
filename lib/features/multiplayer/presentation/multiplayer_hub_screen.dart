@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,20 +10,62 @@ import '../../../core/ui/arcade_pill_tag.dart';
 import '../../../core/ui/arcade_screen_header.dart';
 import '../../../core/ui/arcade_tile.dart';
 import '../../progression/application/progression_controller.dart';
+import '../application/active_room_provider.dart';
 import '../data/multiplayer_repository.dart';
 import '../domain/multiplayer_models.dart';
+import 'room_routes.dart';
+import 'widgets/active_match_banner.dart';
 import 'widgets/choice_chip.dart';
+import 'widgets/room_invite_preview_sheet.dart';
 
-String multiplayerRoomPath(String code) => '/arcade/multiplayer/room/$code';
-String multiplayerMatchPath(String code) => '/arcade/multiplayer/match/$code';
-String multiplayerQueuePath(String game) =>
-    '/arcade/multiplayer/queue?game=$game';
+export 'room_routes.dart';
 
-class MultiplayerHubScreen extends ConsumerWidget {
+class MultiplayerHubScreen extends ConsumerStatefulWidget {
   const MultiplayerHubScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MultiplayerHubScreen> createState() =>
+      _MultiplayerHubScreenState();
+}
+
+class _MultiplayerHubScreenState extends ConsumerState<MultiplayerHubScreen>
+    with WidgetsBindingObserver {
+  String? _handledJoin;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(activeRoomProvider);
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // weebdesk://join/CODE lands here as ?join=CODE.
+    final join = GoRouterState.of(context).uri.queryParameters['join'];
+    if (join != null && join.length == 6 && join != _handledJoin) {
+      _handledJoin = join;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) RoomInvitePreviewSheet.show(context, join);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.arcade;
     return Scaffold(
       body: SafeArea(
@@ -36,6 +77,7 @@ class MultiplayerHubScreen extends ConsumerWidget {
               eyebrow: 'LIVE',
               accent: t.redFlag,
             ),
+            const ActiveMatchBanner(),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: t.gutter),
               child: const Column(
@@ -161,7 +203,6 @@ class _PrivateRoomCardState extends ConsumerState<_PrivateRoomCard> {
   int _rounds = 5;
   int _maxPlayers = 8;
   bool _creating = false;
-  bool _joining = false;
   String? _error;
 
   bool get _isFibbage =>
@@ -196,7 +237,8 @@ class _PrivateRoomCardState extends ConsumerState<_PrivateRoomCard> {
           );
       if (!mounted) return;
       setState(() => _creating = false);
-      context.push(multiplayerRoomPath(room.code));
+      await context.push(multiplayerRoomPath(room.code));
+      if (mounted) ref.invalidate(activeRoomProvider);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -212,31 +254,9 @@ class _PrivateRoomCardState extends ConsumerState<_PrivateRoomCard> {
       setState(() => _error = 'Enter the 6-character room code.');
       return;
     }
-    setState(() {
-      _joining = true;
-      _error = null;
-    });
-    try {
-      final room = await ref.read(multiplayerRepositoryProvider).joinRoom(code);
-      if (!mounted) return;
-      setState(() => _joining = false);
-      context.push(multiplayerRoomPath(room.code));
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _joining = false;
-        _error = _joinError(e);
-      });
-    }
-  }
-
-  static String _joinError(Object e) {
-    final status = e is DioException ? e.response?.statusCode : null;
-    return switch (status) {
-      404 => 'No room found with that code.',
-      409 => 'That room is full or already started.',
-      _ => apiErrorMessage(e),
-    };
+    setState(() => _error = null);
+    await RoomInvitePreviewSheet.show(context, code);
+    if (mounted) ref.invalidate(activeRoomProvider);
   }
 
   @override
@@ -333,7 +353,7 @@ class _PrivateRoomCardState extends ConsumerState<_PrivateRoomCard> {
               icon: Icons.add_rounded,
               accent: t.malClash,
               loading: _creating,
-              onPressed: _creating || _joining ? null : _create,
+              onPressed: _creating ? null : _create,
             ),
           ),
           Divider(color: t.divider, height: 4),
@@ -370,8 +390,7 @@ class _PrivateRoomCardState extends ConsumerState<_PrivateRoomCard> {
               ArcadeButton(
                 label: 'Join',
                 accent: t.arena,
-                loading: _joining,
-                onPressed: _creating || _joining ? null : _join,
+                onPressed: _creating ? null : _join,
               ),
             ],
           ),

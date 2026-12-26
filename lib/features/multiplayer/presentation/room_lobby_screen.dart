@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../app/theme/arcade_theme.dart';
 import '../../../core/ui/arcade_button.dart';
 import '../application/room_controller.dart';
 import '../domain/multiplayer_models.dart';
-import 'multiplayer_hub_screen.dart';
+import 'room_routes.dart';
 import 'widgets/match_countdown_overlay.dart';
 import 'widgets/room_player_layouts.dart';
 import 'widgets/room_top_bar.dart';
@@ -32,6 +33,49 @@ class _RoomLobbyScreenState extends ConsumerState<RoomLobbyScreen> {
     context.canPop() ? context.pop() : context.go('/arcade/multiplayer');
   }
 
+  Future<void> _shareInvite() async {
+    final room = ref.read(roomControllerProvider(widget.code)).room;
+    final game = room == null
+        ? 'WeebDesk'
+        : MultiplayerGame.label(room.gameType);
+    final text =
+        'Join my $game room on WeebDesk! Code: ${widget.code}\n'
+        'weebdesk://join/${widget.code}';
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await SharePlus.instance.share(ShareParams(text: text));
+    } catch (_) {
+      await Clipboard.setData(ClipboardData(text: text));
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Invite link copied!')));
+    }
+  }
+
+  Future<void> _confirmKick(GameRoomPlayer p) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Remove player?'),
+        content: Text('Remove ${p.displayName} from this lobby?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    await ref
+        .read(roomControllerProvider(widget.code).notifier)
+        .kickPlayer(p.progressionId);
+  }
+
   void _enterMatch() {
     if (mounted) context.pushReplacement(multiplayerMatchPath(widget.code));
   }
@@ -40,6 +84,25 @@ class _RoomLobbyScreenState extends ConsumerState<RoomLobbyScreen> {
   Widget build(BuildContext context) {
     final provider = roomControllerProvider(widget.code);
     ref.listen(provider, (prev, next) {
+      if (next.kicked && !(prev?.kicked ?? false)) {
+        final messenger = ScaffoldMessenger.of(context);
+        context.go('/arcade/multiplayer');
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('You were removed from the room by the host.'),
+            ),
+          );
+        return;
+      }
+      final notice = next.hostNotice;
+      if (notice != null) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(notice)));
+        ref.read(provider.notifier).clearHostNotice();
+      }
       final room = next.room;
       if (room != null && room.isLive && !_countdown) {
         HapticFeedback.heavyImpact();
@@ -69,6 +132,7 @@ class _RoomLobbyScreenState extends ConsumerState<RoomLobbyScreen> {
                     code: widget.code,
                     connection: s.connection,
                     onLeave: _leave,
+                    onShare: _shareInvite,
                   ),
                   Expanded(child: _body(context, s)),
                 ],
@@ -113,6 +177,9 @@ class _RoomLobbyScreenState extends ConsumerState<RoomLobbyScreen> {
       );
     }
 
+    final onKick = room.status == RoomStatus.waiting && room.iAmHost && !s.busy
+        ? _confirmKick
+        : null;
     return Column(
       children: [
         Expanded(
@@ -127,11 +194,11 @@ class _RoomLobbyScreenState extends ConsumerState<RoomLobbyScreen> {
               ),
               const SizedBox(height: 16),
               if (room.is1v1)
-                DuelLayout(room: room)
+                DuelLayout(room: room, onKick: onKick)
               else ...[
                 PartyStatusBar(room: room),
                 const SizedBox(height: 10),
-                PartyLayout(room: room),
+                PartyLayout(room: room, onKick: onKick),
               ],
               if (s.error != null) ...[
                 const SizedBox(height: 12),

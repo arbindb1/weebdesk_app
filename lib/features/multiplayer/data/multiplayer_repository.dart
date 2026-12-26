@@ -71,6 +71,42 @@ class MultiplayerRepository {
     (await _dio.post<Object?>('$_base/rooms/$code/start')).data,
   );
 
+  /// The room this player is still seated in, or null.
+  Future<GameRoom?> fetchActiveRoom() async {
+    try {
+      final res = await _dio.get<Object?>('$_base/active-room');
+      final body = res.data;
+      if (body is! Map) return null;
+      final raw = body['room'] ?? body['data'];
+      if (raw is! Map || raw['code'] == null) return null;
+      return GameRoom.fromJson(raw);
+    } on DioException catch (e) {
+      final code = e.response?.statusCode;
+      if (code == 404 || code == 204) return null;
+      rethrow;
+    }
+  }
+
+  Future<RoomPreview> fetchRoomPreview(String code) async =>
+      RoomPreview.fromJson(
+        (await _dio.get<Object?>('$_base/rooms/$code/preview')).data,
+      );
+
+  Future<RematchResponse> requestRematch(String code) async =>
+      RematchResponse.fromJson(
+        (await _dio.post<Object?>('$_base/rooms/$code/rematch')).data,
+      );
+
+  Future<GameRoom> kickPlayer(
+    String code, {
+    required int progressionId,
+  }) async => GameRoom.fromJson(
+    (await _dio.post<Object?>(
+      '$_base/rooms/$code/kick',
+      data: {'progression_id': progressionId},
+    )).data,
+  );
+
   Future<MatchmakingTicket> joinQueue({required String gameType}) async =>
       MatchmakingTicket.fromJson(
         (await _dio.post<Object?>(

@@ -17,6 +17,8 @@ class RoomViewState {
     this.error,
     this.busy = false,
     this.left = false,
+    this.kicked = false,
+    this.hostNotice,
     this.connection = ReverbConnectionState.disconnected,
   });
 
@@ -27,6 +29,12 @@ class RoomViewState {
   /// A ready / start / leave call is in flight.
   final bool busy;
   final bool left;
+
+  /// The host removed me from this lobby.
+  final bool kicked;
+
+  /// One-shot message after the host role moved (cleared once shown).
+  final String? hostNotice;
   final ReverbConnectionState connection;
 
   RoomViewState copyWith({
@@ -36,6 +44,9 @@ class RoomViewState {
     bool clearError = false,
     bool? busy,
     bool? left,
+    bool? kicked,
+    String? hostNotice,
+    bool clearHostNotice = false,
     ReverbConnectionState? connection,
   }) => RoomViewState(
     room: room ?? this.room,
@@ -43,6 +54,8 @@ class RoomViewState {
     error: clearError ? null : (error ?? this.error),
     busy: busy ?? this.busy,
     left: left ?? this.left,
+    kicked: kicked ?? this.kicked,
+    hostNotice: clearHostNotice ? null : (hostNotice ?? this.hostNotice),
     connection: connection ?? this.connection,
   );
 }
@@ -127,7 +140,12 @@ class RoomController extends AutoDisposeFamilyNotifier<RoomViewState, String> {
 
   void _onEvent(ReverbEvent e) {
     if (e.channel != _channel) return;
-    if (e.event != 'room.updated' && e.event != 'room.state_changed') return;
+    final name = e.event.startsWith('.') ? e.event.substring(1) : e.event;
+    if (name == 'room.player_kicked') {
+      _onKicked(e.data);
+      return;
+    }
+    if (name != 'room.updated' && name != 'room.state_changed') return;
     final current = state.room;
     if (current == null) return;
     final inner = e.data['room'];
@@ -143,11 +161,52 @@ class RoomController extends AutoDisposeFamilyNotifier<RoomViewState, String> {
     }
   }
 
+  void _onKicked(Map<String, dynamic> data) {
+    final inner = data['data'];
+    final raw =
+        data['kicked_progression_id'] ??
+        (inner is Map ? inner['kicked_progression_id'] : null);
+    final kickedId = raw is num ? raw.toInt() : int.tryParse('$raw') ?? 0;
+    final myId = state.room?.myProgressionId ?? 0;
+    if (kickedId != 0 && kickedId == myId) {
+      _detach();
+      state = state.copyWith(kicked: true, left: true);
+    } else {
+      unawaited(_resync());
+    }
+  }
+
   void _apply(GameRoom incoming) {
     final current = state.room;
     final next = current == null ? incoming : current.adoptBroadcast(incoming);
     // A direct response carries my id; keep it when a broadcast lacks one.
-    state = state.copyWith(room: next, loading: false);
+    final prevHost = current?.hostProgressionId ?? 0;
+    String? notice;
+    if (next.status == RoomStatus.waiting &&
+        prevHost != 0 &&
+        next.hostProgressionId != 0 &&
+        next.hostProgressionId != prevHost) {
+      if (next.hostProgressionId == next.myProgressionId) {
+        notice = 'You are now the room host!';
+      } else {
+        final host = next.players
+            .where((p) => p.progressionId == next.hostProgressionId)
+            .firstOrNull;
+        notice = '${host?.displayName ?? 'Someone'} is now the host';
+      }
+    }
+    state = state.copyWith(room: next, loading: false, hostNotice: notice);
+  }
+
+  void clearHostNotice() => state = state.copyWith(clearHostNotice: true);
+
+  Future<void> kickPlayer(int progressionId) async {
+    final room = state.room;
+    if (room == null || state.busy || !room.iAmHost) return;
+    await _run(
+      () async =>
+          _apply(await _repo.kickPlayer(_code, progressionId: progressionId)),
+    );
   }
 
   Future<void> toggleReady() async {

@@ -12,11 +12,15 @@ class RoomTopBar extends StatelessWidget {
     required this.code,
     required this.connection,
     required this.onLeave,
+    this.onShare,
   });
 
   final String code;
   final ReverbConnectionState connection;
   final VoidCallback onLeave;
+
+  /// Shares an invite link; the button is hidden when null.
+  final VoidCallback? onShare;
 
   Future<void> _copy(BuildContext context) async {
     HapticFeedback.lightImpact();
@@ -95,6 +99,13 @@ class RoomTopBar extends StatelessWidget {
               ],
             ),
           ),
+          if (onShare != null)
+            ArcadeIconTile(
+              icon: Icons.ios_share_rounded,
+              label: 'Share invite',
+              accent: t.malClash,
+              onTap: onShare,
+            ),
           ArcadeIconTile(
             icon: Icons.logout_rounded,
             label: 'Leave room',
