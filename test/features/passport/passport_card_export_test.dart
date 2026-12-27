@@ -6,9 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:weebdesk_app/core/sharing/share_card_frame.dart';
 import 'package:weebdesk_app/core/sharing/share_card_renderer.dart';
-import 'package:weebdesk_app/core/storage/arcade_state/arcade_state.dart';
+import 'package:weebdesk_app/features/arcade/domain/arcade_mode.dart';
+import 'package:weebdesk_app/features/passport/domain/character_matcher.dart';
 import 'package:weebdesk_app/features/passport/domain/passport_stats.dart';
-import 'package:weebdesk_app/features/passport/presentation/widgets/passport_card.dart';
+import 'package:weebdesk_app/features/passport/presentation/widgets/guild_share_card.dart';
 
 const _longStats = PassportStats(
   displayName: 'Supercalifragilistic Otaku Lord Of The Seasonal Backlog',
@@ -16,11 +17,17 @@ const _longStats = PassportStats(
   currentStreak: 0,
   bestStreak: 0,
   rankTitle: 'Newcomer',
-  malClashHighScore: 0,
-  arenaChampion: 'Frieren The Slayer Of Many Demons Beyond The Journey',
-  redFlagArchetype: 'Overly Attached Childhood Friend Syndrome',
-  stamps: {PassportStamp.malClash, PassportStamp.redFlag},
-  unlocked: false,
+  stampedModes: {ArcadeMode.posterSnipe, ArcadeMode.blindRank},
+  perks: PerkScores(iq: 100, chaos: 0, greed: 50, heart: 100),
+  twin: AnimeTwin(
+    name: 'Frieren The Slayer Of Many Demons Beyond The Journey',
+    title: 'The Slow Burner',
+    imageUrl: '',
+    roast: 'Calm, calculated, and 1000 years early to everything.',
+    accent: Color(0xFF86DDA8),
+    profile: [85, 10, 15, 60],
+  ),
+  grade: GuildGrade.special,
 );
 
 void main() {
@@ -35,19 +42,17 @@ void main() {
         alignment: Alignment.topLeft,
         child: RepaintBoundary(
           key: key,
-          child: const ShareCardFrame(child: PassportCard(stats: _longStats)),
+          child: const ShareCardFrame(child: GuildShareCard(stats: _longStats)),
         ),
       ),
     );
     return key;
   }
 
-  testWidgets('card renders long name and zero streak without overflow', (
-    tester,
-  ) async {
+  testWidgets('card renders long twin name without overflow', (tester) async {
     await pumpCard(tester);
     expect(tester.takeException(), isNull);
-    expect(find.text('0 / BEST 0'), findsOneWidget);
+    expect(find.text('2/${_longStats.stampTotal} STAMPS'), findsOneWidget);
   });
 
   testWidgets('exported PNG is exactly 1080x1920', (tester) async {

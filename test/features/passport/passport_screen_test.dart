@@ -3,12 +3,16 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
 
 import 'package:weebdesk_app/app/theme/arcade_theme.dart';
 import 'package:weebdesk_app/core/sharing/image_saver.dart';
 import 'package:weebdesk_app/core/sharing/image_sharer.dart';
 import 'package:weebdesk_app/core/sharing/share_card_renderer.dart';
+import 'package:weebdesk_app/core/storage/arcade_state/arcade_state_repository.dart';
 import 'package:weebdesk_app/core/storage/arcade_state/date_key.dart';
+import 'package:weebdesk_app/core/storage/hive_boxes.dart';
+import 'package:weebdesk_app/features/arcade/domain/arcade_mode.dart';
 import 'package:weebdesk_app/features/passport/presentation/passport_screen.dart';
 
 import '../../test_utils/hive_test_setup.dart';
@@ -33,7 +37,10 @@ class _FakeSaver implements ImageSaver {
   SaveImageResult result = SaveImageResult.saved;
 
   @override
-  Future<SaveImageResult> saveImage(Uint8List bytes, {required String name}) async {
+  Future<SaveImageResult> saveImage(
+    Uint8List bytes, {
+    required String name,
+  }) async {
     names.add(name);
     return result;
   }
@@ -44,10 +51,31 @@ class _FakeSharer implements ImageSharer {
   final origins = <Rect?>[];
 
   @override
-  Future<void> shareImage(Uint8List bytes, {required String fileName, Rect? origin}) async {
+  Future<void> shareImage(
+    Uint8List bytes, {
+    required String fileName,
+    Rect? origin,
+  }) async {
     fileNames.add(fileName);
     origins.add(origin);
   }
+}
+
+/// Stamps three modes, enough to reveal the twin and enable Save + Share.
+Future<void> _seedRevealedPassport() async {
+  final box = Hive.box<String>(HiveBoxes.arcadeState);
+  await box.put(ArcadeStateRepository.auctionWinsKey, '1');
+  await box.put(ArcadeStateRepository.unhingedKey, '1');
+  await box.put(ArcadeStateRepository.blindRankPlaysKey, '1');
+}
+
+/// The actions sit below the fold, so scroll to the button first.
+Future<void> _tapAction(WidgetTester tester, String key) async {
+  final button = find.byKey(Key(key));
+  await tester.ensureVisible(button);
+  await tester.pumpAndSettle();
+  await tester.tap(button);
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -69,7 +97,10 @@ void main() {
         imageSaverProvider.overrideWithValue(saver),
         imageSharerProvider.overrideWithValue(sharer),
       ],
-      child: MaterialApp(theme: ArcadeTheme.light, home: const PassportScreen()),
+      child: MaterialApp(
+        theme: ArcadeTheme.light,
+        home: const PassportScreen(),
+      ),
     );
   }
 
@@ -84,45 +115,49 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.byKey(const Key('passport-card')), findsOneWidget);
-      expect(find.text('0/4 STAMPS'), findsOneWidget);
+      expect(find.byKey(const Key('guild-locked-card')), findsOneWidget);
+      expect(find.text('0/${ArcadeMode.core.length} stamped'), findsOneWidget);
     });
   }
 
-  testWidgets('Share renders once and opens the share sheet', (tester) async {
-    setScreen(tester, kDesignSize);
-    await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
+  group('with a revealed passport', () {
+    setUp(_seedRevealedPassport);
 
-    await tester.tap(find.byKey(const Key('passport-share-button')));
-    await tester.pumpAndSettle();
+    testWidgets('Share renders once and opens the share sheet', (tester) async {
+      setScreen(tester, kDesignSize);
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
 
-    expect(renderer.calls, 1);
-    expect(sharer.fileNames, ['otaku_passport_20261129.png']);
-    expect(sharer.origins.single, isNotNull);
-  });
+      await _tapAction(tester, 'passport-share-button');
 
-  testWidgets('Save Image saves to gallery and confirms', (tester) async {
-    setScreen(tester, kDesignSize);
-    await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
+      expect(renderer.calls, 1);
+      expect(sharer.fileNames, ['otaku_passport_20261129.png']);
+      expect(sharer.origins.single, isNotNull);
+    });
 
-    await tester.tap(find.byKey(const Key('passport-save-button')));
-    await tester.pumpAndSettle();
+    testWidgets('Save Image saves to gallery and confirms', (tester) async {
+      setScreen(tester, kDesignSize);
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
 
-    expect(saver.names, ['otaku_passport_20261129']);
-    expect(find.text('Saved to your gallery.'), findsOneWidget);
-  });
+      await _tapAction(tester, 'passport-save-button');
 
-  testWidgets('access denied shows a specific message', (tester) async {
-    setScreen(tester, kDesignSize);
-    await tester.pumpWidget(app());
-    saver.result = SaveImageResult.accessDenied;
-    await tester.pumpAndSettle();
+      expect(saver.names, ['otaku_passport_20261129']);
+      expect(find.text('Saved to your gallery.'), findsOneWidget);
+    });
 
-    await tester.tap(find.byKey(const Key('passport-save-button')));
-    await tester.pumpAndSettle();
+    testWidgets('access denied shows a specific message', (tester) async {
+      setScreen(tester, kDesignSize);
+      await tester.pumpWidget(app());
+      saver.result = SaveImageResult.accessDenied;
+      await tester.pumpAndSettle();
 
-    expect(find.text('Allow photo access in Settings to save.'), findsOneWidget);
+      await _tapAction(tester, 'passport-save-button');
+
+      expect(
+        find.text('Allow photo access in Settings to save.'),
+        findsOneWidget,
+      );
+    });
   });
 }

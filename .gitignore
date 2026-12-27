@@ -53,3 +53,4 @@ app.*.map.json
 /docs/documentation/
 /docs/deployment/
 
+prod.env.json
