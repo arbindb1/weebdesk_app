@@ -6,6 +6,8 @@ import '../../../../../core/ui/arcade_section_title.dart';
 import '../../../pass_the_bomb/presentation/widgets/bomb_choice_chips.dart';
 import '../../application/charades_game_controller.dart';
 import '../../domain/charades_settings.dart';
+import 'charades_deck_picker.dart';
+import 'charades_player_stepper.dart';
 import 'charades_tilt_toggle.dart';
 
 class CharadesSetupView extends StatelessWidget {
@@ -36,20 +38,10 @@ class CharadesSetupView extends StatelessWidget {
             style: context.arcadeText.bodyMedium,
           ),
           const ArcadeSectionTitle('Deck'),
-          BombChoiceChips<CharadesCategory>(
-            values: CharadesCategory.values,
-            selected: game.category,
-            labelOf: (c) => c.label,
+          CharadesDeckPicker(
+            selected: game.deckSlug,
             accent: accent,
-            onSelected: controller.selectCategory,
-          ),
-          const ArcadeSectionTitle('Difficulty'),
-          BombChoiceChips<CharadesDifficulty>(
-            values: CharadesDifficulty.values,
-            selected: game.difficulty,
-            labelOf: (d) => d.label,
-            accent: accent,
-            onSelected: controller.selectDifficulty,
+            onSelected: controller.selectDeck,
           ),
           const ArcadeSectionTitle('Round timer'),
           BombChoiceChips<CharadesRoundLength>(
@@ -58,6 +50,11 @@ class CharadesSetupView extends StatelessWidget {
             labelOf: (l) => l.label,
             accent: accent,
             onSelected: controller.selectLength,
+          ),
+          CharadesPlayerStepper(
+            value: game.players,
+            accent: accent,
+            onChanged: controller.setPlayers,
           ),
           CharadesTiltToggle(
             value: game.tiltEnabled,

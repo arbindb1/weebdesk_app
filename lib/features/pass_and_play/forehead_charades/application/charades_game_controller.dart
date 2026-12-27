@@ -3,10 +3,13 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/storage/seen_questions_store.dart';
+import '../../../matches/application/match_providers.dart';
+import '../../../progression/application/progression_controller.dart';
 import '../data/charades_repository.dart';
 import '../domain/charades_card.dart';
 import '../domain/charades_deck.dart';
+import '../domain/charades_deck_option.dart';
+import '../domain/charades_reward.dart';
 import '../domain/charades_settings.dart';
 import '../domain/tilt_detector.dart';
 
@@ -15,6 +18,11 @@ enum CharadesPhase { setup, ready, playing, summary }
 
 /// Test seam for the shuffle.
 final charadesRandomProvider = Provider<Random>((ref) => Random());
+
+final charadesDecksProvider =
+    FutureProvider.autoDispose<List<CharadesDeckOption>>(
+      (ref) => ref.watch(charadesRepositoryProvider).fetchDecks(),
+    );
 
 /// One card the guesser has been through.
 @immutable
@@ -28,8 +36,8 @@ class CharadesPlay {
 @immutable
 class CharadesGameState {
   const CharadesGameState({
-    this.category = CharadesCategory.mixed,
-    this.difficulty = CharadesDifficulty.easy,
+    this.deckSlug = 'mixed_all',
+    this.players = 4,
     this.length = CharadesRoundLength.sixty,
     this.tiltEnabled = true,
     this.phase = CharadesPhase.setup,
@@ -37,10 +45,11 @@ class CharadesGameState {
     this.offline = false,
     this.card,
     this.history = const [],
+    this.reward,
   });
 
-  final CharadesCategory category;
-  final CharadesDifficulty difficulty;
+  final String deckSlug;
+  final int players;
   final CharadesRoundLength length;
   final bool tiltEnabled;
   final CharadesPhase phase;
@@ -48,6 +57,9 @@ class CharadesGameState {
   final bool offline;
   final CharadesCard? card;
   final List<CharadesPlay> history;
+
+  /// Set once the server has accepted the finished round.
+  final CharadesReward? reward;
 
   bool get inRound =>
       phase == CharadesPhase.ready || phase == CharadesPhase.playing;
@@ -60,8 +72,8 @@ class CharadesGameState {
       history.where((play) => play.action == action).length;
 
   CharadesGameState copyWith({
-    CharadesCategory? category,
-    CharadesDifficulty? difficulty,
+    String? deckSlug,
+    int? players,
     CharadesRoundLength? length,
     bool? tiltEnabled,
     CharadesPhase? phase,
@@ -69,9 +81,11 @@ class CharadesGameState {
     bool? offline,
     CharadesCard? card,
     List<CharadesPlay>? history,
+    CharadesReward? reward,
+    bool clearReward = false,
   }) => CharadesGameState(
-    category: category ?? this.category,
-    difficulty: difficulty ?? this.difficulty,
+    deckSlug: deckSlug ?? this.deckSlug,
+    players: players ?? this.players,
     length: length ?? this.length,
     tiltEnabled: tiltEnabled ?? this.tiltEnabled,
     phase: phase ?? this.phase,
@@ -79,12 +93,16 @@ class CharadesGameState {
     offline: offline ?? this.offline,
     card: card ?? this.card,
     history: history ?? this.history,
+    reward: clearReward ? null : reward ?? this.reward,
   );
 }
 
 class CharadesGameController extends AutoDisposeNotifier<CharadesGameState> {
   CharadesDeck? _deck;
   bool _disposed = false;
+
+  /// Identifies the current round to the server.
+  String _sessionId = '';
 
   @override
   CharadesGameState build() {
@@ -93,11 +111,13 @@ class CharadesGameController extends AutoDisposeNotifier<CharadesGameState> {
     return const CharadesGameState();
   }
 
-  void selectCategory(CharadesCategory category) =>
-      _configure(state.copyWith(category: category));
+  void selectDeck(String slug) => _configure(state.copyWith(deckSlug: slug));
 
-  void selectDifficulty(CharadesDifficulty difficulty) =>
-      _configure(state.copyWith(difficulty: difficulty));
+  void setPlayers(int players) => _configure(
+    state.copyWith(
+      players: players.clamp(charadesMinPlayers, charadesMaxPlayers),
+    ),
+  );
 
   void selectLength(CharadesRoundLength length) =>
       _configure(state.copyWith(length: length));
@@ -117,30 +137,24 @@ class CharadesGameController extends AutoDisposeNotifier<CharadesGameState> {
     state = state.copyWith(loading: true);
     final load = await ref
         .read(charadesRepositoryProvider)
-        .load(state.category, state.difficulty);
+        .load(state.deckSlug);
     if (_disposed) return;
+    _sessionId =
+        '${DateTime.now().microsecondsSinceEpoch}_'
+        '${Random().nextInt(1 << 32).toRadixString(36)}';
     _deck = CharadesDeck(load.cards, ref.read(charadesRandomProvider));
     state = state.copyWith(
       phase: CharadesPhase.ready,
       loading: false,
       offline: load.offline,
       history: const [],
+      clearReward: true,
     );
-  }
-
-  CharadesCard _nextCard() {
-    final card = _deck!.next();
-    if (!state.offline) {
-      ref
-          .read(seenQuestionsStoreProvider)
-          .record(SeenQuestionsStore.charades, card.id);
-    }
-    return card;
   }
 
   void beginPlay() {
     if (state.phase != CharadesPhase.ready) return;
-    state = state.copyWith(phase: CharadesPhase.playing, card: _nextCard());
+    state = state.copyWith(phase: CharadesPhase.playing, card: _deck!.next());
   }
 
   /// Scores the card on screen and deals the next one.
@@ -148,13 +162,43 @@ class CharadesGameController extends AutoDisposeNotifier<CharadesGameState> {
     if (state.phase != CharadesPhase.playing) return;
     state = state.copyWith(
       history: [...state.history, CharadesPlay(state.card!, action)],
-      card: _nextCard(),
+      card: _deck!.next(),
     );
   }
 
   void finish() {
     if (state.phase != CharadesPhase.playing) return;
     state = state.copyWith(phase: CharadesPhase.summary);
+    _complete();
+  }
+
+  Future<void> _complete() async {
+    // A round nobody scored a card in earns nothing.
+    if (state.history.isEmpty) return;
+    final session = _sessionId;
+    // The screen may be closed before the reply; `ref` is unusable by then.
+    final container = ref.container;
+    final reward = await ref
+        .read(charadesRepositoryProvider)
+        .complete(
+          idempotencyKey: 'charades_$session',
+          playersCount: state.players,
+          durationSeconds: state.length.seconds,
+          summary: {
+            'deck': state.deckSlug,
+            'correct': state.correct,
+            'passed': state.passed,
+            'offline_deck': state.offline,
+          },
+        );
+    if (reward == null) return;
+    container
+      ..invalidate(progressionControllerProvider)
+      ..invalidate(matchStatsProvider)
+      ..invalidate(matchHistoryProvider);
+    // A newer round must not show the previous round's reward.
+    if (_disposed || session != _sessionId) return;
+    state = state.copyWith(reward: reward);
   }
 
   void backToSetup() =>

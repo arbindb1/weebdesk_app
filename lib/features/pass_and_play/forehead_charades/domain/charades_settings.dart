@@ -1,28 +1,6 @@
-enum CharadesCategory {
-  mixed('mixed', 'Chaos Mix'),
-  popularAnime('popular_anime', 'Popular Anime'),
-  iconicCharacters('iconic_characters', 'Iconic Characters'),
-  shonenAction('shonen_action', 'Shonen & Action'),
-  movies('movies', 'Anime Movies');
-
-  const CharadesCategory(this.value, this.label);
-
-  /// The API's `deck` query value.
-  final String value;
-  final String label;
-}
-
-enum CharadesDifficulty {
-  easy('easy', 'Easy'),
-  medium('medium', 'Medium'),
-  hard('hard', 'Hard'),
-  all('all', 'All');
-
-  const CharadesDifficulty(this.value, this.label);
-
-  final String value;
-  final String label;
-}
+/// Player count sent with a finished round; the server accepts 2 to 12.
+const int charadesMinPlayers = 2;
+const int charadesMaxPlayers = 12;
 
 enum CharadesRoundLength {
   sixty(60),

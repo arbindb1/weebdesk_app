@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../app/theme/arcade_theme.dart';
-import '../../../../../core/ui/dual_anime_title.dart';
 import '../../domain/charades_card.dart';
 
 /// Huge auto-scaled label over a faint picture.
@@ -51,15 +50,6 @@ class CharadesCardFace extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (secondaryAnimeTitle(card.label, card.japanese)
-                    case final jp?)
-                  Text(
-                    jp,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.titleMedium,
-                  ),
                 if (subtitle != null && subtitle.isNotEmpty)
                   Text(
                     subtitle,
@@ -67,6 +57,14 @@ class CharadesCardFace extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: text.headlineSmall,
+                  ),
+                if (card.hint case final hint? when hint.isNotEmpty)
+                  Text(
+                    hint,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodyMedium,
                   ),
               ],
             ),

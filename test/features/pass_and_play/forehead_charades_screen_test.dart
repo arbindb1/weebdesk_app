@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +12,9 @@ import 'package:weebdesk_app/features/pass_and_play/forehead_charades/data/chara
 import 'package:weebdesk_app/features/pass_and_play/forehead_charades/data/charades_repository.dart';
 import 'package:weebdesk_app/features/pass_and_play/forehead_charades/data/charades_tilt_source.dart';
 import 'package:weebdesk_app/features/pass_and_play/forehead_charades/domain/charades_deck.dart';
-import 'package:weebdesk_app/features/pass_and_play/forehead_charades/domain/charades_settings.dart';
+import 'package:weebdesk_app/features/pass_and_play/forehead_charades/domain/charades_card.dart';
+import 'package:weebdesk_app/features/pass_and_play/forehead_charades/domain/charades_deck_option.dart';
+import 'package:weebdesk_app/features/pass_and_play/forehead_charades/domain/charades_reward.dart';
 import 'package:weebdesk_app/features/pass_and_play/forehead_charades/domain/tilt_detector.dart';
 import 'package:weebdesk_app/features/pass_and_play/forehead_charades/presentation/forehead_charades_screen.dart';
 
@@ -46,9 +49,10 @@ void main() {
   });
 
   // FakeApi answers this endpoint with a 404, so these run on the offline deck.
-  Widget app() => ProviderScope(
+  Widget app({List<Override> extra = const []}) => ProviderScope(
     overrides: [
       ...FakeApi().overrides,
+      ...extra,
       charadesTiltSourceProvider.overrideWithValue(() => tilt.stream),
     ],
     child: MaterialApp(
@@ -145,6 +149,7 @@ void main() {
 
       await tapKey(tester, 'charades-change-deck');
       expect(find.byKey(const Key('charades-start')), findsOneWidget);
+      await wait(tester, 100);
       await tester.pumpWidget(const SizedBox());
     });
   }
@@ -179,6 +184,7 @@ void main() {
     expect(find.text('PASS'), findsOneWidget);
     await wait(tester, 750);
     expectScore(1);
+    await wait(tester, 100);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -195,6 +201,7 @@ void main() {
 
     expectScore(1);
     expect(tester.takeException(), isNull);
+    await wait(tester, 100);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -209,6 +216,7 @@ void main() {
     expect(find.byKey(const Key('charades-start')), findsOneWidget);
     expect(orientations(), ['DeviceOrientation.portraitUp']);
     expect(tilt.hasListener, isFalse);
+    await wait(tester, 100);
     await tester.pumpWidget(const SizedBox());
     expect(orientations(), isEmpty);
   });
@@ -239,20 +247,116 @@ void main() {
     expect(charadesFallbackCards, hasLength(20));
   });
 
-  test('the request asks for 40 cards with the chosen filters', () async {
+  test('the deck request follows the Phase 4A contract', () async {
     final api = FakeApi();
     final container = ProviderContainer(overrides: api.overrides);
     addTearDown(container.dispose);
+    final repo = container.read(charadesRepositoryProvider);
 
-    final load = await container
-        .read(charadesRepositoryProvider)
-        .load(CharadesCategory.shonenAction, CharadesDifficulty.easy);
+    final load = await repo.load('shonen_hits');
 
     expect(load.offline, isTrue);
-    expect(api.request('GET ${CharadesRepository.path}').queryParameters, {
-      'deck': 'shonen_action',
-      'difficulty': 'easy',
+    expect(api.request('GET ${CharadesRepository.deckPath}').queryParameters, {
+      'category': 'shonen_hits',
       'count': 40,
     });
+    expect(
+      await repo.complete(
+        idempotencyKey: 'charades_x',
+        playersCount: 4,
+        durationSeconds: 60,
+        summary: const {},
+      ),
+      isNull,
+      reason: 'a rejected completion is silent',
+    );
   });
+
+  test('server decks, cards and rewards parse', () {
+    final deck = CharadesDeckOption.fromJson(const {
+      'slug': 'mixed_all',
+      'name': 'Mixed Bag',
+      'description': 'A bit of everything.',
+      'card_count': 120,
+    });
+    final card = CharadesCard.fromJson(const {
+      'id': 's-rasengan',
+      'label': 'Rasengan',
+      'subtitle': 'Naruto',
+      'hint': 'Spinning ball',
+      'category_tag': 'attack',
+      'image_url': null,
+    });
+    final reward = CharadesReward.fromJson(const {
+      'match_record_id': 3,
+      'xp_earned': 20,
+      'coins_earned': 5,
+      'already_recorded': false,
+    });
+
+    expect(deck.cardCount, 120);
+    expect(
+      (card.id, card.hint, card.categoryTag),
+      ('s-rasengan', 'Spinning ball', 'attack'),
+    );
+    expect((reward.xp, reward.coins), (20, 5));
+  });
+
+  testWidgets('a finished round is completed once and shows the reward', (
+    tester,
+  ) async {
+    setScreen(tester, kLandscape);
+    final repo = _RecordingRepository();
+    await tester.pumpWidget(
+      app(extra: [charadesRepositoryProvider.overrideWithValue(repo)]),
+    );
+    await wait(tester, 100);
+    await tapKey(tester, 'charades-players-more');
+    await tapKey(tester, 'charades-start');
+    await wait(tester, 200);
+    await tapKey(tester, 'charades-tap-start');
+    await countDown(tester);
+    await tester.tapAt(const Offset(700, 200));
+    await wait(tester, 750);
+    for (var i = 0; i < 60; i++) {
+      await wait(tester, 1000);
+    }
+    await wait(tester, 200);
+
+    expect(repo.calls, hasLength(1));
+    expect(repo.calls.single.$1, startsWith('charades_'));
+    expect(repo.calls.single.$2, 5);
+    expect(find.text('+20 XP'), findsOneWidget);
+    expect(find.text('+5 Coins'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await wait(tester, 100);
+    await tester.pumpWidget(const SizedBox());
+  });
+}
+
+/// Offline cards, but the completion call succeeds and is recorded.
+class _RecordingRepository extends CharadesRepository {
+  _RecordingRepository() : super(Dio());
+
+  final List<(String, int)> calls = [];
+
+  @override
+  Future<List<CharadesDeckOption>> fetchDecks() async => const [
+    CharadesDeckOption.mixed,
+  ];
+
+  @override
+  Future<CharadesCardLoad> load(String category) async =>
+      const CharadesCardLoad(charadesFallbackCards);
+
+  @override
+  Future<CharadesReward?> complete({
+    required String idempotencyKey,
+    required int playersCount,
+    required int durationSeconds,
+    required Map<String, dynamic> summary,
+  }) async {
+    calls.add((idempotencyKey, playersCount));
+    return const CharadesReward(xp: 20, coins: 5);
+  }
 }
