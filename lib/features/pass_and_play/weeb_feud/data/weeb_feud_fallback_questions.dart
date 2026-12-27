@@ -1,210 +1,193 @@
 import 'dart:math';
 
-import '../domain/weeb_feud_question.dart';
-import '../domain/weeb_feud_settings.dart';
+import '../domain/feud_board.dart';
 
 /// Bundled surveys so the game stays playable offline. Points are made up for
 /// the party game; they are not from a real poll.
-const List<WeebFeudQuestion> weebFeudFallbackQuestions = [
-  WeebFeudQuestion(
-    id: -1,
-    prompt: 'Name a shonen anime almost everyone has heard of.',
-    category: 'shonen',
-    difficulty: 'easy',
+const List<FeudBoard> weebFeudFallbackQuestions = [
+  FeudBoard(
+    boardId: 'offline-1',
+    question: 'Name a shonen anime almost everyone has heard of.',
+    categoryTag: 'shonen',
     answers: [
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 1,
-        label: 'Naruto',
+        text: 'Naruto',
         points: 32,
         aliases: ['Naruto Shippuden'],
       ),
-      WeebFeudAnswer(rank: 2, label: 'One Piece', points: 27),
-      WeebFeudAnswer(
+      FeudAnswer(rank: 2, text: 'One Piece', points: 27),
+      FeudAnswer(
         rank: 3,
-        label: 'Dragon Ball',
+        text: 'Dragon Ball',
         points: 18,
         aliases: ['Dragon Ball Z', 'DBZ'],
       ),
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 4,
-        label: 'Demon Slayer',
+        text: 'Demon Slayer',
         points: 11,
         aliases: ['Kimetsu no Yaiba'],
       ),
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 5,
-        label: 'Attack on Titan',
+        text: 'Attack on Titan',
         points: 7,
         aliases: ['AoT', 'Shingeki no Kyojin'],
       ),
-      WeebFeudAnswer(rank: 6, label: 'Bleach', points: 5),
+      FeudAnswer(rank: 6, text: 'Bleach', points: 5),
     ],
   ),
-  WeebFeudQuestion(
-    id: -2,
-    prompt: 'Name an anime character famous for their hair.',
-    category: 'characters',
-    difficulty: 'easy',
+  FeudBoard(
+    boardId: 'offline-2',
+    question: 'Name an anime character famous for their hair.',
+    categoryTag: 'characters',
     answers: [
-      WeebFeudAnswer(rank: 1, label: 'Goku', points: 30, aliases: ['Son Goku']),
-      WeebFeudAnswer(
+      FeudAnswer(rank: 1, text: 'Goku', points: 30, aliases: ['Son Goku']),
+      FeudAnswer(
         rank: 2,
-        label: 'Yugi Muto',
+        text: 'Yugi Muto',
         points: 23,
         aliases: ['Yugi', 'Yami Yugi'],
       ),
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 3,
-        label: 'Sailor Moon',
+        text: 'Sailor Moon',
         points: 17,
         aliases: ['Usagi', 'Usagi Tsukino'],
       ),
-      WeebFeudAnswer(rank: 4, label: 'Vegeta', points: 13),
-      WeebFeudAnswer(
-        rank: 5,
-        label: 'Gojo Satoru',
-        points: 10,
-        aliases: ['Gojo'],
-      ),
-      WeebFeudAnswer(rank: 6, label: 'Naruto', points: 7),
+      FeudAnswer(rank: 4, text: 'Vegeta', points: 13),
+      FeudAnswer(rank: 5, text: 'Gojo Satoru', points: 10, aliases: ['Gojo']),
+      FeudAnswer(rank: 6, text: 'Naruto', points: 7),
     ],
   ),
-  WeebFeudQuestion(
-    id: -3,
-    prompt: 'Name something that happens in a beach episode.',
-    category: 'tropes_memes',
-    difficulty: 'easy',
+  FeudBoard(
+    boardId: 'offline-3',
+    question: 'Name something that happens in a beach episode.',
+    categoryTag: 'tropes_memes',
     answers: [
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 1,
-        label: 'Watermelon splitting',
+        text: 'Watermelon splitting',
         points: 29,
         aliases: ['Smashing a watermelon', 'Suikawari'],
       ),
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 2,
-        label: 'Beach volleyball',
+        text: 'Beach volleyball',
         points: 24,
         aliases: ['Volleyball'],
       ),
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 3,
-        label: 'Putting on sunscreen',
+        text: 'Putting on sunscreen',
         points: 18,
         aliases: ['Sunscreen', 'Sun lotion'],
       ),
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 4,
-        label: 'Swimsuit reveal',
+        text: 'Swimsuit reveal',
         points: 14,
         aliases: ['Swimsuits', 'Bikinis'],
       ),
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 5,
-        label: 'Someone cannot swim',
+        text: 'Someone cannot swim',
         points: 9,
         aliases: ['Drowning', 'Swimming lesson'],
       ),
-      WeebFeudAnswer(rank: 6, label: 'Fireworks at night', points: 6),
+      FeudAnswer(rank: 6, text: 'Fireworks at night', points: 6),
     ],
   ),
-  WeebFeudQuestion(
-    id: -4,
-    prompt: 'Name a sign that an anime character is about to die.',
-    category: 'tropes_memes',
-    difficulty: 'medium',
+  FeudBoard(
+    boardId: 'offline-4',
+    question: 'Name a sign that an anime character is about to die.',
+    categoryTag: 'tropes_memes',
     answers: [
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 1,
-        label: 'Talks about the future',
+        text: 'Talks about the future',
         points: 33,
         aliases: ['After the war', 'Makes a promise', 'Retirement plans'],
       ),
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 2,
-        label: 'Sudden flashback',
+        text: 'Sudden flashback',
         points: 28,
         aliases: ['Backstory'],
       ),
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 3,
-        label: '"Go on without me"',
+        text: '"Go on without me"',
         points: 17,
         aliases: ['I will catch up', 'Holds off the enemy'],
       ),
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 4,
-        label: 'Shows a family photo',
+        text: 'Shows a family photo',
         points: 10,
         aliases: ['Photo', 'Locket'],
       ),
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 5,
-        label: 'Finally confesses',
+        text: 'Finally confesses',
         points: 8,
         aliases: ['Confession'],
       ),
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 6,
-        label: 'Gives away a keepsake',
+        text: 'Gives away a keepsake',
         points: 4,
         aliases: ['Hands over an item'],
       ),
     ],
   ),
-  WeebFeudQuestion(
-    id: -5,
-    prompt: 'Name an anime studio fans praise for great animation.',
-    category: 'studios_culture',
-    difficulty: 'medium',
+  FeudBoard(
+    boardId: 'offline-5',
+    question: 'Name an anime studio fans praise for great animation.',
+    categoryTag: 'studios_culture',
     answers: [
-      WeebFeudAnswer(rank: 1, label: 'Ufotable', points: 30),
-      WeebFeudAnswer(
+      FeudAnswer(rank: 1, text: 'Ufotable', points: 30),
+      FeudAnswer(
         rank: 2,
-        label: 'Kyoto Animation',
+        text: 'Kyoto Animation',
         points: 24,
         aliases: ['KyoAni'],
       ),
-      WeebFeudAnswer(rank: 3, label: 'MAPPA', points: 19),
-      WeebFeudAnswer(
+      FeudAnswer(rank: 3, text: 'MAPPA', points: 19),
+      FeudAnswer(
         rank: 4,
-        label: 'Studio Ghibli',
+        text: 'Studio Ghibli',
         points: 14,
         aliases: ['Ghibli'],
       ),
-      WeebFeudAnswer(rank: 5, label: 'Bones', points: 8),
-      WeebFeudAnswer(rank: 6, label: 'Wit Studio', points: 5, aliases: ['Wit']),
+      FeudAnswer(rank: 5, text: 'Bones', points: 8),
+      FeudAnswer(rank: 6, text: 'Wit Studio', points: 5, aliases: ['Wit']),
     ],
   ),
-  WeebFeudQuestion(
-    id: -6,
-    prompt: 'Name a mentor or teacher from a shonen series.',
-    category: 'characters',
-    difficulty: 'hard',
+  FeudBoard(
+    boardId: 'offline-6',
+    question: 'Name a mentor or teacher from a shonen series.',
+    categoryTag: 'characters',
     answers: [
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 1,
-        label: 'Kakashi Hatake',
+        text: 'Kakashi Hatake',
         points: 31,
         aliases: ['Kakashi'],
       ),
-      WeebFeudAnswer(
-        rank: 2,
-        label: 'Gojo Satoru',
-        points: 26,
-        aliases: ['Gojo'],
-      ),
-      WeebFeudAnswer(rank: 3, label: 'Jiraiya', points: 17),
-      WeebFeudAnswer(rank: 4, label: 'All Might', points: 13),
-      WeebFeudAnswer(
+      FeudAnswer(rank: 2, text: 'Gojo Satoru', points: 26, aliases: ['Gojo']),
+      FeudAnswer(rank: 3, text: 'Jiraiya', points: 17),
+      FeudAnswer(rank: 4, text: 'All Might', points: 13),
+      FeudAnswer(
         rank: 5,
-        label: 'Master Roshi',
+        text: 'Master Roshi',
         points: 8,
         aliases: ['Roshi', 'Muten Roshi'],
       ),
-      WeebFeudAnswer(
+      FeudAnswer(
         rank: 6,
-        label: 'Silvers Rayleigh',
+        text: 'Silvers Rayleigh',
         points: 5,
         aliases: ['Rayleigh'],
       ),
@@ -212,23 +195,11 @@ const List<WeebFeudQuestion> weebFeudFallbackQuestions = [
   ),
 ];
 
-/// Up to [count] bundled surveys: ones matching both filters first, then the
-/// category, then the rest, so a narrow filter still fills a match. Never
-/// repeats a survey, so there can be fewer than [count].
-List<WeebFeudQuestion> weebFeudFallbackDeck(
-  FeudCategory category,
-  FeudDifficulty difficulty,
-  int count,
-  Random random,
-) {
-  int score(WeebFeudQuestion q) =>
-      (category == FeudCategory.all || q.category == category.value ? 2 : 0) +
-      (difficulty == FeudDifficulty.all || q.difficulty == difficulty.value
-          ? 1
-          : 0);
-
+/// A shuffled match, with the server's escalating multipliers.
+List<FeudBoard> weebFeudFallbackDeck(int rounds, Random random) {
   final shuffled = [...weebFeudFallbackQuestions]..shuffle(random);
   return [
-    for (var s = 3; s >= 0; s--) ...shuffled.where((q) => score(q) == s),
-  ].take(count).toList();
+    for (final (i, board) in shuffled.take(rounds).indexed)
+      board.withMultiplier(feudMultipliers[i]),
+  ];
 }

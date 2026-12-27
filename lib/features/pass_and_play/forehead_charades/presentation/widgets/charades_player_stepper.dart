@@ -11,11 +11,15 @@ class CharadesPlayerStepper extends StatelessWidget {
     required this.value,
     required this.accent,
     required this.onChanged,
+    this.keyPrefix = 'charades',
   });
 
   final int value;
   final Color accent;
   final ValueChanged<int> onChanged;
+
+  /// The other party games reuse this stepper under their own keys.
+  final String keyPrefix;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +30,7 @@ class CharadesPlayerStepper extends StatelessWidget {
       children: [
         Expanded(child: Text('Players', style: text.titleMedium)),
         ArcadeIconTile(
-          key: const Key('charades-players-less'),
+          key: Key('$keyPrefix-players-less'),
           icon: Icons.remove_rounded,
           label: 'Fewer players (minimum $charadesMinPlayers)',
           accent: accent,
@@ -34,7 +38,7 @@ class CharadesPlayerStepper extends StatelessWidget {
         ),
         Text('$value', style: text.titleLarge!.tabular),
         ArcadeIconTile(
-          key: const Key('charades-players-more'),
+          key: Key('$keyPrefix-players-more'),
           icon: Icons.add_rounded,
           label: 'More players (maximum $charadesMaxPlayers)',
           accent: accent,

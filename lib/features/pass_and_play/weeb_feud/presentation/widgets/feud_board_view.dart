@@ -34,7 +34,7 @@ class FeudBoardView extends StatelessWidget {
     final gutter = context.arcade.gutter;
     final live = game.phase != FeudPhase.roundOver;
     final canUndo = live || game.clearedFrom != null;
-    final answers = game.question.answers;
+    final answers = game.board.answers;
 
     return Column(
       children: [
@@ -54,7 +54,7 @@ class FeudBoardView extends StatelessWidget {
                 ArcadeTile(
                   padding: const EdgeInsets.all(14),
                   child: Text(
-                    game.question.prompt,
+                    game.board.question,
                     textAlign: TextAlign.center,
                     style: context.arcadeText.titleLarge,
                   ),

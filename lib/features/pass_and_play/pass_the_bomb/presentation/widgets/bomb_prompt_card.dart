@@ -6,9 +6,12 @@ import '../../../../../core/ui/arcade_tile.dart';
 /// The prompt, as large as it can be read from across the circle. Wraps to the
 /// card width first and only shrinks when it is still too tall.
 class BombPromptCard extends StatelessWidget {
-  const BombPromptCard(this.prompt, {super.key});
+  const BombPromptCard(this.prompt, {super.key, this.examples = const []});
 
   final String prompt;
+
+  /// Shown under the prompt while the judge is peeking.
+  final List<String> examples;
 
   @override
   Widget build(BuildContext context) {
@@ -19,10 +22,22 @@ class BombPromptCard extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: SizedBox(
               width: box.maxWidth,
-              child: Text(
-                prompt,
-                textAlign: TextAlign.center,
-                style: context.arcadeText.displayMedium,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 12,
+                children: [
+                  Text(
+                    prompt,
+                    textAlign: TextAlign.center,
+                    style: context.arcadeText.displayMedium,
+                  ),
+                  if (examples.isNotEmpty)
+                    Text(
+                      'e.g. ${examples.join(' · ')}',
+                      textAlign: TextAlign.center,
+                      style: context.arcadeText.titleMedium,
+                    ),
+                ],
               ),
             ),
           ),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/network/json.dart';
+import '../../data/pass_and_play_repository.dart';
 import '../domain/charades_card.dart';
 import '../domain/charades_deck_option.dart';
 import '../domain/charades_reward.dart';
@@ -25,7 +26,7 @@ class CharadesRepository {
 
   static const String decksPath = '/api/v1/pass-and-play/decks';
   static const String deckPath = '/api/v1/pass-and-play/forehead-charades/deck';
-  static const String completePath = '/api/v1/pass-and-play/complete';
+  static const String completePath = PassAndPlayRepository.completePath;
 
   /// The server's maximum.
   static const int count = 40;
@@ -70,26 +71,15 @@ class CharadesRepository {
     required int playersCount,
     required int durationSeconds,
     required Map<String, dynamic> summary,
-  }) async {
-    try {
-      final response = await _dio.post<Object?>(
-        completePath,
-        data: {
-          'game_type': 'forehead_charades',
-          'idempotency_key': idempotencyKey,
-          'players_count': playersCount,
-          // One timed round per call; this is not the number of cards.
-          'rounds_played': 1,
-          'duration_seconds': durationSeconds,
-          'summary': summary,
-        },
-      );
-      return CharadesReward.fromJson(response.data as Json);
-    } catch (error) {
-      debugPrint('Charades completion failed: $error');
-      return null;
-    }
-  }
+  }) => PassAndPlayRepository(_dio).completePassAndPlaySession(
+    gameType: 'forehead_charades',
+    idempotencyKey: idempotencyKey,
+    playersCount: playersCount,
+    // One timed round per call; this is not the number of cards.
+    roundsPlayed: 1,
+    durationSeconds: durationSeconds,
+    summary: summary,
+  );
 }
 
 final charadesRepositoryProvider = Provider<CharadesRepository>(

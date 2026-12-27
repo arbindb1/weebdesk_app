@@ -1,78 +1,46 @@
 import 'dart:math';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/network/dio_client.dart';
-import '../../../../core/network/json.dart';
-import '../../../../core/storage/seen_questions_store.dart';
-import '../domain/weeb_feud_question.dart';
-import '../domain/weeb_feud_settings.dart';
+import '../../data/pass_and_play_repository.dart';
+import '../domain/feud_board.dart';
 import 'weeb_feud_fallback_questions.dart';
 
-/// The surveys for one match. [offline] means the bundled deck was used.
+/// The boards for one match. [offline] means the bundled deck was used, which
+/// has no Fast Money set.
 @immutable
 class WeebFeudLoad {
-  const WeebFeudLoad(this.questions, {this.offline = false});
+  const WeebFeudLoad(
+    this.boards, {
+    this.fastMoney = const [],
+    this.offline = false,
+  });
 
-  final List<WeebFeudQuestion> questions;
+  final List<FeudBoard> boards;
+  final List<FastMoneyQuestion> fastMoney;
   final bool offline;
 }
 
 class WeebFeudRepository {
-  const WeebFeudRepository(this._dio, [this._seen = const SeenQuestionsStore()]);
+  const WeebFeudRepository(this._api);
 
-  final Dio _dio;
-  final SeenQuestionsStore _seen;
-
-  static const String path = '/api/v1/pass-and-play/weeb-feud/questions';
-
-  /// Cap on the whole request, so a weak signal does not hold up the party.
-  static const Duration patience = Duration(seconds: 6);
+  final PassAndPlayRepository _api;
 
   /// Never throws: any failure or an empty deck falls back to the bundled one.
-  Future<WeebFeudLoad> load(
-    FeudCategory category,
-    FeudDifficulty difficulty,
-    int count,
-  ) async {
+  Future<WeebFeudLoad> load(int rounds) async {
     try {
-      final questions = await _seen.fetchUnseen<WeebFeudQuestion>(
-        SeenQuestionsStore.weebFeud,
-        (exclude) async {
-          final response = await _dio
-              .get<Object?>(
-                path,
-                queryParameters: {
-                  'category': category.value,
-                  'difficulty': difficulty.value,
-                  'count': count,
-                  'exclude_ids': ?exclude,
-                },
-              )
-              .timeout(patience);
-          // Envelope is {data: [...], meta: {...}}; the game only needs `data`.
-          return [
-            for (final row in dataList(response.data))
-              WeebFeudQuestion.fromJson(row),
-          ].where((q) => q.answers.isNotEmpty).take(count).toList();
-        },
-      );
-      if (questions.isNotEmpty) return WeebFeudLoad(questions);
+      final set = await _api.fetchFamilyFeudBoards(rounds: rounds);
+      if (set.boards.isNotEmpty) {
+        return WeebFeudLoad(set.boards, fastMoney: set.fastMoney);
+      }
     } catch (error) {
-      debugPrint('Weeb Feud questions unavailable: $error');
+      debugPrint('Weeb Feud boards unavailable: $error');
     }
-    return WeebFeudLoad(
-      weebFeudFallbackDeck(category, difficulty, count, Random()),
-      offline: true,
-    );
+    return WeebFeudLoad(weebFeudFallbackDeck(rounds, Random()), offline: true);
   }
 }
 
 final weebFeudRepositoryProvider = Provider<WeebFeudRepository>(
-  (ref) => WeebFeudRepository(
-    ref.watch(dioClientProvider),
-    ref.watch(seenQuestionsStoreProvider),
-  ),
+  (ref) => WeebFeudRepository(ref.watch(passAndPlayRepositoryProvider)),
 );

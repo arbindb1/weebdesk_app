@@ -5,12 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:weebdesk_app/app/theme/arcade_theme.dart';
+import 'package:weebdesk_app/features/pass_and_play/data/pass_and_play_repository.dart';
 import 'package:weebdesk_app/features/pass_and_play/weeb_feud/application/weeb_feud_controller.dart';
 import 'package:weebdesk_app/features/pass_and_play/weeb_feud/application/weeb_feud_state.dart';
 import 'package:weebdesk_app/features/pass_and_play/weeb_feud/data/weeb_feud_fallback_questions.dart';
 import 'package:weebdesk_app/features/pass_and_play/weeb_feud/data/weeb_feud_repository.dart';
-import 'package:weebdesk_app/features/pass_and_play/weeb_feud/domain/weeb_feud_question.dart';
-import 'package:weebdesk_app/features/pass_and_play/weeb_feud/domain/weeb_feud_settings.dart';
 import 'package:weebdesk_app/features/pass_and_play/weeb_feud/presentation/weeb_feud_screen.dart';
 
 import '../../test_utils/fake_api.dart';
@@ -116,7 +115,7 @@ void main() {
       await controller.start();
     });
 
-    int points(int i) => state().question.answers[i].points;
+    int points(int i) => state().board.answers[i].points;
 
     test('a cleared board banks the pot, and the last tap can be undone', () {
       controller.takeControl(1);
@@ -169,54 +168,29 @@ void main() {
     });
   });
 
-  test('offline deck has 6 full surveys and never repeats one', () {
+  test('offline deck deals full boards with the server ladder', () {
     expect(weebFeudFallbackQuestions, hasLength(6));
     for (final q in weebFeudFallbackQuestions) {
       expect(q.answers, hasLength(6));
     }
-    for (final c in FeudCategory.values) {
-      final deck = weebFeudFallbackDeck(c, FeudDifficulty.all, 7, Random(1));
-      expect(deck.toSet(), hasLength(6));
-      if (c != FeudCategory.all) expect(deck.first.category, c.value);
-    }
+    final deck = weebFeudFallbackDeck(5, Random(1));
+    expect({for (final b in deck) b.boardId}, hasLength(5));
+    expect([for (final b in deck) b.multiplier], [1, 1, 2, 3, 3]);
   });
 
-  test('the request asks for the chosen filters and round count', () async {
+  test('the request asks for the round count and fast money', () async {
     final api = FakeApi();
     final container = ProviderContainer(overrides: api.overrides);
     addTearDown(container.dispose);
 
-    final load = await container
-        .read(weebFeudRepositoryProvider)
-        .load(FeudCategory.tropesMemes, FeudDifficulty.hard, 5);
+    final load = await container.read(weebFeudRepositoryProvider).load(5);
 
     expect(load.offline, isTrue);
-    expect(load.questions, hasLength(5));
-    expect(api.request('GET ${WeebFeudRepository.path}').queryParameters, {
-      'category': 'tropes_memes',
-      'difficulty': 'hard',
-      'count': 5,
-    });
-  });
-
-  test('an API survey parses, ordered by rank', () {
-    final question = WeebFeudQuestion.fromJson({
-      'id': 4,
-      'prompt': 'Name one.',
-      'category': 'shonen',
-      'difficulty': 'easy',
-      'answers': [
-        {'rank': 2, 'label': 'B', 'points': 10},
-        {
-          'rank': 1,
-          'label': 'A',
-          'points': '40',
-          'aliases': ['a'],
-        },
-      ],
-    });
-    expect([for (final a in question.answers) a.label], ['A', 'B']);
-    expect(question.answers.first.points, 40);
-    expect(question.answers.last.aliases, isEmpty);
+    expect(load.boards, hasLength(5));
+    expect(load.fastMoney, isEmpty);
+    expect(
+      api.request('GET ${PassAndPlayRepository.feudPath}').queryParameters,
+      {'rounds': 5, 'include_fast_money': 1},
+    );
   });
 }

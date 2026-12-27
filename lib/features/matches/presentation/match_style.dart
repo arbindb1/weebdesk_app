@@ -23,7 +23,8 @@ Color resultColor(MatchResult r) => switch (r) {
     title: 'Forehead Charades',
     icon: Icons.theater_comedy_rounded,
   ),
-  'weeb_feud' => (title: 'Weeb Feud', icon: Icons.groups_rounded),
+  'weeb_feud' ||
+  'family_feud' => (title: 'Weeb Feud', icon: Icons.groups_rounded),
   'would_you_rather' => (
     title: 'Would You Rather',
     icon: Icons.balance_rounded,

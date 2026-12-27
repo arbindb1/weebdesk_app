@@ -7,19 +7,42 @@ class BombPrompt {
   const BombPrompt({
     required this.id,
     required this.prompt,
-    required this.category,
+    required this.categoryTag,
     required this.difficulty,
+    this.exampleAnswers = const [],
+    this.minFuseSeconds = 12,
+    this.maxFuseSeconds = 28,
   });
 
   factory BombPrompt.fromJson(Json json) => BombPrompt(
-    id: jsonInt(json['id']),
+    id: '${json['id']}',
     prompt: json['prompt'] as String,
-    category: json['category'] as String,
-    difficulty: json['difficulty'] as String,
+    categoryTag: '${json['category_tag'] ?? ''}',
+    difficulty: '${json['difficulty'] ?? ''}',
+    exampleAnswers: [
+      for (final answer in (json['example_answers'] as List?) ?? []) '$answer',
+    ],
+    minFuseSeconds: jsonInt(json['min_fuse_seconds']),
+    maxFuseSeconds: jsonInt(json['max_fuse_seconds']),
   );
 
-  final int id;
+  final String id;
   final String prompt;
-  final String category;
+  final String categoryTag;
   final String difficulty;
+
+  /// Accepted answers, for whoever is judging.
+  final List<String> exampleAnswers;
+  final int minFuseSeconds;
+  final int maxFuseSeconds;
+
+  BombPrompt withFuse(int min, int max) => BombPrompt(
+    id: id,
+    prompt: prompt,
+    categoryTag: categoryTag,
+    difficulty: difficulty,
+    exampleAnswers: exampleAnswers,
+    minFuseSeconds: min,
+    maxFuseSeconds: max,
+  );
 }

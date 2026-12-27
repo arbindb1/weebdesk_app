@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../../../app/theme/arcade_theme.dart';
 import '../../../../../core/ui/arcade_button.dart';
 import '../../../../../core/ui/arcade_section_title.dart';
+import '../../../forehead_charades/presentation/widgets/charades_player_stepper.dart';
 import '../../../pass_the_bomb/presentation/widgets/bomb_choice_chips.dart';
 import '../../application/weeb_feud_controller.dart';
 import '../../application/weeb_feud_state.dart';
@@ -45,21 +46,11 @@ class FeudSetupView extends StatelessWidget {
               hint: kFeudDefaultTeamNames[team],
               onChanged: (name) => controller.setTeamName(team, name),
             ),
-          const ArcadeSectionTitle('Category'),
-          BombChoiceChips<FeudCategory>(
-            values: FeudCategory.values,
-            selected: game.category,
-            labelOf: (c) => c.label,
+          CharadesPlayerStepper(
+            keyPrefix: 'feud',
+            value: game.players,
             accent: accent,
-            onSelected: controller.selectCategory,
-          ),
-          const ArcadeSectionTitle('Difficulty'),
-          BombChoiceChips<FeudDifficulty>(
-            values: FeudDifficulty.values,
-            selected: game.difficulty,
-            labelOf: (d) => d.label,
-            accent: accent,
-            onSelected: controller.selectDifficulty,
+            onChanged: controller.setPlayers,
           ),
           const ArcadeSectionTitle('Rounds'),
           BombChoiceChips<FeudRounds>(
@@ -70,7 +61,7 @@ class FeudSetupView extends StatelessWidget {
             onSelected: controller.selectRounds,
           ),
           Text(
-            'The last round scores double.',
+            'Later rounds score 2x and 3x.',
             style: context.arcadeText.bodySmall,
           ),
           ArcadeButton(

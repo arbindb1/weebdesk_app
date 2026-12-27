@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
 
-import '../domain/weeb_feud_question.dart';
+import '../../domain/party_reward.dart';
+import '../domain/feud_board.dart';
 import '../domain/weeb_feud_settings.dart';
 
-enum FeudPhase { setup, faceOff, playing, steal, roundOver, summary }
+enum FeudPhase { setup, faceOff, playing, steal, roundOver, summary, fastMoney }
 
 /// Who banked a finished round, and how much.
 @immutable
@@ -28,14 +29,13 @@ class FeudRoundResult {
 @immutable
 class WeebFeudState {
   const WeebFeudState({
-    this.category = FeudCategory.all,
-    this.difficulty = FeudDifficulty.all,
+    this.players = 4,
     this.rounds = FeudRounds.three,
     this.teamNames = kFeudDefaultTeamNames,
     this.phase = FeudPhase.setup,
     this.loading = false,
     this.offline = false,
-    this.questions = const [],
+    this.boards = const [],
     this.index = 0,
     this.revealed = const {},
     this.strikes = 0,
@@ -45,12 +45,17 @@ class WeebFeudState {
     this.peek = false,
     this.showAll = false,
     this.clearedFrom,
+    this.fastMoney = const [],
+    this.fastIndex = 0,
+    this.fastPicks = const {},
+    this.fastDone = false,
+    this.reward,
   });
 
   static const int maxStrikes = 3;
 
-  final FeudCategory category;
-  final FeudDifficulty difficulty;
+  /// Everyone in the room, both teams.
+  final int players;
   final FeudRounds rounds;
 
   /// As typed; read through [teamName].
@@ -58,7 +63,7 @@ class WeebFeudState {
   final FeudPhase phase;
   final bool loading;
   final bool offline;
-  final List<WeebFeudQuestion> questions;
+  final List<FeudBoard> boards;
 
   /// 0-based round.
   final int index;
@@ -84,15 +89,39 @@ class WeebFeudState {
   /// tap can still be undone.
   final FeudPhase? clearedFrom;
 
-  WeebFeudQuestion get question => questions[index];
-  int get totalRounds => questions.length;
+  /// The finale's questions; empty when playing offline.
+  final List<FastMoneyQuestion> fastMoney;
+
+  /// 0-based Fast Money question.
+  final int fastIndex;
+
+  /// Question position to the answer position the team hit.
+  final Map<int, int> fastPicks;
+  final bool fastDone;
+
+  /// Set once the server has accepted the finished match.
+  final PartyReward? reward;
+
+  FeudBoard get board => boards[index];
+  int get totalRounds => boards.length;
   bool get isFinalRound => index == totalRounds - 1;
-  int get multiplier => isFinalRound ? 2 : 1;
-  bool get boardCleared => revealed.length == question.answers.length;
+  int get multiplier => board.multiplier;
+  bool get boardCleared => revealed.length == board.answers.length;
 
   int get pot =>
-      multiplier *
-      revealed.fold(0, (sum, i) => sum + question.answers[i].points);
+      multiplier * revealed.fold(0, (sum, i) => sum + board.answers[i].points);
+
+  int get fastScore => fastPicks.entries.fold(
+    0,
+    (sum, pick) => sum + fastMoney[pick.key].answers[pick.value].points,
+  );
+
+  bool get canPlayFastMoney =>
+      phase == FeudPhase.summary &&
+      !loading &&
+      !fastDone &&
+      winner != null &&
+      fastMoney.isNotEmpty;
 
   /// The team to highlight, if any.
   int? get activeTeam => switch (phase) {
@@ -115,14 +144,13 @@ class WeebFeudState {
       score(0) == score(1) ? null : (score(0) > score(1) ? 0 : 1);
 
   WeebFeudState copyWith({
-    FeudCategory? category,
-    FeudDifficulty? difficulty,
+    int? players,
     FeudRounds? rounds,
     List<String>? teamNames,
     FeudPhase? phase,
     bool? loading,
     bool? offline,
-    List<WeebFeudQuestion>? questions,
+    List<FeudBoard>? boards,
     int? index,
     Set<int>? revealed,
     int? strikes,
@@ -132,15 +160,20 @@ class WeebFeudState {
     bool? peek,
     bool? showAll,
     FeudPhase? Function()? clearedFrom,
+    List<FastMoneyQuestion>? fastMoney,
+    int? fastIndex,
+    Map<int, int>? fastPicks,
+    bool? fastDone,
+    PartyReward? reward,
+    bool clearReward = false,
   }) => WeebFeudState(
-    category: category ?? this.category,
-    difficulty: difficulty ?? this.difficulty,
+    players: players ?? this.players,
     rounds: rounds ?? this.rounds,
     teamNames: teamNames ?? this.teamNames,
     phase: phase ?? this.phase,
     loading: loading ?? this.loading,
     offline: offline ?? this.offline,
-    questions: questions ?? this.questions,
+    boards: boards ?? this.boards,
     index: index ?? this.index,
     revealed: revealed ?? this.revealed,
     strikes: strikes ?? this.strikes,
@@ -150,5 +183,10 @@ class WeebFeudState {
     peek: peek ?? this.peek,
     showAll: showAll ?? this.showAll,
     clearedFrom: clearedFrom != null ? clearedFrom() : this.clearedFrom,
+    fastMoney: fastMoney ?? this.fastMoney,
+    fastIndex: fastIndex ?? this.fastIndex,
+    fastPicks: fastPicks ?? this.fastPicks,
+    fastDone: fastDone ?? this.fastDone,
+    reward: clearReward ? null : reward ?? this.reward,
   );
 }

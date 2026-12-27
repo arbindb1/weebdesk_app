@@ -30,7 +30,7 @@ class FeudHostControls extends StatelessWidget {
         FeudPhase.playing => _playing(context),
         FeudPhase.steal => _steal(context),
         FeudPhase.roundOver => _roundOver(context),
-        FeudPhase.setup || FeudPhase.summary => const [],
+        FeudPhase.setup || FeudPhase.summary || FeudPhase.fastMoney => const [],
       },
     );
   }

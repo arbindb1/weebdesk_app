@@ -5,10 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:weebdesk_app/app/theme/arcade_theme.dart';
+import 'package:weebdesk_app/features/pass_and_play/data/pass_and_play_repository.dart';
 import 'package:weebdesk_app/features/pass_and_play/pass_the_bomb/data/bomb_fallback_prompts.dart';
 import 'package:weebdesk_app/features/pass_and_play/pass_the_bomb/data/bomb_prompt_repository.dart';
 import 'package:weebdesk_app/features/pass_and_play/pass_the_bomb/domain/bomb_deck.dart';
-import 'package:weebdesk_app/features/pass_and_play/pass_the_bomb/domain/bomb_settings.dart';
+import 'package:weebdesk_app/features/pass_and_play/pass_the_bomb/domain/bomb_pack.dart';
 import 'package:weebdesk_app/features/pass_and_play/pass_the_bomb/presentation/pass_the_bomb_screen.dart';
 
 import '../../test_utils/fake_api.dart';
@@ -61,9 +62,9 @@ void main() {
       expect(find.text('Passes: 1'), findsOneWidget);
 
       // Still live just before the shortest possible fuse.
-      await tester.pump(const Duration(seconds: 14));
+      await tester.pump(const Duration(seconds: 11));
       expect(find.text('BOOM!'), findsNothing);
-      await tester.pump(const Duration(seconds: 32));
+      await tester.pump(const Duration(seconds: 18));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('BOOM!'), findsOneWidget);
       expect(find.text('1 pass survived this round'), findsOneWidget);
@@ -99,29 +100,42 @@ void main() {
     expect(prompts, contains(sixth));
   });
 
-  test('offline deck has 20 cards and keeps a filter playable', () {
+  test('offline deck has 20 cards and keeps every pack playable', () {
     expect(bombFallbackPrompts, hasLength(20));
-    for (final c in BombCategory.values) {
-      for (final d in BombDifficulty.values) {
-        expect(bombFallbackDeck(c, d).length, greaterThanOrEqualTo(3));
-      }
+    for (final pack in BombPack.defaults) {
+      final deck = bombFallbackDeck(pack.slug);
+      expect(deck.length, greaterThanOrEqualTo(3));
+      expect(deck.first.minFuseSeconds, pack.minFuseSeconds);
+      expect(deck.first.maxFuseSeconds, pack.maxFuseSeconds);
+      expect(deck.every((p) => p.exampleAnswers.isNotEmpty), isTrue);
     }
   });
 
-  test('the request asks for 40 cards with the chosen filters', () async {
+  testWidgets('Judge Examples shows and hides the answers', (tester) async {
+    setScreen(tester, kSmallSize, textScale: 1.3);
+    await start(tester);
+    expect(find.textContaining('e.g. '), findsNothing);
+    await tapKey(tester, 'bomb-examples');
+    expect(find.textContaining('e.g. '), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tapKey(tester, 'bomb-new-prompt');
+    expect(find.textContaining('e.g. '), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('the request asks for the chosen pack', () async {
     final api = FakeApi();
     final container = ProviderContainer(overrides: api.overrides);
     addTearDown(container.dispose);
 
     final load = await container
         .read(bombPromptRepositoryProvider)
-        .load(BombCategory.studiosTropes, BombDifficulty.easy);
+        .load('genre_chaos');
 
     expect(load.offline, isTrue);
-    expect(api.request('GET ${BombPromptRepository.path}').queryParameters, {
-      'category': 'studios_tropes',
-      'difficulty': 'easy',
-      'count': 40,
-    });
+    expect(
+      api.request('GET ${PassAndPlayRepository.bombPath}').queryParameters,
+      {'pack': 'genre_chaos', 'count': 30},
+    );
   });
 }

@@ -22,6 +22,8 @@ class PassTheBombScreen extends ConsumerWidget {
     final controller = ref.read(bombGameControllerProvider.notifier);
     final accent = ArcadeMode.passTheBomb.accent(context.arcade);
     final inSetup = game.phase == BombPhase.setup;
+    // Held for the life of the screen, so setup does not refetch every visit.
+    ref.watch(bombPacksProvider);
 
     return PopScope(
       // Mid-game, back returns to setup rather than leaving by accident.
@@ -65,8 +67,11 @@ class PassTheBombScreen extends ConsumerWidget {
                               game: game,
                               controller: controller,
                               accent: accent,
-                              fuse: () =>
-                                  BombFuse.random(ref.read(bombRandomProvider)),
+                              fuse: () => BombFuse.random(
+                                ref.read(bombRandomProvider),
+                                min: game.prompt!.minFuseSeconds,
+                                max: game.prompt!.maxFuseSeconds,
+                              ),
                             ),
                     ),
                   ],

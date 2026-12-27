@@ -11,6 +11,7 @@ import '../../../arcade/presentation/arcade_mode_style.dart';
 import '../application/weeb_feud_controller.dart';
 import '../application/weeb_feud_state.dart';
 import 'widgets/feud_board_view.dart';
+import 'widgets/feud_fast_money_view.dart';
 import 'widgets/feud_setup_view.dart';
 import 'widgets/feud_strike_overlay.dart';
 import 'widgets/feud_summary_view.dart';
@@ -32,6 +33,10 @@ class WeebFeudScreen extends ConsumerWidget {
       canPop: inSetup,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
+        // The finale steps back to the results, which are already saved.
+        if (game.phase == FeudPhase.fastMoney) {
+          return controller.leaveFastMoney();
+        }
         if (!onBoard) return controller.quit();
         final quit = await showArcadeSheet<bool>(
           context,
@@ -72,6 +77,11 @@ class WeebFeudScreen extends ConsumerWidget {
                         accent: accent,
                       ),
                       FeudPhase.summary => FeudSummaryView(
+                        game: game,
+                        controller: controller,
+                        accent: accent,
+                      ),
+                      FeudPhase.fastMoney => FeudFastMoneyView(
                         game: game,
                         controller: controller,
                         accent: accent,

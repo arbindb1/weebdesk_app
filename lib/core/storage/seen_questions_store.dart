@@ -14,9 +14,7 @@ class SeenQuestionsStore {
 
   /// Game keys.
   static const String wouldYouRather = 'would_you_rather';
-  static const String bomb = 'pass_the_bomb';
   static const String charades = 'forehead_charades';
-  static const String weebFeud = 'weeb_feud';
   static const String blitz = 'anime_blitz';
 
   Box<String>? get _box =>

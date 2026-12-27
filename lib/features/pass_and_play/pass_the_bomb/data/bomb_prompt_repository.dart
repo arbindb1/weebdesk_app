@@ -1,12 +1,9 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/network/dio_client.dart';
-import '../../../../core/network/json.dart';
-import '../../../../core/storage/seen_questions_store.dart';
+import '../../data/pass_and_play_repository.dart';
+import '../domain/bomb_pack.dart';
 import '../domain/bomb_prompt.dart';
-import '../domain/bomb_settings.dart';
 import 'bomb_fallback_prompts.dart';
 
 /// The prompts for one game. [offline] means the bundled deck was used.
@@ -18,58 +15,39 @@ class BombPromptLoad {
   final bool offline;
 }
 
+/// The API with the bundled deck behind it. Neither call ever throws.
 class BombPromptRepository {
-  const BombPromptRepository(this._dio, [this._seen = const SeenQuestionsStore()]);
+  const BombPromptRepository(this._api);
 
-  final Dio _dio;
-  final SeenQuestionsStore _seen;
+  final PassAndPlayRepository _api;
 
-  static const String path = '/api/v1/pass-and-play/bomb/prompts';
-  static const int count = 40;
+  /// The server's maximum.
+  static const int count = 30;
 
-  /// Cap on the whole request, so a weak signal does not hold up the party.
-  static const Duration patience = Duration(seconds: 6);
-
-  /// Never throws: any failure or an empty deck falls back to the bundled one.
-  Future<BombPromptLoad> load(
-    BombCategory category,
-    BombDifficulty difficulty,
-  ) async {
+  Future<List<BombPack>> packs() async {
     try {
-      final prompts = await _seen.fetchUnseen<BombPrompt>(
-        SeenQuestionsStore.bomb,
-        (exclude) async {
-          final response = await _dio
-              .get<Object?>(
-                path,
-                queryParameters: {
-                  'category': category.value,
-                  'difficulty': difficulty.value,
-                  'count': count,
-                  'exclude_ids': ?exclude,
-                },
-              )
-              .timeout(patience);
-          // Envelope is {data: [...], meta: {...}}; the game only needs `data`.
-          return [
-            for (final row in dataList(response.data)) BombPrompt.fromJson(row),
-          ];
-        },
+      final packs = await _api.fetchBombPacks();
+      if (packs.isNotEmpty) return packs;
+    } catch (error) {
+      debugPrint('Bomb packs unavailable: $error');
+    }
+    return BombPack.defaults;
+  }
+
+  Future<BombPromptLoad> load(String pack) async {
+    try {
+      final prompts = await _api.fetchPassTheBombPrompts(
+        pack: pack,
+        count: count,
       );
       if (prompts.isNotEmpty) return BombPromptLoad(prompts);
     } catch (error) {
       debugPrint('Bomb prompts unavailable: $error');
     }
-    return BombPromptLoad(
-      bombFallbackDeck(category, difficulty),
-      offline: true,
-    );
+    return BombPromptLoad(bombFallbackDeck(pack), offline: true);
   }
 }
 
 final bombPromptRepositoryProvider = Provider<BombPromptRepository>(
-  (ref) => BombPromptRepository(
-    ref.watch(dioClientProvider),
-    ref.watch(seenQuestionsStoreProvider),
-  ),
+  (ref) => BombPromptRepository(ref.watch(passAndPlayRepositoryProvider)),
 );

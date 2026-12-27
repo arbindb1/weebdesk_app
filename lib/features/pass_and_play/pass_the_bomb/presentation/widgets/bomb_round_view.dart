@@ -42,6 +42,9 @@ class _BombRoundViewState extends State<BombRoundView> {
   Duration _sinceBeat = Duration.zero;
   late BombStage _stage = _fuse.stage;
 
+  /// The prompt whose examples are showing; a new prompt hides them again.
+  String? _peekedId;
+
   @override
   void initState() {
     super.initState();
@@ -89,6 +92,8 @@ class _BombRoundViewState extends State<BombRoundView> {
     final t = context.arcade;
     final text = context.arcadeText;
     final game = widget.game;
+    final prompt = game.prompt!;
+    final peeking = _peekedId == prompt.id;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(t.gutter, 0, t.gutter, 8),
@@ -107,7 +112,13 @@ class _BombRoundViewState extends State<BombRoundView> {
               if (game.offline) const ArcadePillTag('Offline deck'),
             ],
           ),
-          Expanded(flex: 4, child: BombPromptCard(game.prompt!.prompt)),
+          Expanded(
+            flex: 4,
+            child: BombPromptCard(
+              prompt.prompt,
+              examples: peeking ? prompt.exampleAnswers : const [],
+            ),
+          ),
           Expanded(
             flex: 3,
             child: Center(child: BombVisual(stage: _stage)),
@@ -124,31 +135,75 @@ class _BombRoundViewState extends State<BombRoundView> {
             accent: widget.accent,
             onPressed: _pass,
           ),
-          Center(
-            child: ArcadePressable(
-              key: const Key('bomb-new-prompt'),
-              semanticLabel: 'New Prompt',
-              onTap: widget.controller.newPrompt,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: SizedBox(
-                  height: 48,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 6,
-                    children: [
-                      Icon(Icons.refresh_rounded, size: 20, color: t.inkMuted),
-                      Text(
-                        'New Prompt',
-                        style: text.titleMedium!.copyWith(color: t.inkMuted),
-                      ),
-                    ],
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              if (prompt.exampleAnswers.isNotEmpty)
+                _QuietButton(
+                  key: const Key('bomb-examples'),
+                  label: peeking ? 'Hide Examples' : 'Judge Examples',
+                  icon: peeking
+                      ? Icons.visibility_off_rounded
+                      : Icons.gavel_rounded,
+                  onTap: () =>
+                      setState(() => _peekedId = peeking ? null : prompt.id),
+                ),
+              _QuietButton(
+                key: const Key('bomb-new-prompt'),
+                label: 'New Prompt',
+                icon: Icons.refresh_rounded,
+                onTap: widget.controller.newPrompt,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Muted text button for the things that are not the main action.
+class _QuietButton extends StatelessWidget {
+  const _QuietButton({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arcade;
+    return ArcadePressable(
+      semanticLabel: label,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: SizedBox(
+          height: 48,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Icon(icon, size: 20, color: t.inkMuted),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: context.arcadeText.titleMedium!.copyWith(
+                      color: t.inkMuted,
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

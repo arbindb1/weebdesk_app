@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../app/theme/arcade_theme.dart';
 import '../../../../../core/ui/arcade_pressable.dart';
-import '../../domain/weeb_feud_question.dart';
+import '../../domain/feud_board.dart';
 
 enum FeudTileFace {
   hidden,
@@ -29,7 +29,7 @@ class FeudAnswerTile extends StatelessWidget {
     this.onUndo,
   });
 
-  final WeebFeudAnswer answer;
+  final FeudAnswer answer;
 
   /// 1-based board position.
   final int position;
@@ -66,7 +66,7 @@ class FeudAnswerTile extends StatelessWidget {
       return Semantics(
         container: true,
         excludeSemantics: true,
-        label: '${answer.label}, ${answer.points} points',
+        label: '${answer.text}, ${answer.points} points',
         onLongPressHint: onUndo == null ? null : 'undo reveal',
         onLongPress: onUndo,
         child: GestureDetector(
@@ -79,7 +79,7 @@ class FeudAnswerTile extends StatelessWidget {
 
     return ArcadePressable(
       semanticLabel: face == FeudTileFace.missed
-          ? 'Missed: ${answer.label}'
+          ? 'Missed: ${answer.text}'
           : 'Reveal answer $position',
       onTap: onReveal,
       dimWhenDisabled: false,
@@ -97,7 +97,7 @@ class _Card extends StatelessWidget {
     required this.accent,
   });
 
-  final WeebFeudAnswer answer;
+  final FeudAnswer answer;
   final int position;
   final FeudTileFace face;
   final Color accent;
@@ -144,7 +144,7 @@ class _Card extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(answer.label, style: muted),
+                  Text(answer.text, style: muted),
                   if (answer.aliases.isNotEmpty)
                     Text(
                       'also: ${answer.aliases.join(', ')}',
@@ -153,10 +153,10 @@ class _Card extends StatelessWidget {
                 ],
               ),
               FeudTileFace.revealed => Text(
-                answer.label,
+                answer.text,
                 style: text.titleMedium,
               ),
-              FeudTileFace.missed => Text(answer.label, style: muted),
+              FeudTileFace.missed => Text(answer.text, style: muted),
             },
           ),
           if (face == FeudTileFace.missed)

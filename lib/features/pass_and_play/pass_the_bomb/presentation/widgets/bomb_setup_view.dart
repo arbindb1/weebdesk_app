@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../app/theme/arcade_theme.dart';
 import '../../../../../core/ui/arcade_button.dart';
 import '../../../../../core/ui/arcade_section_title.dart';
+import '../../../forehead_charades/presentation/widgets/charades_player_stepper.dart';
 import '../../application/bomb_game_controller.dart';
+import '../../domain/bomb_pack.dart';
 import '../../domain/bomb_settings.dart';
 import 'bomb_choice_chips.dart';
 
@@ -35,20 +38,39 @@ class BombSetupView extends StatelessWidget {
             style: context.arcadeText.bodyMedium,
           ),
           const ArcadeSectionTitle('Pack'),
-          BombChoiceChips<BombCategory>(
-            values: BombCategory.values,
-            selected: game.category,
-            labelOf: (c) => c.label,
-            accent: accent,
-            onSelected: controller.selectCategory,
+          Consumer(
+            builder: (context, ref, _) {
+              final packs =
+                  ref.watch(bombPacksProvider).valueOrNull ?? BombPack.defaults;
+              final selected = packs.firstWhere(
+                (p) => p.slug == game.pack,
+                orElse: () => packs.first,
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 6,
+                children: [
+                  BombChoiceChips<String>(
+                    values: [for (final p in packs) p.slug],
+                    selected: selected.slug,
+                    labelOf: (slug) =>
+                        packs.firstWhere((p) => p.slug == slug).name,
+                    accent: accent,
+                    onSelected: controller.selectPack,
+                  ),
+                  Text(
+                    selected.description,
+                    style: context.arcadeText.bodySmall,
+                  ),
+                ],
+              );
+            },
           ),
-          const ArcadeSectionTitle('Difficulty'),
-          BombChoiceChips<BombDifficulty>(
-            values: BombDifficulty.values,
-            selected: game.difficulty,
-            labelOf: (d) => d.label,
+          CharadesPlayerStepper(
+            keyPrefix: 'bomb',
+            value: game.players,
             accent: accent,
-            onSelected: controller.selectDifficulty,
+            onChanged: controller.setPlayers,
           ),
           const ArcadeSectionTitle('Rounds'),
           BombChoiceChips<BombRounds>(

@@ -16,18 +16,15 @@ enum BombStage {
 class BombFuse {
   BombFuse(this.total) : remaining = total;
 
-  factory BombFuse.random(Random random) => BombFuse(
-    Duration(
-      milliseconds:
-          minDuration.inMilliseconds +
-          random.nextInt(
-            maxDuration.inMilliseconds - minDuration.inMilliseconds + 1,
-          ),
-    ),
-  );
-
-  static const Duration minDuration = Duration(seconds: 15);
-  static const Duration maxDuration = Duration(seconds: 45);
+  /// Anywhere from [min] to [max] seconds, inclusive.
+  factory BombFuse.random(Random random, {int min = 15, int max = 45}) =>
+      BombFuse(
+        Duration(
+          milliseconds:
+              min * 1000 +
+              random.nextInt((max > min ? max - min : 0) * 1000 + 1),
+        ),
+      );
 
   final Duration total;
   Duration remaining;
