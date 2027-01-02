@@ -35,7 +35,11 @@ void main() {
     );
 
     // Old links land on the hub.
-    for (final link in ['/arcade/weeb-feud', '/community', '/community/post/1']) {
+    for (final link in [
+      '/arcade/weeb-feud',
+      '/community',
+      '/community/post/1',
+    ]) {
       appRouter.go(link);
       await tester.pump(const Duration(seconds: 1));
       expect(

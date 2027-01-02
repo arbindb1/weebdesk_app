@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
 
+import 'aura_extra_art.dart';
 import 'mascot_brush.dart';
 import 'mascot_palette.dart';
 
@@ -12,6 +13,7 @@ void paintAura(
   MascotPalette p, {
   bool behind = false,
 }) {
+  if (paintExtraAura(canvas, key, p, behind: behind)) return;
   switch (key) {
     case 'aura_spirit_flames':
       if (behind) return;

@@ -22,6 +22,7 @@ import '../../features/multiplayer/presentation/multiplayer_hub_screen.dart';
 import '../../features/multiplayer/presentation/room_lobby_screen.dart';
 import '../../features/passport/presentation/passport_screen.dart';
 import '../../features/poster_snipe/presentation/poster_snipe_screen.dart';
+import '../../features/seal_clash/presentation/seal_clash_screen.dart';
 import '../../features/squad_builder/presentation/squad_builder_screen.dart';
 import '../../features/tier_list/presentation/tier_list_screen.dart';
 import '../../features/would_you_rather/presentation/would_you_rather_screen.dart';
@@ -30,7 +31,7 @@ import '../../features/would_you_rather/presentation/would_you_rather_screen.dar
 /// lands on the Home Hub instead of an error screen.
 final _knownPath = RegExp(
   r'^/(join/[A-Za-z0-9]{6}|arcade(/(blind-rank|poster-snipe|squad-builder|'
-  r'keep-bench-cut|would-you-rather|tier-list|blitz|gatekeeper|imposter|guess-who|pass-the-bomb|forehead-charades|multiplayer(/queue|/room/[A-Za-z0-9]{6}|/match/[A-Za-z0-9]{6})?))?|leagues|passport(/wardrobe|/matches)?)$',
+  r'keep-bench-cut|would-you-rather|tier-list|blitz|gatekeeper|seal-clash|imposter|guess-who|pass-the-bomb|forehead-charades|multiplayer(/queue|/room/[A-Za-z0-9]{6}|/match/[A-Za-z0-9]{6})?))?|leagues|passport(/wardrobe|/matches)?)$',
 );
 
 /// Lands an invite on the Multiplayer Hub, which opens the preview sheet.
@@ -102,6 +103,10 @@ final appRouter = GoRouter(
                 GoRoute(
                   path: 'gatekeeper',
                   builder: (context, state) => const GatekeeperScreen(),
+                ),
+                GoRoute(
+                  path: 'seal-clash',
+                  builder: (context, state) => const SealClashScreen(),
                 ),
                 GoRoute(
                   path: 'imposter',

@@ -32,6 +32,13 @@ class WardrobeItemCard extends StatelessWidget {
     item.slot: item.assetKey,
   });
 
+  /// Small things on the head are shown from closer by.
+  static double _zoom(MascotSlot slot) => switch (slot) {
+    MascotSlot.expression || MascotSlot.eyes || MascotSlot.face => 1.75,
+    MascotSlot.hair || MascotSlot.headwear => 1.3,
+    _ => 1,
+  };
+
   @override
   Widget build(BuildContext context) {
     final t = context.arcade;
@@ -68,10 +75,13 @@ class WardrobeItemCard extends StatelessWidget {
                 builder: (context, box) => Center(
                   child: item == null
                       ? Icon(Icons.block_rounded, size: 32, color: t.inkMuted)
-                      : MascotAvatar(
-                          loadout: _swatch(item),
-                          size: box.biggest.shortestSide,
-                          metadataByKey: {item.assetKey: item.metadata},
+                      : _CloseUp(
+                          zoom: _zoom(item.slot),
+                          child: MascotAvatar(
+                            loadout: _swatch(item),
+                            size: box.biggest.shortestSide,
+                            metadataByKey: {item.assetKey: item.metadata},
+                          ),
                         ),
                 ),
               ),
@@ -93,6 +103,32 @@ class WardrobeItemCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Magnifies a square avatar with the head in the middle.
+class _CloseUp extends StatelessWidget {
+  const _CloseUp({required this.zoom, required this.child});
+
+  final double zoom;
+  final Widget child;
+
+  /// The middle of the head, as a share of the avatar.
+  static const _head = Offset(0.476, 0.33);
+
+  @override
+  Widget build(BuildContext context) {
+    if (zoom == 1) return child;
+    // The point that stays put while the head moves to the centre.
+    final still = (_head * zoom - const Offset(0.5, 0.5)) / (zoom - 1);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: Transform.scale(
+        scale: zoom,
+        alignment: FractionalOffset(still.dx, still.dy.clamp(0, 1)),
+        child: child,
       ),
     );
   }

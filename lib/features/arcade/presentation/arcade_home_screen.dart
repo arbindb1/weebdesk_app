@@ -74,6 +74,7 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
           children: [
             _Padded(
               HomeGreetingStrip(
+                loadout: progression.mascotLoadout,
                 streak: progression.currentStreak,
                 longestStreak: progression.longestStreak,
                 streakFreezes: progression.streakFreezes,
@@ -144,9 +145,7 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
       const SizedBox(height: 4),
       const _Padded(_Note('Rank and debate. These give no level XP.')),
       const SizedBox(height: 10),
-      _Padded(
-        FeaturedModeGrid(modes: ArcadeMode.justForFun, tileFor: tile),
-      ),
+      _Padded(FeaturedModeGrid(modes: ArcadeMode.justForFun, tileFor: tile)),
     ];
   }
 
@@ -230,7 +229,8 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
     return switch (mode) {
       ArcadeMode.blindRank when s.bonus(mode.name).plays > 0 =>
         'Ranked ${s.bonus(mode.name).plays}x',
-      ArcadeMode.animeBlitz when s.bonus(mode.name).highScore > 0 =>
+      ArcadeMode.animeBlitz || ArcadeMode.sealClash
+          when s.bonus(mode.name).highScore > 0 =>
         'Best ${s.bonus(mode.name).highScore}',
       // `dailyDrop.dateKey` is always rolled to today.
       ArcadeMode.posterSnipe

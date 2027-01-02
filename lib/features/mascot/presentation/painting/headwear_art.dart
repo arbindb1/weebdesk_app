@@ -1,8 +1,10 @@
 import 'package:flutter/painting.dart';
 
+import 'hood_topper_art.dart';
 import 'mascot_anchors.dart';
 import 'mascot_brush.dart';
 import 'mascot_palette.dart';
+import 'mascot_regions.dart';
 
 void paintHeadwear(
   Canvas canvas,
@@ -12,13 +14,21 @@ void paintHeadwear(
 }) {
   // Every piece sits on the head, so nothing goes behind the body.
   if (behind) return;
+  // Hats tuck in behind the controller ears.
+  clipped(canvas, MascotRegion.outsidePads, () {
+    if (paintHoodTopper(canvas, key, p)) return;
+    // The rest was drawn around x = 49.
+    canvas.translate(-1.7, 0);
+    _classic(canvas, key, p);
+  });
+}
+
+void _classic(Canvas canvas, String key, MascotPalette p) {
   switch (key) {
     case 'head_ribbon_band':
-      _tails(canvas, p.primary);
       _band(canvas, p.primary);
-      canvas.drawCircle(MascotAnchor.forehead, 2.2, fillPaint(p.accent));
+      canvas.drawCircle(const Offset(49, 20.4), 2.2, fillPaint(p.accent));
     case 'head_shinobi_band':
-      _tails(canvas, p.primary);
       _band(canvas, p.primary);
       sticker(
         canvas,
@@ -109,7 +119,7 @@ void paintHeadwear(
       }
     case 'head_oni_horns':
       for (final side in const [-1.0, 1.0]) {
-        final x = MascotAnchor.crown.dx + side * 9;
+        final x = 49 + side * 7;
         sticker(
           canvas,
           Path()
@@ -198,36 +208,28 @@ void paintHeadwear(
 
 Paint get _ink => fillPaint(kMascotInk);
 
-/// A cloth band hugging the forehead inside the hood.
-void _band(Canvas canvas, Color color) => sticker(
-  canvas,
-  Path()
-    ..moveTo(30, 23)
-    ..quadraticBezierTo(49, 13, 68, 23)
-    ..lineTo(69, 28.5)
-    ..quadraticBezierTo(49, 20, 29, 28.5)
-    ..close(),
-  color,
-  1.6,
-);
-
-void _tails(Canvas canvas, Color color) {
-  for (final tip in const [Offset(82, 17), Offset(81, 31)]) {
-    sticker(
-      canvas,
-      polygon([const Offset(68, 25), tip, tip + const Offset(-3, 7)]),
-      color,
-      1.4,
-    );
-  }
-}
+/// A cloth band across the forehead, cut off by the hood's edge.
+void _band(Canvas canvas, Color color) =>
+    clipped(canvas, MascotRegion.face.shift(const Offset(1.7, 0)), () {
+      sticker(
+        canvas,
+        Path()
+          ..moveTo(24, 21)
+          ..quadraticBezierTo(49, 13, 74, 21)
+          ..lineTo(74, 28)
+          ..quadraticBezierTo(49, 20.5, 24, 28)
+          ..close(),
+        color,
+        1.4,
+      );
+    });
 
 /// Festival mask, pushed up and tilted on the forehead.
 void _kitsune(Canvas canvas, MascotPalette p) {
   canvas
     ..save()
-    ..translate(62, 15)
-    ..rotate(0.38)
+    ..translate(50, 10)
+    ..rotate(0.16)
     ..scale(0.72);
   sticker(
     canvas,

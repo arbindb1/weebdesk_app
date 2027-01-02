@@ -158,6 +158,7 @@ class BentoModeTile extends StatelessWidget {
       label: 'Guild Gatekeeper',
       color: t.connections,
     ),
+    'seal-clash' => (emoji: '🔮', label: 'Seal Clash', color: t.groupPurple),
     'imposter' => (emoji: '🕵️', label: 'Anime Imposter', color: t.tierList),
     'guess-who' => (emoji: '❓', label: 'Anime Guess Who?', color: t.malClash),
     // No known route: derive a label from the enum name.

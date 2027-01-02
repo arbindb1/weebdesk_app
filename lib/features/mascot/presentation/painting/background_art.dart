@@ -2,12 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
 
+import 'background_scenes_art.dart';
 import 'mascot_brush.dart';
 import 'mascot_palette.dart';
 
 const Rect _all = Rect.fromLTWH(0, 0, 100, 100);
 
 void paintBackground(Canvas canvas, String key, MascotPalette p) {
+  if (paintScene(canvas, key, p)) return;
   switch (key) {
     case 'bg_sakura_drift':
       _linear(canvas, kMascotPaper, p.primary);

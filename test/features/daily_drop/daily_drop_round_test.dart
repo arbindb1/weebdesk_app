@@ -12,7 +12,11 @@ DailyDropRound round(
   DailyDropStatus status = DailyDropStatus.playing,
 }) => DailyDropRound(
   puzzle: testPuzzle(),
-  progress: DailyDropState(dateKey: '2026-11-29', guesses: guesses, status: status),
+  progress: DailyDropState(
+    dateKey: '2026-11-29',
+    guesses: guesses,
+    status: status,
+  ),
 );
 
 void main() {
@@ -56,7 +60,11 @@ void main() {
 
   test('a puzzle with neither clips nor clues is rejected', () {
     expect(
-      () => DailyDropPuzzle.fromJson({'id': 'x', 'clips': <Object>[], 'clues': <Object>[]}),
+      () => DailyDropPuzzle.fromJson({
+        'id': 'x',
+        'clips': <Object>[],
+        'clues': <Object>[],
+      }),
       throwsFormatException,
     );
   });

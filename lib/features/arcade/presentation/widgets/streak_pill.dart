@@ -98,16 +98,13 @@ class _StreakRules extends StatelessWidget {
         ),
         Text('COUNTS', style: text.labelSmall),
         Text(
-          'Poster Snipe, 4-Button Blitz, Blind Rank 5, Guild Gatekeeper, '
-          'Would You Rather, Keep Bench Cut, Squad Auction, Guess Who, online '
+          'Poster Snipe, 4-Button Blitz, Blind Rank 5, Guild Gatekeeper, Seal '
+          'Clash, Would You Rather, Keep Bench Cut, Squad Auction, Guess Who, online '
           'Imposter, Pass the Bomb, Forehead Charades and online matches.',
           style: text.bodyMedium,
         ),
         Text('DOES NOT COUNT', style: text.labelSmall),
-        Text(
-          'Tier List and Imposter on one phone.',
-          style: text.bodyMedium,
-        ),
+        Text('Tier List and Imposter on one phone.', style: text.bodyMedium),
       ],
     );
   }

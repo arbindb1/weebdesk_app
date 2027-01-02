@@ -7,6 +7,7 @@ import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/ui/arcade_icon_tile.dart';
 import '../../domain/mascot_models.dart';
 import 'mascot_avatar.dart';
+import 'mascot_reactions.dart';
 import 'rarity_style.dart';
 
 /// The live preview: the mascot floating over a rarity-tinted spotlight, the
@@ -34,7 +35,7 @@ class MascotStage extends StatefulWidget {
 }
 
 class _MascotStageState extends State<MascotStage>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, MascotReactions {
   late final AnimationController _breath = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 2800),
@@ -50,6 +51,13 @@ class _MascotStageState extends State<MascotStage>
     } else if (!_breath.isAnimating) {
       _breath.repeat();
     }
+  }
+
+  /// A new item is shown with the face that was chosen, not a passing one.
+  @override
+  void didUpdateWidget(MascotStage old) {
+    super.didUpdateWidget(old);
+    if (old.loadout != widget.loadout) clearReaction();
   }
 
   @override
@@ -93,10 +101,21 @@ class _MascotStageState extends State<MascotStage>
                   child: Transform.scale(scale: 1 + 0.012 * wave, child: child),
                 );
               },
-              child: _ParallaxMascot(
-                loadout: widget.loadout,
-                size: size,
-                metadataByKey: widget.metadataByKey,
+              child: Semantics(
+                button: true,
+                label: 'Your mascot. Tap for a reaction',
+                excludeSemantics: true,
+                onTap: react,
+                child: GestureDetector(
+                  key: const Key('wardrobe-stage-tap'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: react,
+                  child: _ParallaxMascot(
+                    loadout: reacting(widget.loadout),
+                    size: size,
+                    metadataByKey: widget.metadataByKey,
+                  ),
+                ),
               ),
             ),
             Positioned(

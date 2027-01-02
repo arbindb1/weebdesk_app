@@ -1,97 +1,30 @@
 import 'package:flutter/painting.dart';
 
-import 'mascot_anchors.dart';
 import 'mascot_brush.dart';
 import 'mascot_palette.dart';
 
+/// Pieces worn over the garment: scarves, collars and badges. The garment
+/// itself is `paintCloth`.
 void paintOutfit(
   Canvas canvas,
   String key,
   MascotPalette p, {
   bool behind = false,
 }) {
-  if (behind) return _behindBody(canvas, key, p);
+  canvas
+    ..save()
+    // These pieces were drawn around x = 49.
+    ..translate(-1.7, 0);
+  if (behind) {
+    _behindBody(canvas, key, p);
+  } else {
+    _front(canvas, key, p);
+  }
+  canvas.restore();
+}
+
+void _front(Canvas canvas, String key, MascotPalette p) {
   switch (key) {
-    case 'outfit_recruit_tunic':
-      _cloth(canvas, p.primary, () {
-        canvas
-          ..drawPath(
-            polygon(const [Offset(40, 50), Offset(58, 50), Offset(49, 64)]),
-            fillPaint(p.accent),
-          )
-          ..drawRect(const Rect.fromLTWH(0, 71, 100, 4.5), fillPaint(p.accent));
-      });
-      sticker(
-        canvas,
-        roundedBox(const Rect.fromLTWH(45.5, 70.5, 7, 5.5), 1.2),
-        p.primary,
-        1,
-      );
-    case 'outfit_academy_blazer':
-      _cloth(canvas, p.primary, () {
-        canvas.drawPath(
-          polygon(const [Offset(39, 49), Offset(59, 49), Offset(49, 72)]),
-          fillPaint(p.accent),
-        );
-        sticker(
-          canvas,
-          polygon(const [
-            Offset(46.8, 55),
-            Offset(51.2, 55),
-            Offset(52.6, 67),
-            Offset(49, 71),
-            Offset(45.4, 67),
-          ]),
-          const Color(0xFFDC2626),
-          1,
-        );
-        for (final y in const [74.0, 79.0]) {
-          canvas.drawCircle(Offset(53, y), 1.3, fillPaint(p.accent));
-        }
-      });
-    case 'outfit_flame_haori':
-      _haori(canvas, p);
-    case 'outfit_star_idol':
-      _cloth(canvas, p.primary, () {
-        for (var x = 30.0; x < 72; x += 8) {
-          canvas.drawCircle(Offset(x, 84.5), 4.6, fillPaint(kMascotPaper));
-        }
-      });
-      sticker(canvas, starPath(const Offset(49, 67), 8), p.accent, 1.4);
-    case 'outfit_vanguard_coat':
-      _cloth(canvas, p.primary, () {
-        canvas.drawRect(
-          const Rect.fromLTWH(46, 48, 6, 40),
-          fillPaint(kMascotInk),
-        );
-        for (final x in const [45.0, 53.0]) {
-          canvas.drawLine(
-            Offset(x, 52),
-            Offset(x, 86),
-            strokePaint(p.accent, 1.6),
-          );
-        }
-        for (final x in const [39.0, 59.0]) {
-          for (final y in const [64.0, 72.0]) {
-            canvas.drawCircle(Offset(x, y), 1.6, fillPaint(p.accent));
-          }
-        }
-      });
-      for (final side in const [-1.0, 1.0]) {
-        sticker(
-          canvas,
-          roundedBox(
-            Rect.fromCenter(
-              center: Offset(49 + side * 17, 55),
-              width: 12,
-              height: 5.5,
-            ),
-            2.5,
-          ),
-          p.accent,
-          1.4,
-        );
-      }
     case 'outfit_red_scarf':
       // The loose end first, so the wrap overlaps its knot.
       sticker(
@@ -132,24 +65,6 @@ void paintOutfit(
         );
       }
       _clasp(canvas, p.accent);
-    case 'outfit_sakura_kimono':
-      _cloth(canvas, p.primary, () {
-        final collar = strokePaint(p.accent, 3.6);
-        canvas
-          ..drawLine(const Offset(62, 49), const Offset(38, 72), collar)
-          ..drawLine(const Offset(36, 49), const Offset(49, 62), collar)
-          ..drawRect(const Rect.fromLTWH(0, 68, 100, 8), fillPaint(p.accent));
-        for (final at in const [
-          Offset(37, 60),
-          Offset(61, 62),
-          Offset(58, 80),
-          Offset(36, 80),
-        ]) {
-          canvas
-            ..drawPath(starPath(at, 2.8), fillPaint(kMascotPaper))
-            ..drawCircle(at, 0.8, fillPaint(p.accent));
-        }
-      });
     case 'outfit_mesh_scarf':
       final guard = Path()
         ..moveTo(33, 48)
@@ -211,23 +126,72 @@ void paintOutfit(
         );
       }
       _clasp(canvas, p.accent);
-    default:
-      _cloth(
-        canvas,
-        p.primary,
-        () => canvas.drawRect(
-          const Rect.fromLTWH(0, 71, 100, 5),
-          fillPaint(p.accent),
-        ),
-      );
+    case 'outfit_vanguard_coat' || 'outfit_star_knight':
+      for (final side in const [-1.0, 1.0]) {
+        sticker(
+          canvas,
+          Path()
+            ..moveTo(49 + side * 11, 59)
+            ..quadraticBezierTo(49 + side * 13, 52, 49 + side * 21, 55)
+            ..quadraticBezierTo(49 + side * 25, 58, 49 + side * 24, 63)
+            ..quadraticBezierTo(49 + side * 17, 58, 49 + side * 11, 59)
+            ..close(),
+          p.accent,
+          1.3,
+        );
+      }
+    case 'outfit_sailor_uniform':
+      for (final side in const [-1.0, 1.0]) {
+        sticker(
+          canvas,
+          Path()
+            ..moveTo(49, 64)
+            ..quadraticBezierTo(49 + side * 9, 57, 49 + side * 9.5, 63)
+            ..quadraticBezierTo(49 + side * 10, 70, 49, 64)
+            ..close(),
+          p.accent,
+          1.2,
+        );
+        sticker(
+          canvas,
+          polygon([
+            const Offset(49, 64),
+            Offset(49 + side * 2, 65),
+            Offset(49 + side * 6, 74),
+            Offset(49 + side * 2, 73),
+          ]),
+          p.accent,
+          1.1,
+        );
+      }
+      sticker(canvas, circlePath(const Offset(49, 64), 1.9), p.accent, 1.1);
+    case 'outfit_neko_onesie':
+      sticker(canvas, circlePath(const Offset(49, 59.5), 3), p.accent, 1.2);
+      canvas
+        ..drawLine(
+          const Offset(46.4, 59),
+          const Offset(51.6, 59),
+          strokePaint(kMascotInk, 0.8),
+        )
+        ..drawCircle(const Offset(49, 60.6), 0.7, fillPaint(kMascotInk));
   }
 }
 
-/// Capes and cloaks that hang behind the mascot.
+/// Capes, cloaks and tails that hang behind the mascot.
 void _behindBody(Canvas canvas, String key, MascotPalette p) {
+  if (key == 'outfit_dragon_onesie' || key == 'outfit_neko_onesie') {
+    final tail = Path()
+      ..moveTo(62, 78)
+      ..cubicTo(78, 92, 93, 86, 88, 68)
+      ..cubicTo(86, 78, 76, 78, 66, 68)
+      ..close();
+    sticker(canvas, tail, p.primary, 1.5);
+    return;
+  }
   final spread = switch (key) {
     'outfit_shadow_cloak' => 33.0,
     'outfit_royal_cape' => 40.0,
+    'outfit_star_knight' => 38.0,
     'outfit_vanguard_coat' => 30.0,
     _ => 0.0,
   };
@@ -241,56 +205,14 @@ void _behindBody(Canvas canvas, String key, MascotPalette p) {
     ..quadraticBezierTo(49 - spread * 0.5, 84, 49 - spread, 90)
     ..quadraticBezierTo(49 - spread * 0.8, 62, 34, 50)
     ..close();
-  sticker(canvas, cape, p.primary, 1.6);
+  sticker(
+    canvas,
+    cape,
+    key == 'outfit_star_knight' ? p.accent : p.primary,
+    1.6,
+  );
   if (key == 'outfit_royal_cape') {
     canvas.drawPath(cape, strokePaint(p.accent, 1.2));
-  }
-}
-
-/// Fills the torso, lets [detail] draw inside it, then outlines it.
-void _cloth(Canvas canvas, Color color, void Function() detail) {
-  final torso = MascotAnchor.torso();
-  canvas
-    ..save()
-    ..clipPath(torso)
-    ..drawPath(torso, fillPaint(color));
-  detail();
-  canvas
-    ..restore()
-    ..drawPath(torso, strokePaint(kMascotInk, 1.6));
-}
-
-/// Two open panels, so the hoodie shows down the middle.
-void _haori(Canvas canvas, MascotPalette p) {
-  for (final side in const [-1.0, 1.0]) {
-    final panel = Path()
-      ..moveTo(49 + side * 10, 50)
-      ..quadraticBezierTo(49 + side * 21, 55, 49 + side * 21, 68)
-      ..lineTo(49 + side * 23, 85)
-      ..lineTo(49 + side * 7, 87)
-      ..close();
-    canvas
-      ..save()
-      ..clipPath(panel)
-      ..drawPath(panel, fillPaint(p.primary));
-    for (var row = 0; row < 3; row++) {
-      for (var col = 0; col < 16; col++) {
-        if ((row + col).isEven) {
-          canvas.drawRect(
-            Rect.fromLTWH(19 + col * 4.0, 76 + row * 4.0, 4, 4),
-            fillPaint(p.accent),
-          );
-        }
-      }
-    }
-    canvas
-      ..restore()
-      ..drawPath(panel, strokePaint(kMascotInk, 1.6))
-      ..drawLine(
-        Offset(49 + side * 10, 51),
-        Offset(49 + side * 7, 86),
-        strokePaint(p.accent, 2.8),
-      );
   }
 }
 

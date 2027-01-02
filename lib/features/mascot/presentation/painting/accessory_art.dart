@@ -5,8 +5,9 @@ import 'package:flutter/painting.dart';
 import 'mascot_anchors.dart';
 import 'mascot_brush.dart';
 import 'mascot_palette.dart';
+import 'mascot_regions.dart';
+import 'prop_art.dart';
 
-const Color _skin = Color(0xFFFDE7D3);
 const Color _wood = Color(0xFF9A6B3F);
 
 void paintAccessory(
@@ -17,9 +18,20 @@ void paintAccessory(
 }) {
   // Back-mounted gear is the only thing drawn under the body.
   if (behind) {
-    if (key == 'acc_katana_hilt') _katana(canvas, p);
+    if (key == 'acc_katana_hilt') {
+      _katana(canvas, p);
+    } else {
+      paintBackGear(canvas, key, p);
+    }
     return;
   }
+  // Held things pass behind the fingers.
+  clipped(canvas, MascotRegion.outsidePaw, () {
+    if (!paintProp(canvas, key, p)) _classic(canvas, key, p);
+  });
+}
+
+void _classic(Canvas canvas, String key, MascotPalette p) {
   const paw = MascotAnchor.wavingPaw;
   switch (key) {
     case 'acc_bento_box':
@@ -79,8 +91,8 @@ void paintAccessory(
     case 'acc_spirit_blade':
       canvas
         ..save()
-        ..translate(85, 72)
-        ..rotate(0.3);
+        ..translate(84, 27)
+        ..rotate(0.16);
       canvas.drawLine(
         const Offset(0, -22),
         const Offset(0, 6),
@@ -210,8 +222,6 @@ void paintAccessory(
       ]) {
         canvas.drawCircle(at, 1.8, fillPaint(kMascotInk));
       }
-      // The paw wraps the cup.
-      sticker(canvas, circlePath(const Offset(75, 46), 4), _skin, 1.2);
     case 'acc_talismans':
       for (final (at, angle) in const [
         (Offset(10, 36), -0.3),

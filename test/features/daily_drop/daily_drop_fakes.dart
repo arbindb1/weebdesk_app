@@ -115,10 +115,13 @@ class FakeDailyDropApi implements HttpClientAdapter {
       case 'GET /api/v1/arcade/daily-drop':
         return _json({'data': puzzleJson()});
       case 'POST /api/v1/arcade/daily-drop/guess':
-        if (guessFailure != null) return _json({'message': 'Nope'}, guessFailure!);
+        if (guessFailure != null) {
+          return _json({'message': 'Nope'}, guessFailure!);
+        }
         final body = options.data as Json;
         final correct =
-            (body['guess'] as String).toLowerCase() == answerTitle.toLowerCase();
+            (body['guess'] as String).toLowerCase() ==
+            answerTitle.toLowerCase();
         final last = body['attempt'] == 6;
         return _json({
           'data': {
@@ -131,13 +134,14 @@ class FakeDailyDropApi implements HttpClientAdapter {
     }
   }
 
-  ResponseBody _json(Object body, [int status = 200]) => ResponseBody.fromString(
-    jsonEncode(body),
-    status,
-    headers: {
-      Headers.contentTypeHeader: [Headers.jsonContentType],
-    },
-  );
+  ResponseBody _json(Object body, [int status = 200]) =>
+      ResponseBody.fromString(
+        jsonEncode(body),
+        status,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
 
   @override
   void close({bool force = false}) {}

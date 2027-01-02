@@ -40,6 +40,9 @@ enum ArcadeMode {
     isMultiplayerOrParty: true,
   ),
   guildGatekeeper(label: 'Guild Gatekeeper', isAvailable: true),
+
+  /// Fully offline; best score is its `bonusModes` high score.
+  sealClash(label: 'Seal Clash', isAvailable: true),
   animeGuessWho(
     label: 'Anime Guess Who?',
     isAvailable: true,
@@ -87,6 +90,7 @@ enum ArcadeMode {
     animeBlitz,
     blindRank,
     guildGatekeeper,
+    sealClash,
   ];
 
   /// Rank-and-debate games, which never earn level XP.

@@ -3,6 +3,7 @@ import 'package:flutter/painting.dart';
 import 'mascot_anchors.dart';
 import 'mascot_brush.dart';
 import 'mascot_palette.dart';
+import 'mask_art.dart';
 
 const List<Offset> _eyes = [MascotAnchor.leftEye, MascotAnchor.rightEye];
 const List<Offset> _cheeks = [MascotAnchor.leftCheek, MascotAnchor.rightCheek];
@@ -13,54 +14,54 @@ void paintFace(
   MascotPalette p, {
   bool behind = false,
 }) {
-  if (behind) return;
+  if (behind || paintMask(canvas, key, p)) return;
   switch (key) {
     case 'face_battle_eyes':
       for (final (i, eye) in _eyes.indexed) {
         final side = i == 0 ? -1.0 : 1.0;
+        final iris = Rect.fromCenter(center: eye, width: 8.2, height: 10);
         canvas
-          ..drawCircle(eye, 7.5, fillPaint(p.primary.withValues(alpha: 0.35)))
-          ..drawCircle(eye, 4.6, fillPaint(p.primary.withValues(alpha: 0.85)))
+          // Light trailing off past the eye.
+          ..drawPath(
+            Path()
+              ..moveTo(eye.dx, eye.dy - 5)
+              ..quadraticBezierTo(
+                eye.dx + side * 9,
+                eye.dy - 6,
+                eye.dx + side * 13,
+                eye.dy - 15,
+              )
+              ..quadraticBezierTo(
+                eye.dx + side * 12,
+                eye.dy + 1,
+                eye.dx,
+                eye.dy + 5,
+              )
+              ..close(),
+            fillPaint(p.accent.withValues(alpha: 0.55)),
+          )
+          ..drawOval(iris, fillPaint(p.primary))
+          ..drawOval(iris.deflate(1.6), strokePaint(p.accent, 0.8))
+          ..drawOval(iris, strokePaint(kMascotInk, 1))
           ..drawOval(
-            Rect.fromCenter(center: eye, width: 1.8, height: 7),
+            Rect.fromCenter(center: eye, width: 1.7, height: 7.4),
             fillPaint(kMascotInk),
           )
           ..drawCircle(
-            eye + const Offset(1.6, -2),
-            1.2,
+            eye + const Offset(-1.6, -2.5),
+            1.1,
             fillPaint(kMascotPaper),
           );
-        // The glow trails off past the eye.
-        sticker(
-          canvas,
-          Path()
-            ..moveTo(eye.dx + side * 4, eye.dy - 3)
-            ..quadraticBezierTo(
-              eye.dx + side * 11,
-              eye.dy - 4,
-              eye.dx + side * 17,
-              eye.dy - 10,
-            )
-            ..quadraticBezierTo(
-              eye.dx + side * 12,
-              eye.dy,
-              eye.dx + side * 5,
-              eye.dy + 1,
-            )
-            ..close(),
-          p.accent,
-          0.8,
-        );
       }
     case 'face_hero_scar':
       final scar = Path()
-        ..moveTo(40, 36)
-        ..quadraticBezierTo(49, 36, 58, 41);
+        ..moveTo(41.5, 36.6)
+        ..quadraticBezierTo(47.3, 35.4, 53, 38.4);
       canvas
         ..drawPath(scar, strokePaint(kMascotInk, 2.6))
         ..drawPath(scar, strokePaint(p.primary, 1.3));
-      for (final x in const [43.5, 49.0, 54.5]) {
-        final y = 36.2 + (x - 43.5) * 0.28;
+      for (final x in const [43.8, 47.3, 50.8]) {
+        final y = 36.2 + (x - 43.8) * 0.16;
         canvas.drawLine(
           Offset(x + 0.8, y - 2),
           Offset(x - 0.8, y + 2),
@@ -82,12 +83,12 @@ void paintFace(
       canvas
         ..drawPath(
           Path()
-            ..moveTo(46.4, 32.5)
-            ..quadraticBezierTo(49, 30.5, 51.4, 32.5),
+            ..moveTo(45.5, 33.6)
+            ..quadraticBezierTo(47.3, 31.8, 49, 33.4),
           rim,
         )
-        ..drawLine(const Offset(31.2, 33), const Offset(28, 31.5), rim)
-        ..drawLine(const Offset(66.6, 33), const Offset(70, 31.5), rim);
+        ..drawLine(const Offset(30.5, 34), const Offset(28.6, 33), rim)
+        ..drawLine(const Offset(64.1, 33.6), const Offset(66, 32.6), rim);
     case 'face_sparkle_blush':
       for (final (i, cheek) in _cheeks.indexed) {
         canvas.drawOval(
@@ -155,11 +156,11 @@ void paintFace(
         );
       sticker(
         canvas,
-        roundedBox(const Rect.fromLTWH(67, 28, 6.5, 13), 3),
+        roundedBox(const Rect.fromLTWH(64.5, 28.5, 5.5, 13), 3),
         p.accent,
         1.4,
       );
-      canvas.drawCircle(const Offset(70.2, 32), 1.4, fillPaint(p.primary));
+      canvas.drawCircle(const Offset(67.2, 32), 1.4, fillPaint(p.primary));
     default:
       for (final cheek in _cheeks) {
         canvas.drawPath(starPath(cheek, 3.4, points: 4), fillPaint(p.primary));

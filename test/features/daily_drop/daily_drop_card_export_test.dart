@@ -40,21 +40,24 @@ void main() {
         alignment: Alignment.topLeft,
         child: RepaintBoundary(
           key: key,
-          child: const ShareCardFrame(child: DailyDropResultCard(result: _result)),
+          child: const ShareCardFrame(
+            child: DailyDropResultCard(result: _result),
+          ),
         ),
       ),
     );
     return key;
   }
 
-  testWidgets('card renders long title, loss, and zero streak without overflow', (
-    tester,
-  ) async {
-    await pumpCard(tester);
-    expect(tester.takeException(), isNull);
-    expect(find.text('X/6'), findsOneWidget);
-    expect(find.text('#1234'), findsOneWidget);
-  });
+  testWidgets(
+    'card renders long title, loss, and zero streak without overflow',
+    (tester) async {
+      await pumpCard(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text('X/6'), findsOneWidget);
+      expect(find.text('#1234'), findsOneWidget);
+    },
+  );
 
   testWidgets('exported PNG is exactly 1080x1920', (tester) async {
     final key = await pumpCard(tester);

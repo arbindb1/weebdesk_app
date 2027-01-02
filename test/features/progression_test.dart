@@ -261,9 +261,13 @@ void main() {
   });
 
   test('a Blitz run speeds up with the streak', () {
-    expect(
-      [0, 4, 5, 9, 10, 14].map((s) => BlitzState.limitFor(s).inSeconds),
-      [10, 10, 8, 8, 6, 6],
-    );
+    expect([0, 4, 5, 9, 10, 14].map((s) => BlitzState.limitFor(s).inSeconds), [
+      10,
+      10,
+      8,
+      8,
+      6,
+      6,
+    ]);
   });
 }

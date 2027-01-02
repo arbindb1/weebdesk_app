@@ -40,7 +40,10 @@ class _FakeSaver implements ImageSaver {
   final names = <String>[];
 
   @override
-  Future<SaveImageResult> saveImage(Uint8List bytes, {required String name}) async {
+  Future<SaveImageResult> saveImage(
+    Uint8List bytes, {
+    required String name,
+  }) async {
     names.add(name);
     return SaveImageResult.saved;
   }
@@ -50,7 +53,11 @@ class _FakeSharer implements ImageSharer {
   final fileNames = <String>[];
 
   @override
-  Future<void> shareImage(Uint8List bytes, {required String fileName, Rect? origin}) async {
+  Future<void> shareImage(
+    Uint8List bytes, {
+    required String fileName,
+    Rect? origin,
+  }) async {
     fileNames.add(fileName);
   }
 }
@@ -86,11 +93,15 @@ void main() {
     addTearDown(container.dispose);
     return UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(theme: ArcadeTheme.light, home: const DailyDropScreen()),
+      child: MaterialApp(
+        theme: ArcadeTheme.light,
+        home: const DailyDropScreen(),
+      ),
     );
   }
 
-  DailyDropState progress() => container.read(arcadeStateControllerProvider).dailyDrop;
+  DailyDropState progress() =>
+      container.read(arcadeStateControllerProvider).dailyDrop;
 
   Future<void> guess(WidgetTester tester, String text) async {
     await tester.enterText(find.byKey(const Key('guess-input')), text);
@@ -114,7 +125,9 @@ void main() {
     });
   }
 
-  testWidgets('loads with guest header and pre-buffers three clips', (tester) async {
+  testWidgets('loads with guest header and pre-buffers three clips', (
+    tester,
+  ) async {
     setScreen(tester, kDesignSize);
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
@@ -126,7 +139,9 @@ void main() {
     expect(progress().puzzleId, 'p-42');
   });
 
-  testWidgets('wrong guess unlocks the 2s clip; skip unlocks 4s', (tester) async {
+  testWidgets('wrong guess unlocks the 2s clip; skip unlocks 4s', (
+    tester,
+  ) async {
     setScreen(tester, kDesignSize);
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
@@ -159,7 +174,9 @@ void main() {
     expect(find.byKey(const Key('guess-error')), findsOneWidget);
   });
 
-  testWidgets('correct guess shows the card, updates streak, and exports', (tester) async {
+  testWidgets('correct guess shows the card, updates streak, and exports', (
+    tester,
+  ) async {
     setScreen(tester, kDesignSize);
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();

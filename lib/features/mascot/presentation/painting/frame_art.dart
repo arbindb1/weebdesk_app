@@ -75,6 +75,40 @@ void paintFrame(
       }
       ring(3.5, 7, p.primary);
       ring(7, 1.2, p.accent);
+    case 'frame_bamboo':
+      ring(3.5, 7, kMascotInk);
+      ring(3.5, 4.6, p.primary);
+      for (final at in around(3.5, 20)) {
+        final d = inward(at) * 2.6;
+        canvas.drawLine(at - d, at + d, strokePaint(p.accent, 1.3));
+      }
+    case 'frame_pixel_quest':
+      ring(3.5, 7, p.primary);
+      for (final (i, at) in around(4, 32).indexed) {
+        canvas.drawRect(
+          Rect.fromCenter(center: at, width: 3.4, height: 3.4),
+          fillPaint(i.isEven ? p.accent : kMascotPaper),
+        );
+      }
+    case 'frame_starry_gold':
+      ring(3, 6, p.primary);
+      ring(6, 1.2, p.accent);
+      for (final (i, at) in around(4.5, 12).indexed) {
+        sticker(
+          canvas,
+          starPath(at, i.isEven ? 4.2 : 2.6, points: i.isEven ? 5 : 4),
+          p.accent,
+          0.8,
+        );
+      }
+    case 'frame_wave_crest':
+      ring(3, 6, p.primary);
+      for (final at in around(5, 18)) {
+        canvas
+          ..drawCircle(at, 4, fillPaint(p.accent))
+          ..drawCircle(at, 2.8, fillPaint(p.primary))
+          ..drawCircle(at, 1.5, fillPaint(p.accent));
+      }
     case 'frame_guild_basic':
       ring(2.5, 5, p.primary);
       ring(5.5, 1.8, p.accent);

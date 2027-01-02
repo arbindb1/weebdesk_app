@@ -7,11 +7,14 @@ bool _bool(Object? v) => v == true || v == 1 || v == 'true';
 Map<String, dynamic> _map(Object? v) =>
     v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};
 
-/// The cosplay layers, declared in back-to-front render order.
+/// The cosplay layers, in the order the server lists them.
 enum MascotSlot {
   background,
   base,
   outfit,
+  expression,
+  eyes,
+  hair,
   face,
   headwear,
   accessory,
@@ -24,7 +27,14 @@ enum MascotSlot {
   /// Drawn on the mascot itself, not behind or around the whole avatar.
   bool get worn => switch (this) {
     background || base || frame => false,
-    outfit || face || headwear || accessory || aura => true,
+    outfit ||
+    expression ||
+    eyes ||
+    hair ||
+    face ||
+    headwear ||
+    accessory ||
+    aura => true,
   };
 
   String get label => switch (this) {
@@ -170,6 +180,10 @@ class MascotLoadout {
   final Map<MascotSlot, String?> layers;
 
   String? operator [](MascotSlot slot) => layers[slot];
+
+  /// The same mascot pulling a face, for results and reactions.
+  MascotLoadout feeling(String expressionKey) =>
+      withSlot(MascotSlot.expression, expressionKey);
 
   MascotLoadout withSlot(MascotSlot slot, String? assetKey) =>
       MascotLoadout({...layers, slot: assetKey});

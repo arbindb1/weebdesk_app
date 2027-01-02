@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/ui/arcade_button.dart';
+import '../../../mascot/domain/mascot_models.dart';
 import '../../../mascot/presentation/widgets/mascot_avatar.dart';
 import '../../domain/multiplayer_models.dart';
 import 'rematch_widgets.dart';
@@ -93,6 +94,7 @@ class PvpMatchResultView extends StatelessWidget {
                 score: scoreOf(me),
                 lives: livesOf?.call(me?.progressionId),
                 winner: myWinner,
+                decided: outcome != PvpOutcome.draw,
                 accent: accent,
               ),
             ),
@@ -109,6 +111,7 @@ class PvpMatchResultView extends StatelessWidget {
                 score: scoreOf(opp),
                 lives: livesOf?.call(opp?.progressionId),
                 winner: outcome == PvpOutcome.defeat,
+                decided: outcome != PvpOutcome.draw,
                 accent: accent,
               ),
             ),
@@ -221,6 +224,7 @@ class _PodiumCard extends StatelessWidget {
     required this.player,
     required this.score,
     required this.winner,
+    required this.decided,
     required this.accent,
     this.lives,
   });
@@ -228,8 +232,14 @@ class _PodiumCard extends StatelessWidget {
   final GameRoomPlayer? player;
   final int score;
   final bool winner;
+
+  /// False on a draw: both keep their own face.
+  final bool decided;
   final Color accent;
   final int? lives;
+
+  MascotLoadout _reacting(MascotLoadout own) =>
+      decided ? own.feeling(winner ? 'expr_joy' : 'expr_tears') : own;
 
   @override
   Widget build(BuildContext context) {
@@ -257,7 +267,7 @@ class _PodiumCard extends StatelessWidget {
                 : null,
           ),
           if (player != null)
-            MascotAvatar(loadout: player!.mascotLoadout, size: 64),
+            MascotAvatar(loadout: _reacting(player!.mascotLoadout), size: 64),
           Text(
             player?.displayName ?? '—',
             maxLines: 1,

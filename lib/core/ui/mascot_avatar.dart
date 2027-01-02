@@ -9,7 +9,12 @@ enum MascotMood { idle, celebrate, panic }
 /// The single mascot image in a round manga-sticker frame. [mood] picks the
 /// motion and ring color; motion stops when animations are disabled.
 class MascotAvatar extends StatefulWidget {
-  const MascotAvatar({super.key, this.mood = MascotMood.idle, this.size = 56});
+  const MascotAvatar({
+    super.key,
+    this.mood = MascotMood.idle,
+    this.size = 56,
+    this.picture,
+  });
 
   static const String asset = 'assets/mascot/mascot.jpg';
 
@@ -17,6 +22,9 @@ class MascotAvatar extends StatefulWidget {
 
   /// Diameter of the framed circle.
   final double size;
+
+  /// Shown in the frame instead of the plain mascot, e.g. a dressed one.
+  final Widget? picture;
 
   @override
   State<MascotAvatar> createState() => _MascotAvatarState();
@@ -82,7 +90,11 @@ class _MascotAvatarState extends State<MascotAvatar>
             offset: _offsetAt(_motion.value),
             child: child,
           ),
-          child: _Frame(mood: widget.mood, size: widget.size),
+          child: _Frame(
+            mood: widget.mood,
+            size: widget.size,
+            picture: widget.picture,
+          ),
         ),
       ),
     );
@@ -90,10 +102,11 @@ class _MascotAvatarState extends State<MascotAvatar>
 }
 
 class _Frame extends StatelessWidget {
-  const _Frame({required this.mood, required this.size});
+  const _Frame({required this.mood, required this.size, this.picture});
 
   final MascotMood mood;
   final double size;
+  final Widget? picture;
 
   @override
   Widget build(BuildContext context) {
@@ -112,15 +125,18 @@ class _Frame extends StatelessWidget {
         border: outline,
       ),
       child: ClipOval(
-        child: Image.asset(
-          MascotAvatar.asset,
-          width: double.infinity,
-          height: double.infinity,
-          fit: BoxFit.cover,
-          cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
-          errorBuilder: (_, _, _) =>
-              Icon(Icons.face_rounded, size: size * 0.55, color: t.ink),
-        ),
+        child:
+            picture ??
+            Image.asset(
+              MascotAvatar.asset,
+              width: double.infinity,
+              height: double.infinity,
+              fit: BoxFit.cover,
+              cacheWidth: (size * MediaQuery.devicePixelRatioOf(context))
+                  .round(),
+              errorBuilder: (_, _, _) =>
+                  Icon(Icons.face_rounded, size: size * 0.55, color: t.ink),
+            ),
       ),
     );
 

@@ -50,6 +50,7 @@ void main() {
     'animeBlitz',
     'blindRank',
     'guildGatekeeper',
+    'sealClash',
     'keepBenchCut',
     'wouldYouRather',
     'tierList',
@@ -85,10 +86,10 @@ void main() {
     final note = tester.getTopLeft(
       find.text('Rank and debate. These give no level XP.'),
     );
-    for (final m in modes.take(4)) {
+    for (final m in modes.take(5)) {
       expect(tester.getTopLeft(tile(m)).dy, lessThan(note.dy), reason: m);
     }
-    for (final m in modes.skip(4)) {
+    for (final m in modes.skip(5)) {
       expect(tester.getTopLeft(tile(m)).dy, greaterThan(note.dy), reason: m);
     }
   });

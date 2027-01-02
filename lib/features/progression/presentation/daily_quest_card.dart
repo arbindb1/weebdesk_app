@@ -15,6 +15,7 @@ const Map<String, String> _questRoutes = {
   'guild_gatekeeper': '/arcade/gatekeeper',
   'anime_blitz': '/arcade/blitz',
   'blind_rank': '/arcade/blind-rank',
+  'seal_clash': '/arcade/seal-clash',
 };
 
 /// Today's three quests with progress, coin claims and the all-clear bonus.

@@ -65,7 +65,10 @@ void main() {
       'clues': [
         {'player_id': 3, 'cycle': 1, 'word': 'straw', 'player_name': 'Mio'},
       ],
-      'me': {'role': 'crew', 'character': {'name': 'Luffy'}},
+      'me': {
+        'role': 'crew',
+        'character': {'name': 'Luffy'},
+      },
       'result': {
         'imposter_id': 3,
         'imposter_name': 'Mio',

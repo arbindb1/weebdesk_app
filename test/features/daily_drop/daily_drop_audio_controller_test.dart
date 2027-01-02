@@ -38,23 +38,29 @@ void main() {
       Duration(seconds: 2),
       Duration(seconds: 4),
     ]);
-    expect(c.read(dailyDropAudioProvider(puzzle)).loads, everyElement(ClipLoad.ready));
+    expect(
+      c.read(dailyDropAudioProvider(puzzle)).loads,
+      everyElement(ClipLoad.ready),
+    );
   });
 
-  test('disposing the provider cancels streams and disposes every player', () async {
-    final factory = FakePlayerFactory();
-    final c = containerFor(factory);
-    final sub = c.listen(dailyDropAudioProvider(puzzle), (_, _) {});
-    await pumpEventQueue();
-    expect(factory.players, hasLength(3));
-    expect(factory.players.every((p) => p.hasListener), isTrue);
+  test(
+    'disposing the provider cancels streams and disposes every player',
+    () async {
+      final factory = FakePlayerFactory();
+      final c = containerFor(factory);
+      final sub = c.listen(dailyDropAudioProvider(puzzle), (_, _) {});
+      await pumpEventQueue();
+      expect(factory.players, hasLength(3));
+      expect(factory.players.every((p) => p.hasListener), isTrue);
 
-    sub.close();
-    await c.pump(); // autoDispose runs once the last listener is gone.
+      sub.close();
+      await c.pump(); // autoDispose runs once the last listener is gone.
 
-    expect(factory.players.every((p) => p.disposed), isTrue);
-    expect(factory.players.any((p) => p.hasListener), isFalse);
-  });
+      expect(factory.players.every((p) => p.disposed), isTrue);
+      expect(factory.players.any((p) => p.hasListener), isFalse);
+    },
+  );
 
   test('a load that finishes after disposal is ignored', () async {
     final gate = Completer<void>();

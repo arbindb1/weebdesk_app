@@ -52,7 +52,11 @@ class _FakeClashApi implements HttpClientAdapter {
                 'image_url': null,
                 'value': stat == 'score' ? '7.50' : 1234567,
               },
-              'right': {'id': i * 2 + 2, 'title': 'Right $i', 'image_url': null},
+              'right': {
+                'id': i * 2 + 2,
+                'title': 'Right $i',
+                'image_url': null,
+              },
             },
         ],
       });
@@ -72,13 +76,14 @@ class _FakeClashApi implements HttpClientAdapter {
     });
   }
 
-  ResponseBody _json(Object body, [int status = 200]) => ResponseBody.fromString(
-    jsonEncode(body),
-    status,
-    headers: {
-      Headers.contentTypeHeader: [Headers.jsonContentType],
-    },
-  );
+  ResponseBody _json(Object body, [int status = 200]) =>
+      ResponseBody.fromString(
+        jsonEncode(body),
+        status,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
 
   @override
   void close({bool force = false}) {}
@@ -172,10 +177,7 @@ void main() {
 
     expect(find.text('GAME OVER'), findsOneWidget);
     expect(find.text('Streak 3 · New best!'), findsOneWidget);
-    expect(
-      container.read(arcadeStateControllerProvider).malClash.highScore,
-      3,
-    );
+    expect(container.read(arcadeStateControllerProvider).malClash.highScore, 3);
 
     await tester.tap(find.byKey(const Key('mal-clash-save')));
     await settle(tester);
@@ -195,7 +197,10 @@ void main() {
 
     final guid = api.requests.first.headers['X-Guest-UUID'] as String;
     expect(guid, isNotEmpty);
-    expect(api.requests.every((r) => r.headers['X-Guest-UUID'] == guid), isTrue);
+    expect(
+      api.requests.every((r) => r.headers['X-Guest-UUID'] == guid),
+      isTrue,
+    );
     expect(api.requests.last.queryParameters['stat'], 'score');
     expect(api.requests.firstWhere((r) => r.method == 'POST').data, {
       'stat': 'score',
