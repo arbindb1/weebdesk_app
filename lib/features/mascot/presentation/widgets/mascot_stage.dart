@@ -6,6 +6,7 @@ import 'package:tilt_shine_card/tilt_shine_card.dart';
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/ui/arcade_icon_tile.dart';
 import '../../domain/mascot_models.dart';
+import '../painting/hood_art.dart';
 import 'mascot_avatar.dart';
 import 'mascot_reactions.dart';
 import 'rarity_style.dart';
@@ -20,6 +21,7 @@ class MascotStage extends StatefulWidget {
     required this.coins,
     this.metadataByKey,
     this.onResetPreview,
+    this.onToggleHood,
   });
 
   final MascotLoadout loadout;
@@ -29,6 +31,9 @@ class MascotStage extends StatefulWidget {
 
   /// Null when nothing is being tried on.
   final VoidCallback? onResetPreview;
+
+  /// Puts the hood up or down. Null when the catalog has no such item yet.
+  final VoidCallback? onToggleHood;
 
   @override
   State<MascotStage> createState() => _MascotStageState();
@@ -118,6 +123,17 @@ class _MascotStageState extends State<MascotStage>
                 ),
               ),
             ),
+            if (widget.onToggleHood != null)
+              Positioned(
+                top: 0,
+                left: t.gutter,
+                child: _HoodToggle(
+                  down:
+                      HoodStyle.of(widget.loadout[MascotSlot.hood]) ==
+                      HoodStyle.off,
+                  onTap: widget.onToggleHood!,
+                ),
+              ),
             Positioned(
               top: 0,
               right: t.gutter,
@@ -143,6 +159,23 @@ class _MascotStageState extends State<MascotStage>
       },
     );
   }
+}
+
+/// A short cut to the hood, since full hair only shows with it down.
+class _HoodToggle extends StatelessWidget {
+  const _HoodToggle({required this.down, required this.onTap});
+
+  final bool down;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ArcadeIconTile(
+    key: const Key('wardrobe-hood-toggle'),
+    icon: down ? Icons.face_rounded : Icons.face_retouching_off_rounded,
+    label: down ? 'Put the hood up' : 'Take the hood down',
+    accent: down ? context.arcade.chronoDrop : context.arcade.surface,
+    onTap: onTap,
+  );
 }
 
 class _CoinBadge extends StatelessWidget {

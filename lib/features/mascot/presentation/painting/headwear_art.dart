@@ -1,5 +1,7 @@
 import 'package:flutter/painting.dart';
 
+import 'hero_hat_art.dart';
+import 'hood_art.dart';
 import 'hood_topper_art.dart';
 import 'mascot_anchors.dart';
 import 'mascot_brush.dart';
@@ -11,25 +13,49 @@ void paintHeadwear(
   String key,
   MascotPalette p, {
   bool behind = false,
+  HoodStyle hood = HoodStyle.controllers,
 }) {
   // Every piece sits on the head, so nothing goes behind the body.
   if (behind) return;
-  // Hats tuck in behind the controller ears.
-  clipped(canvas, MascotRegion.outsidePads, () {
+  void draw() {
+    if (paintHeroHat(canvas, key, p, hood)) return;
     if (paintHoodTopper(canvas, key, p)) return;
     // The rest was drawn around x = 49.
     canvas.translate(-1.7, 0);
-    _classic(canvas, key, p);
-  });
+    _classic(canvas, key, p, hood);
+  }
+
+  if (hood == HoodStyle.controllers) {
+    // Hats tuck in behind the controller ears.
+    clipped(canvas, MascotRegion.outsidePads, draw);
+  } else {
+    canvas.save();
+    draw();
+    canvas.restore();
+  }
 }
 
-void _classic(Canvas canvas, String key, MascotPalette p) {
+/// Hats that cover the top of the head. Tall hair lies flat under them.
+bool hatFlattensHair(String? key) => const {
+  'head_straw_wanderer',
+  'head_mage_hat',
+  'head_kabuto_crest',
+  'head_artist_beret',
+  'head_kitsune_mask',
+  'head_straw_captain',
+  'head_reindeer_hat',
+  'head_trainer_cap',
+  'head_surgeon_cap',
+  'head_boar_mask',
+}.contains(key);
+
+void _classic(Canvas canvas, String key, MascotPalette p, HoodStyle hood) {
   switch (key) {
     case 'head_ribbon_band':
-      _band(canvas, p.primary);
+      _band(canvas, p.primary, hood);
       canvas.drawCircle(const Offset(49, 20.4), 2.2, fillPaint(p.accent));
     case 'head_shinobi_band':
-      _band(canvas, p.primary);
+      _band(canvas, p.primary, hood);
       sticker(
         canvas,
         roundedBox(const Rect.fromLTWH(39, 17.5, 20, 7.5), 2),
@@ -209,8 +235,8 @@ void _classic(Canvas canvas, String key, MascotPalette p) {
 Paint get _ink => fillPaint(kMascotInk);
 
 /// A cloth band across the forehead, cut off by the hood's edge.
-void _band(Canvas canvas, Color color) =>
-    clipped(canvas, MascotRegion.face.shift(const Offset(1.7, 0)), () {
+void _band(Canvas canvas, Color color, HoodStyle hood) =>
+    clipped(canvas, hood.band.shift(const Offset(1.7, 0)), () {
       sticker(
         canvas,
         Path()

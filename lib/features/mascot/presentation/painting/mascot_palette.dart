@@ -12,12 +12,18 @@ class MascotPalette {
     String assetKey,
     Map<String, dynamic>? metadata,
   ) {
-    final fallback = _catalog[assetKey] ?? _derived(assetKey);
+    final fallback =
+        _catalog[assetKey] ??
+        (assetKey == kOwnHair ? _ownHair : _derived(assetKey));
     return MascotPalette(
       _hex(metadata?['primary_hex']) ?? fallback.primary,
       _hex(metadata?['accent_hex']) ?? fallback.accent,
     );
   }
+
+  /// The mascot's own hair, seen when the hood is off and no style is worn.
+  static const String kOwnHair = 'hair_koma_own';
+  static const _ownHair = MascotPalette(Color(0xFFF9A184), Color(0xFFFFD9C7));
 
   final Color primary;
   final Color accent;
@@ -207,6 +213,83 @@ class MascotPalette {
     'frame_pixel_quest': MascotPalette(Color(0xFF312E81), Color(0xFF34D399)),
     'frame_wave_crest': MascotPalette(Color(0xFF1D4ED8), Color(0xFFDBEAFE)),
     'frame_starry_gold': MascotPalette(Color(0xFF312E81), Color(0xFFFBBF24)),
+    'hood_off': MascotPalette(Color(0xFFFF9F82), Color(0xFFE0705F)),
+    'hood_plain': MascotPalette(Color(0xFFFF9F82), Color(0xFFFFC9B5)),
+    'hood_bear': MascotPalette(Color(0xFFFF9F82), Color(0xFFFFE0D3)),
+    'hood_cat': MascotPalette(Color(0xFFFF9F82), Color(0xFFFFD0DC)),
+    'hood_bunny': MascotPalette(Color(0xFFFF9F82), Color(0xFFFFD0DC)),
+    'hood_fox': MascotPalette(Color(0xFFFF9F82), Color(0xFFFFF1E8)),
+    'hood_frog': MascotPalette(Color(0xFFFF9F82), Color(0xFFFFF1E8)),
+    'outfit_straw_captain': MascotPalette(Color(0xFFDC2626), Color(0xFFFACC15)),
+    'outfit_orange_shinobi': MascotPalette(
+      Color(0xFFF97316),
+      Color(0xFF1F2937),
+    ),
+    'outfit_hemp_kimono': MascotPalette(Color(0xFFF9A8D4), Color(0xFFDB2777)),
+    'outfit_hero_jumpsuit': MascotPalette(Color(0xFF15803D), Color(0xFFDC2626)),
+    'outfit_sorcerer_uniform': MascotPalette(
+      Color(0xFF27294A),
+      Color(0xFFFBBF24),
+    ),
+    'outfit_breath_checker': MascotPalette(
+      Color(0xFF16A085),
+      Color(0xFF134E4A),
+    ),
+    'outfit_thunder_haori': MascotPalette(Color(0xFFFACC15), Color(0xFFFFFFFF)),
+    'outfit_moon_guardian': MascotPalette(Color(0xFFFFFFFF), Color(0xFF2563EB)),
+    'outfit_scout_harness': MascotPalette(Color(0xFFB08250), Color(0xFF6B4423)),
+    'outfit_crimson_cloud': MascotPalette(Color(0xFF1F2030), Color(0xFFDC2626)),
+    'outfit_soul_captain': MascotPalette(Color(0xFFF8FAFC), Color(0xFF1F2233)),
+    'outfit_warrior_armor': MascotPalette(Color(0xFFF8FAFC), Color(0xFFEAB308)),
+    'eyes_copy_wheel': MascotPalette(Color(0xFFDC2626), Color(0xFFFCA5A5)),
+    'eyes_endless_sky': MascotPalette(Color(0xFF38BDF8), Color(0xFFE0F2FE)),
+    'eyes_all_seeing': MascotPalette(Color(0xFFE0E7FF), Color(0xFFA5B4FC)),
+    'hair_straw_captain': MascotPalette(Color(0xFF26262F), Color(0xFF77778C)),
+    'hair_moss_swordsman': MascotPalette(Color(0xFF4D9A5B), Color(0xFFA7D9A8)),
+    'hair_vessel_undercut': MascotPalette(Color(0xFFF48FA9), Color(0xFF5B3340)),
+    'hair_green_hero': MascotPalette(Color(0xFF1E6B45), Color(0xFF4ADE80)),
+    'hair_captain_undercut': MascotPalette(
+      Color(0xFF272733),
+      Color(0xFF3A3A48),
+    ),
+    'hair_thunder_bob': MascotPalette(Color(0xFFFDE047), Color(0xFFF97316)),
+    'hair_blast_spikes': MascotPalette(Color(0xFFEBD9A0), Color(0xFFFFF7DB)),
+    'hair_water_slayer': MascotPalette(Color(0xFF6B2434), Color(0xFFB5453F)),
+    'hair_sunburst': MascotPalette(Color(0xFFFBC531), Color(0xFFFFF3B0)),
+    'hair_soul_substitute': MascotPalette(Color(0xFFF58A2A), Color(0xFFFFD0A0)),
+    'hair_bamboo_sister': MascotPalette(Color(0xFF2B1B22), Color(0xFFF97316)),
+    'hair_lone_avenger': MascotPalette(Color(0xFF23263F), Color(0xFF6B74A8)),
+    'hair_moon_buns': MascotPalette(Color(0xFFFCD34D), Color(0xFFFFF7CC)),
+    'hair_warrior_palm': MascotPalette(Color(0xFF1F1F2B), Color(0xFF6E6E88)),
+    'hair_copy_ninja': MascotPalette(Color(0xFFCBD5E1), Color(0xFFF8FAFC)),
+    'hair_limitless_white': MascotPalette(Color(0xFFF1F5F9), Color(0xFFFFFFFF)),
+    'hair_wild_hunter': MascotPalette(Color(0xFF20242C), Color(0xFF4ADE80)),
+    'face_stitch_scar': MascotPalette(Color(0xFF7F3B34), Color(0xFFFFE1CC)),
+    'face_eye_slash': MascotPalette(Color(0xFF9F1239), Color(0xFFFDA4AF)),
+    'face_ember_mark': MascotPalette(Color(0xFF991B1B), Color(0xFFDC2626)),
+    'face_sun_earrings': MascotPalette(Color(0xFFFFFFFF), Color(0xFFDC2626)),
+    'face_bamboo_muzzle': MascotPalette(Color(0xFF84CC5A), Color(0xFFB91C1C)),
+    'face_blindfold': MascotPalette(Color(0xFF1F2030), Color(0xFF4B4D6B)),
+    'face_curse_marks': MascotPalette(Color(0xFF1F2030), Color(0xFFDC2626)),
+    'face_spiral_mask': MascotPalette(Color(0xFFF28A2E), Color(0xFF7C2D12)),
+    'face_hollow_mask': MascotPalette(Color(0xFFF8FAFC), Color(0xFFDC2626)),
+    'head_straw_captain': MascotPalette(Color(0xFFF2C75C), Color(0xFFDC2626)),
+    'head_tilted_band': MascotPalette(Color(0xFF27365C), Color(0xFFCBD5E1)),
+    'head_trainer_cap': MascotPalette(Color(0xFFDC2626), Color(0xFFFFFFFF)),
+    'head_surgeon_cap': MascotPalette(Color(0xFFF8FAFC), Color(0xFF3F3F4F)),
+    'head_reindeer_hat': MascotPalette(Color(0xFFEC6A8C), Color(0xFF8B5A3C)),
+    'head_mind_cones': MascotPalette(Color(0xFFDC2626), Color(0xFFFCA5A5)),
+    'head_boar_mask': MascotPalette(Color(0xFF8A93A6), Color(0xFFF2A7A7)),
+    'acc_meat_bone': MascotPalette(Color(0xFFB45333), Color(0xFFFFF7ED)),
+    'acc_star_orb': MascotPalette(Color(0xFFF59E0B), Color(0xFFDC2626)),
+    'acc_wind_shuriken': MascotPalette(Color(0xFF64748B), Color(0xFFCBD5E1)),
+    'acc_fate_notebook': MascotPalette(Color(0xFF18181B), Color(0xFFF4F4F5)),
+    'acc_bamboo_box': MascotPalette(Color(0xFFA87445), Color(0xFF5B3A1E)),
+    'acc_triple_blades': MascotPalette(Color(0xFF16A34A), Color(0xFFB91C1C)),
+    'acc_spiral_sphere': MascotPalette(Color(0xFF60A5FA), Color(0xFFE0F2FE)),
+    'acc_giant_cleaver': MascotPalette(Color(0xFFAEB9CC), Color(0xFF4B5563)),
+    'aura_black_flash': MascotPalette(Color(0xFFEF4444), Color(0xFF111018)),
+    'aura_fox_cloak': MascotPalette(Color(0xFFF97316), Color(0xFFFDBA74)),
   };
 
   @override

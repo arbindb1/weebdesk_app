@@ -15,6 +15,7 @@ class SlotTabBar extends StatelessWidget {
     MascotSlot.background => Icons.wallpaper_rounded,
     MascotSlot.base => Icons.pets_rounded,
     MascotSlot.outfit => Icons.checkroom_rounded,
+    MascotSlot.hood => Icons.cruelty_free_rounded,
     MascotSlot.expression => Icons.mood_rounded,
     MascotSlot.eyes => Icons.remove_red_eye_rounded,
     MascotSlot.hair => Icons.content_cut_rounded,

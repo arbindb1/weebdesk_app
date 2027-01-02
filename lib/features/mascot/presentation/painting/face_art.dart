@@ -1,5 +1,6 @@
 import 'package:flutter/painting.dart';
 
+import 'hood_art.dart';
 import 'mascot_anchors.dart';
 import 'mascot_brush.dart';
 import 'mascot_palette.dart';
@@ -13,8 +14,9 @@ void paintFace(
   String key,
   MascotPalette p, {
   bool behind = false,
+  HoodStyle hood = HoodStyle.controllers,
 }) {
-  if (behind || paintMask(canvas, key, p)) return;
+  if (behind || paintMask(canvas, key, p, hood.opening)) return;
   switch (key) {
     case 'face_battle_eyes':
       for (final (i, eye) in _eyes.indexed) {

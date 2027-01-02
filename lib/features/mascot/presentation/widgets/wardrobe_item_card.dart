@@ -17,6 +17,8 @@ class WardrobeItemCard extends StatelessWidget {
     required this.status,
     required this.onTap,
     this.trying = false,
+    this.emptyName = 'None',
+    this.emptyLook,
   });
 
   final MascotItem? item;
@@ -26,16 +28,22 @@ class WardrobeItemCard extends StatelessWidget {
   /// True while this item is being previewed on the stage.
   final bool trying;
 
+  /// What the slot looks like with nothing in it.
+  final String emptyName;
+  final MascotLoadout? emptyLook;
+
   /// The layer on its own; anything worn gets the classic body under it.
   static MascotLoadout _swatch(MascotItem item) => MascotLoadout({
     if (item.slot.worn) MascotSlot.base: MascotLoadout.starter[MascotSlot.base],
+    // Hair is sold by how it looks without the hood.
+    if (item.slot == MascotSlot.hair) MascotSlot.hood: 'hood_off',
     item.slot: item.assetKey,
   });
 
   /// Small things on the head are shown from closer by.
   static double _zoom(MascotSlot slot) => switch (slot) {
     MascotSlot.expression || MascotSlot.eyes || MascotSlot.face => 1.75,
-    MascotSlot.hair || MascotSlot.headwear => 1.3,
+    MascotSlot.hood || MascotSlot.hair || MascotSlot.headwear => 1.3,
     _ => 1,
   };
 
@@ -44,7 +52,8 @@ class WardrobeItemCard extends StatelessWidget {
     final t = context.arcade;
     final text = context.arcadeText;
     final item = this.item;
-    final name = item?.name ?? 'None';
+    final look = item == null ? emptyLook : _swatch(item);
+    final name = item?.name ?? emptyName;
     final state = switch (status) {
       WardrobeItemStatus.equipped => 'equipped',
       WardrobeItemStatus.owned => 'owned',
@@ -73,14 +82,16 @@ class WardrobeItemCard extends StatelessWidget {
             Expanded(
               child: LayoutBuilder(
                 builder: (context, box) => Center(
-                  child: item == null
+                  child: look == null
                       ? Icon(Icons.block_rounded, size: 32, color: t.inkMuted)
                       : _CloseUp(
-                          zoom: _zoom(item.slot),
+                          zoom: _zoom(item?.slot ?? MascotSlot.hood),
                           child: MascotAvatar(
-                            loadout: _swatch(item),
+                            loadout: look,
                             size: box.biggest.shortestSide,
-                            metadataByKey: {item.assetKey: item.metadata},
+                            metadataByKey: {
+                              if (item != null) item.assetKey: item.metadata,
+                            },
                           ),
                         ),
                 ),

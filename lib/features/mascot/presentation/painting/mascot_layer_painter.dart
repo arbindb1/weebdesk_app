@@ -10,6 +10,7 @@ import 'face_art.dart';
 import 'frame_art.dart';
 import 'hair_art.dart';
 import 'headwear_art.dart';
+import 'hood_art.dart';
 import 'mascot_palette.dart';
 import 'outfit_art.dart';
 
@@ -22,6 +23,8 @@ class MascotLayerPainter extends CustomPainter {
     required this.circular,
     this.behind = false,
     this.cloth = false,
+    this.hood = HoodStyle.controllers,
+    this.underHat = false,
   });
 
   final MascotSlot slot;
@@ -34,6 +37,12 @@ class MascotLayerPainter extends CustomPainter {
 
   /// Draws the outfit's garment rather than the pieces over it.
   final bool cloth;
+
+  /// What the head wears, which decides where hats, masks and hair may go.
+  final HoodStyle hood;
+
+  /// Presses full hair flat under a hat.
+  final bool underHat;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -48,19 +57,31 @@ class MascotLayerPainter extends CustomPainter {
         break;
       case MascotSlot.outfit:
         if (cloth) {
-          paintCloth(canvas, assetKey, palette);
+          paintCloth(canvas, assetKey, palette, style: hood);
         } else {
           paintOutfit(canvas, assetKey, palette, behind: behind);
         }
+      case MascotSlot.hood:
+        paintHood(canvas, assetKey, palette, behind: behind);
       // Drawn together by [MascotFacePainter].
       case MascotSlot.expression || MascotSlot.eyes:
         break;
       case MascotSlot.hair:
-        paintHair(canvas, assetKey, palette, behind: behind);
+        if (hood == HoodStyle.off) {
+          paintFullHair(
+            canvas,
+            assetKey,
+            palette,
+            behind: behind,
+            flat: underHat,
+          );
+        } else {
+          paintHair(canvas, assetKey, palette, behind: behind);
+        }
       case MascotSlot.face:
-        paintFace(canvas, assetKey, palette, behind: behind);
+        paintFace(canvas, assetKey, palette, behind: behind, hood: hood);
       case MascotSlot.headwear:
-        paintHeadwear(canvas, assetKey, palette, behind: behind);
+        paintHeadwear(canvas, assetKey, palette, behind: behind, hood: hood);
       case MascotSlot.accessory:
         paintAccessory(canvas, assetKey, palette, behind: behind);
       case MascotSlot.aura:
@@ -78,7 +99,9 @@ class MascotLayerPainter extends CustomPainter {
       old.palette != palette ||
       old.circular != circular ||
       old.behind != behind ||
-      old.cloth != cloth;
+      old.cloth != cloth ||
+      old.hood != hood ||
+      old.underHat != underHat;
 }
 
 /// The expression with its eye colour, or only the brows, which go on last so

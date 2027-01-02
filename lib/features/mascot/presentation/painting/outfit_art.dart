@@ -165,6 +165,57 @@ void _front(Canvas canvas, String key, MascotPalette p) {
         );
       }
       sticker(canvas, circlePath(const Offset(49, 64), 1.9), p.accent, 1.1);
+    case 'outfit_crimson_cloud' || 'outfit_sorcerer_uniform':
+      // A stand-up collar, high enough to hide a smirk.
+      final tall = key == 'outfit_crimson_cloud' ? 0.0 : 3.0;
+      for (final side in const [-1.0, 1.0]) {
+        final flap = Path()
+          ..moveTo(49 + side * 1, 61)
+          ..quadraticBezierTo(49 + side * 15, 57, 49 + side * 23, 43 + tall)
+          ..quadraticBezierTo(49 + side * 24, 57, 49 + side * 14, 64)
+          ..quadraticBezierTo(49 + side * 6, 67, 49 + side * 1, 61)
+          ..close();
+        sticker(canvas, flap, p.primary, 1.5);
+        if (tall == 0) {
+          canvas.drawPath(
+            Path()
+              ..moveTo(49 + side * 3, 61.4)
+              ..quadraticBezierTo(49 + side * 15, 58.4, 49 + side * 21.6, 47),
+            strokePaint(p.accent, 1.2),
+          );
+        }
+      }
+    case 'outfit_scout_harness':
+      // The cape is tied at the throat, its collar turned down.
+      for (final side in const [-1.0, 1.0]) {
+        sticker(
+          canvas,
+          Path()
+            ..moveTo(49, 57)
+            ..quadraticBezierTo(49 + side * 12, 57, 49 + side * 20, 50)
+            ..quadraticBezierTo(49 + side * 24, 58, 49 + side * 20, 63)
+            ..quadraticBezierTo(49 + side * 9, 64, 49, 57)
+            ..close(),
+          _capeColor(key, p),
+          1.4,
+        );
+      }
+      _clasp(canvas, p.accent);
+    case 'outfit_warrior_armor':
+      // Wide shoulder guards.
+      for (final side in const [-1.0, 1.0]) {
+        sticker(
+          canvas,
+          Path()
+            ..moveTo(49 + side * 9, 56)
+            ..quadraticBezierTo(49 + side * 21, 51, 49 + side * 32, 56)
+            ..lineTo(49 + side * 29, 63)
+            ..quadraticBezierTo(49 + side * 18, 59, 49 + side * 10, 62)
+            ..close(),
+          p.accent,
+          1.4,
+        );
+      }
     case 'outfit_neko_onesie':
       sticker(canvas, circlePath(const Offset(49, 59.5), 3), p.accent, 1.2);
       canvas
@@ -177,6 +228,13 @@ void _front(Canvas canvas, String key, MascotPalette p) {
   }
 }
 
+/// Hoods up or down, these capes hang from the neck.
+Color _capeColor(String key, MascotPalette p) => switch (key) {
+  'outfit_star_knight' => p.accent,
+  'outfit_scout_harness' => const Color(0xFF3F6B4A),
+  _ => p.primary,
+};
+
 /// Capes, cloaks and tails that hang behind the mascot.
 void _behindBody(Canvas canvas, String key, MascotPalette p) {
   if (key == 'outfit_dragon_onesie' || key == 'outfit_neko_onesie') {
@@ -188,10 +246,27 @@ void _behindBody(Canvas canvas, String key, MascotPalette p) {
     sticker(canvas, tail, p.primary, 1.5);
     return;
   }
+  if (key == 'outfit_moon_guardian') {
+    // The big bow at the back, seen on both sides.
+    for (final side in const [-1.0, 1.0]) {
+      sticker(
+        canvas,
+        Path()
+          ..moveTo(49 + side * 14, 72)
+          ..quadraticBezierTo(49 + side * 32, 60, 49 + side * 35, 72)
+          ..quadraticBezierTo(49 + side * 34, 84, 49 + side * 14, 76)
+          ..close(),
+        const Color(0xFFEF4444),
+        1.4,
+      );
+    }
+    return;
+  }
   final spread = switch (key) {
     'outfit_shadow_cloak' => 33.0,
     'outfit_royal_cape' => 40.0,
     'outfit_star_knight' => 38.0,
+    'outfit_scout_harness' => 36.0,
     'outfit_vanguard_coat' => 30.0,
     _ => 0.0,
   };
@@ -205,12 +280,7 @@ void _behindBody(Canvas canvas, String key, MascotPalette p) {
     ..quadraticBezierTo(49 - spread * 0.5, 84, 49 - spread, 90)
     ..quadraticBezierTo(49 - spread * 0.8, 62, 34, 50)
     ..close();
-  sticker(
-    canvas,
-    cape,
-    key == 'outfit_star_knight' ? p.accent : p.primary,
-    1.6,
-  );
+  sticker(canvas, cape, _capeColor(key, p), 1.6);
   if (key == 'outfit_royal_cape') {
     canvas.drawPath(cape, strokePaint(p.accent, 1.2));
   }

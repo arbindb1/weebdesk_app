@@ -6,9 +6,12 @@ import '../../domain/mascot_models.dart';
 import '../painting/cloth_art.dart';
 import '../painting/expression_art.dart';
 import '../painting/frame_art.dart';
+import '../painting/headwear_art.dart';
+import '../painting/hood_art.dart';
 import '../painting/mascot_anchors.dart';
 import '../painting/mascot_layer_painter.dart';
 import '../painting/mascot_palette.dart';
+import '../painting/mascot_regions.dart';
 
 /// The real WeebDesk mascot, cut out of `assets/mascot/mascot.jpg` onto a
 /// transparent square canvas.
@@ -22,12 +25,26 @@ const String kMascotBlankFaceAsset = 'assets/mascot/mascot_face_blank.png';
 /// redyed cloth it keeps every outfit in the style of the drawing.
 const String kMascotClothShadeAsset = 'assets/mascot/mascot_cloth_shade.png';
 
+/// The artwork with the controllers taken off the hood, and its cloth shading.
+const String kMascotPlainHoodAsset = 'assets/mascot/mascot_hood_plain.png';
+const String kMascotPlainShadeAsset =
+    'assets/mascot/mascot_cloth_shade_plain.png';
+
+/// The artwork without a hood, in two parts so that hair and collars can go in
+/// between.
+const String kMascotBareBodyAsset = 'assets/mascot/mascot_body_bare.png';
+const String kMascotBareHeadAsset = 'assets/mascot/mascot_head_bare.png';
+
 /// `asset_key` to a bundled PNG that replaces the vector art for that layer.
 /// PNGs are square, full-canvas and transparent. Empty until art exists.
 const Map<String, String> kMascotLayerAssets = {};
 
 /// Share of the avatar kept as breathing room around the mascot.
 const double _kMascotInset = 0.05;
+
+/// How much smaller a bare-headed mascot is drawn, so that tall hair stays
+/// inside the frame.
+const double _kBareScale = 0.92;
 
 /// Which parts of the mascot to draw, so a parent can put each on its own
 /// parallax plane. The default draws all of them.
@@ -105,6 +122,7 @@ class MascotAvatar extends StatelessWidget {
     String key, {
     bool behind = false,
     bool cloth = false,
+    MascotPalette? palette,
   }) => CustomPaint(
     key: ValueKey(
       'mascot-${behind ? 'behind-' : ''}${cloth ? 'cloth-' : ''}'
@@ -113,10 +131,12 @@ class MascotAvatar extends StatelessWidget {
     painter: MascotLayerPainter(
       slot: slot,
       assetKey: key,
-      palette: _palette(key),
+      palette: palette ?? _palette(key),
       circular: circular,
       behind: behind,
       cloth: cloth,
+      hood: HoodStyle.of(loadout[MascotSlot.hood]),
+      underHat: hatFlattensHair(loadout[MascotSlot.headwear]),
     ),
   );
 
@@ -141,9 +161,11 @@ class MascotAvatar extends StatelessWidget {
       MascotSlot.accessory,
       MascotSlot.outfit,
       MascotSlot.hair,
+      MascotSlot.hood,
     ];
     const front = [
       MascotSlot.outfit,
+      MascotSlot.hood,
       MascotSlot.hair,
       MascotSlot.face,
       MascotSlot.headwear,
@@ -152,45 +174,112 @@ class MascotAvatar extends StatelessWidget {
     ];
     final outfit = loadout[MascotSlot.outfit];
     final hasCloth = outfit != null && outfitHasCloth(outfit);
-    final hasHair = loadout[MascotSlot.hair] != null;
+    final hood = HoodStyle.of(loadout[MascotSlot.hood]);
+    final bare = hood == HoodStyle.off;
+    // Nobody is bald under the hood.
+    final hair =
+        loadout[MascotSlot.hair] ?? (bare ? MascotPalette.kOwnHair : null);
+    String? worn(MascotSlot slot) =>
+        slot == MascotSlot.hair ? hair : loadout[slot];
     // The artwork's own face is kept until something changes it.
     final newFace =
         loadout[MascotSlot.expression] != null ||
         loadout[MascotSlot.eyes] != null;
+
+    Widget layer(MascotSlot slot, String key, {bool behind = false}) {
+      if (slot != MascotSlot.hood) return _vector(slot, key, behind: behind);
+      // No lowered hood on clothes that never had one.
+      if (bare && hasCloth) return const SizedBox.shrink();
+      return _vector(
+        slot,
+        key,
+        behind: behind,
+        palette: hasCloth
+            ? MascotPalette(
+                hoodColor(outfit, _palette(outfit)),
+                _palette(key).accent,
+              )
+            : null,
+      );
+    }
+
+    final room = size * (1 - 2 * _kMascotInset) * (bare ? _kBareScale : 1);
+    final side = (size - room) / 2;
+    Widget body(List<String> assets, {List<String>? glow}) => _MascotBody(
+      baseKey: base,
+      palette: _palette(base),
+      size: room,
+      assets: assets,
+      glow: glow ?? assets,
+    );
+    final blank = [if (newFace) kMascotBlankFaceAsset];
+
     return Padding(
-      padding: EdgeInsets.all(size * _kMascotInset),
+      // The feet stay where they are.
+      padding: EdgeInsets.fromLTRB(
+        side,
+        size * (1 - _kMascotInset) - room,
+        side,
+        size * _kMascotInset,
+      ),
       child: Stack(
         fit: StackFit.expand,
         clipBehavior: Clip.none,
         children: [
           for (final slot in backToFront)
-            if (loadout[slot] case final key?) _vector(slot, key, behind: true),
-          _MascotBody(
-            baseKey: base,
-            palette: _palette(base),
-            size: size * (1 - 2 * _kMascotInset),
-            blankFace: newFace,
-          ),
+            if (worn(slot) case final key?) layer(slot, key, behind: true),
+          switch (hood) {
+            HoodStyle.controllers => body([kMascotCutoutAsset, ...blank]),
+            HoodStyle.plain => body([kMascotPlainHoodAsset, ...blank]),
+            HoodStyle.off => body(
+              const [kMascotBareBodyAsset],
+              glow: const [kMascotBareBodyAsset, kMascotBareHeadAsset],
+            ),
+          },
           if (hasCloth) ...[
             _vector(MascotSlot.outfit, outfit, cloth: true),
-            Image.asset(
-              kMascotClothShadeAsset,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.high,
-              excludeFromSemantics: true,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
-            ),
+            switch (hood) {
+              HoodStyle.controllers => _art(kMascotClothShadeAsset),
+              HoodStyle.plain => _art(kMascotPlainShadeAsset),
+              HoodStyle.off => ClipPath(
+                clipper: const _BodyClothClipper(),
+                child: _art(kMascotClothShadeAsset),
+              ),
+            },
           ],
+          if (bare) body([kMascotBareHeadAsset, ...blank], glow: const []),
           if (newFace) _face(),
           for (final slot in front) ...[
-            if (loadout[slot] case final key?) _vector(slot, key),
-            if (slot == MascotSlot.hair && (newFace || hasHair))
+            if (worn(slot) case final key?) layer(slot, key),
+            if (slot == MascotSlot.hair && (newFace || hair != null))
               _face(browsOnly: true),
           ],
         ],
       ),
     );
   }
+}
+
+/// One sheet of the artwork, over another one.
+Widget _art(String name) => Image.asset(
+  name,
+  fit: BoxFit.contain,
+  filterQuality: FilterQuality.high,
+  excludeFromSemantics: true,
+  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+);
+
+/// Keeps the cloth shading off a head that has no hood.
+class _BodyClothClipper extends CustomClipper<Path> {
+  const _BodyClothClipper();
+
+  @override
+  Path getClip(Size size) => MascotRegion.bodyCloth.transform(
+    Matrix4.diagonal3Values(size.width / 100, size.height / 100, 1).storage,
+  );
+
+  @override
+  bool shouldReclip(_BodyClothClipper old) => false;
 }
 
 /// The unmodified artwork for `base_classic`; other `base_*` keys add a soft
@@ -200,62 +289,58 @@ class _MascotBody extends StatelessWidget {
     required this.baseKey,
     required this.palette,
     required this.size,
-    required this.blankFace,
+    required this.assets,
+    required this.glow,
   });
 
   final String baseKey;
   final MascotPalette palette;
   final double size;
-  final bool blankFace;
+
+  /// Drawn on top of each other. The first one is never missing.
+  final List<String> assets;
+
+  /// The silhouettes that glow for a tinted base.
+  final List<String> glow;
 
   @override
   Widget build(BuildContext context) {
     Widget image = Image.asset(
-      kMascotCutoutAsset,
+      assets.first,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.high,
       errorBuilder: (_, _, _) =>
           Icon(Icons.face_rounded, size: size * 0.6, color: palette.accent),
     );
-    if (blankFace) {
+    if (assets.length > 1) {
       image = Stack(
         fit: StackFit.expand,
-        children: [
-          image,
-          Image.asset(
-            kMascotBlankFaceAsset,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
-            excludeFromSemantics: true,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-          ),
-        ],
+        children: [image, for (final name in assets.skip(1)) _art(name)],
       );
     }
     if (baseKey == 'base_classic') return image;
 
-    final glow = palette.accent;
     return Stack(
       fit: StackFit.expand,
       children: [
         // Rim glow: the silhouette, flooded with the accent, blurred.
-        ImageFiltered(
-          imageFilter: ImageFilter.blur(
-            sigmaX: size * 0.035,
-            sigmaY: size * 0.035,
-          ),
-          child: Opacity(
-            opacity: 0.75,
-            child: ColorFiltered(
-              colorFilter: ColorFilter.mode(glow, BlendMode.srcIn),
-              child: Image.asset(
-                kMascotCutoutAsset,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.medium,
+        if (glow.isNotEmpty)
+          ImageFiltered(
+            imageFilter: ImageFilter.blur(
+              sigmaX: size * 0.035,
+              sigmaY: size * 0.035,
+            ),
+            child: Opacity(
+              opacity: 0.75,
+              child: ColorFiltered(
+                colorFilter: ColorFilter.mode(palette.accent, BlendMode.srcIn),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [for (final name in glow) _art(name)],
+                ),
               ),
             ),
           ),
-        ),
         // srcATop tints only where the mascot has pixels.
         ColorFiltered(
           colorFilter: ColorFilter.mode(

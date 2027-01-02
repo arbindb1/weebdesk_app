@@ -55,3 +55,10 @@ Path flamePath(Offset at, double r) => Path()
   ..quadraticBezierTo(at.dx - r, at.dy + r, at.dx - r, at.dy)
   ..quadraticBezierTo(at.dx - r * 0.4, at.dy - r * 0.6, at.dx, at.dy - r * 1.5)
   ..close();
+
+/// [sticker] with the white cut-out edge of the artwork round it. For shapes
+/// that make up the silhouette.
+void outlined(Canvas canvas, Path path, Color color, [double width = 1.5]) {
+  canvas.drawPath(path, strokePaint(const Color(0xFFFFFFFF), width + 2.2));
+  sticker(canvas, path, color, width);
+}

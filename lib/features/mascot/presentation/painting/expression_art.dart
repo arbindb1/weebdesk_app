@@ -270,13 +270,16 @@ void paintBrows(Canvas canvas, String? key) {
   }
 }
 
-enum _Pupil { glow, slit, rings, star, heart }
+enum _Pupil { glow, slit, rings, star, heart, commas, sky, pale }
 
 const Map<String, _Pupil> _pupils = {
   'eyes_dragon_slit': _Pupil.slit,
   'eyes_ripple': _Pupil.rings,
   'eyes_star_pupil': _Pupil.star,
   'eyes_love': _Pupil.heart,
+  'eyes_copy_wheel': _Pupil.commas,
+  'eyes_endless_sky': _Pupil.sky,
+  'eyes_all_seeing': _Pupil.pale,
 };
 
 /// One big manga eye. [inner] and [outer] are where the upper lid crosses,
@@ -362,6 +365,39 @@ void _openEye(
       canvas.drawCircle(c, 0.9, fillPaint(kMascotInk));
     case _Pupil.star:
       canvas.drawPath(starPath(c, 3.6), fillPaint(p.accent));
+    case _Pupil.commas:
+      // Three commas chasing each other round the pupil.
+      canvas
+        ..drawCircle(c, 2.7 * iris, strokePaint(kMascotInk, 0.5))
+        ..drawCircle(c, 1.1, fillPaint(kMascotInk));
+      for (var i = 0; i < 3; i++) {
+        final a = -math.pi / 2 + i * 2 * math.pi / 3;
+        canvas
+          ..drawCircle(
+            c + Offset.fromDirection(a, 2.7 * iris),
+            0.95,
+            fillPaint(kMascotInk),
+          )
+          ..drawArc(
+            Rect.fromCircle(center: c, radius: 3.1 * iris),
+            a,
+            0.75,
+            false,
+            strokePaint(kMascotInk, 0.7),
+          );
+      }
+    case _Pupil.sky:
+      for (var i = 0; i < 8; i++) {
+        final a = i * math.pi / 4;
+        canvas.drawLine(
+          c + Offset.fromDirection(a, 1.4),
+          c + Offset.fromDirection(a, 3.6 * iris),
+          strokePaint(p.accent, 0.6),
+        );
+      }
+      canvas.drawCircle(c, 1.3, fillPaint(kMascotPaper));
+    case _Pupil.pale:
+      canvas.drawCircle(c, 2.6 * iris, strokePaint(p.accent, 0.7));
     case _Pupil.heart:
       canvas.drawPath(_heart(c, 2.8), fillPaint(p.accent));
   }

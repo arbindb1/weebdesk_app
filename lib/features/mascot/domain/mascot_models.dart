@@ -12,6 +12,7 @@ enum MascotSlot {
   background,
   base,
   outfit,
+  hood,
   expression,
   eyes,
   hair,
@@ -28,6 +29,7 @@ enum MascotSlot {
   bool get worn => switch (this) {
     background || base || frame => false,
     outfit ||
+    hood ||
     expression ||
     eyes ||
     hair ||

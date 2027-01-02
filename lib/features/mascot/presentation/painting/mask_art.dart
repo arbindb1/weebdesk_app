@@ -1,6 +1,7 @@
 import 'package:flutter/painting.dart';
 
 import 'mascot_anchors.dart';
+import 'hero_face_art.dart';
 import 'mascot_brush.dart';
 import 'mascot_palette.dart';
 import 'mascot_regions.dart';
@@ -9,10 +10,11 @@ const Offset _l = MascotAnchor.leftEye;
 const Offset _r = MascotAnchor.rightEye;
 
 /// Masks, shades and face paint. False for a key drawn elsewhere.
-bool paintMask(Canvas canvas, String key, MascotPalette p) {
+bool paintMask(Canvas canvas, String key, MascotPalette p, Path opening) {
+  if (paintHeroFace(canvas, key, p, opening)) return true;
   switch (key) {
     case 'face_cloth_mask':
-      clipped(canvas, MascotRegion.face, () {
+      clipped(canvas, opening, () {
         sticker(
           canvas,
           Path()
@@ -35,7 +37,7 @@ bool paintMask(Canvas canvas, String key, MascotPalette p) {
         }
       });
     case 'face_eyepatch':
-      clipped(canvas, MascotRegion.face, () {
+      clipped(canvas, opening, () {
         canvas.drawLine(
           const Offset(66, 20),
           const Offset(28, 36),
@@ -58,7 +60,7 @@ bool paintMask(Canvas canvas, String key, MascotPalette p) {
         );
       });
     case 'face_cool_shades':
-      clipped(canvas, MascotRegion.face, () {
+      clipped(canvas, opening, () {
         canvas.drawLine(
           const Offset(26, 31.4),
           const Offset(70, 31),
@@ -139,7 +141,7 @@ bool paintMask(Canvas canvas, String key, MascotPalette p) {
         ..drawCircle(_r, 7, strokePaint(p.primary, 1.3));
       clipped(
         canvas,
-        MascotRegion.face,
+        opening,
         () => canvas.drawPath(
           Path()
             ..moveTo(_r.dx + 4, _r.dy + 6)

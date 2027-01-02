@@ -27,6 +27,9 @@ class MascotWardrobeScreen extends ConsumerStatefulWidget {
 class _MascotWardrobeScreenState extends ConsumerState<MascotWardrobeScreen> {
   MascotSlot _slot = MascotSlot.base;
 
+  /// What to put back on when the hood goes up again.
+  MascotItem? _lastHood;
+
   MascotWardrobeController get _wardrobe =>
       ref.read(mascotWardrobeProvider.notifier);
 
@@ -51,6 +54,12 @@ class _MascotWardrobeScreenState extends ConsumerState<MascotWardrobeScreen> {
 
   Future<void> _equip(MascotItem? item) async =>
       _toast(await _wardrobe.equip(_slot, item));
+
+  Future<void> _toggleHood(MascotItem hoodOff, MascotItem? worn) async {
+    final down = worn?.slug == hoodOff.slug;
+    if (!down) _lastHood = worn;
+    _toast(await _wardrobe.equip(MascotSlot.hood, down ? _lastHood : hoodOff));
+  }
 
   Future<void> _buy(MascotItem item) async {
     final error = await _wardrobe.buy(item);
@@ -103,6 +112,12 @@ class _MascotWardrobeScreenState extends ConsumerState<MascotWardrobeScreen> {
             ?.rarity ??
         MascotRarity.common;
 
+    MascotItem? hood(String? key) => snapshot
+        .itemsIn(MascotSlot.hood)
+        .where((i) => i.assetKey == key)
+        .firstOrNull;
+    final hoodOff = hood('hood_off');
+
     return LayoutBuilder(
       builder: (context, box) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,6 +130,12 @@ class _MascotWardrobeScreenState extends ConsumerState<MascotWardrobeScreen> {
               coins: coins,
               metadataByKey: metadata,
               onResetPreview: trying == null ? null : _wardrobe.resetPreview,
+              onToggleHood: hoodOff == null
+                  ? null
+                  : () => _toggleHood(
+                      hoodOff,
+                      hood(state.equipped[MascotSlot.hood]),
+                    ),
             ),
           ),
           SlotTabBar(
@@ -204,6 +225,11 @@ class _MascotWardrobeScreenState extends ConsumerState<MascotWardrobeScreen> {
         return WardrobeItemCard(
           key: Key('wardrobe-item-${item?.slug ?? 'none'}'),
           item: item,
+          // With no hood item the mascot wears the hood it came with.
+          emptyName: _slot == MascotSlot.hood ? 'Controller Hood' : 'None',
+          emptyLook: _slot == MascotSlot.hood
+              ? const MascotLoadout({MascotSlot.base: 'base_classic'})
+              : null,
           status: status(item),
           trying: item != null && item.slug == state.previewItem?.slug,
           onTap: () => item == null || item.isOwned

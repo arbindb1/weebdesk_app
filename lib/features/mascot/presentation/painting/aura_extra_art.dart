@@ -121,6 +121,75 @@ bool paintExtraAura(
           );
         }
       }
+    case 'aura_fox_cloak':
+      if (!behind) return true;
+      // A bubbling cloak with ears and a fan of tails.
+      for (final (grow, color) in [
+        (0.0, p.primary.withValues(alpha: 0.55)),
+        (-4.0, p.accent.withValues(alpha: 0.5)),
+      ]) {
+        final cloak = Path()
+          ..addOval(
+            Rect.fromCircle(center: const Offset(47, 34), radius: 31 + grow),
+          )
+          ..addOval(Rect.fromLTRB(12 - grow, 42, 84 + grow, 98));
+        for (final side in const [-1.0, 1.0]) {
+          cloak
+            ..moveTo(47 + side * 8, 8 - grow)
+            ..quadraticBezierTo(
+              47 + side * 20,
+              2 - grow,
+              47 + side * 27,
+              -5 - grow,
+            )
+            ..quadraticBezierTo(47 + side * 33, 8, 47 + side * 28, 24)
+            ..close();
+          for (final (tipX, tipY) in const [(47.0, 50.0), (49.0, 70.0)]) {
+            cloak
+              ..moveTo(47 + side * 20, 88)
+              ..quadraticBezierTo(
+                47 + side * 36,
+                tipY + 22,
+                47 + side * (tipX + grow),
+                tipY,
+              )
+              ..quadraticBezierTo(
+                47 + side * (tipX + 1 + grow),
+                tipY + 24,
+                47 + side * 20,
+                96,
+              )
+              ..close();
+          }
+        }
+        canvas.drawPath(cloak, fillPaint(color));
+      }
+    case 'aura_black_flash':
+      if (behind) {
+        glow(0.18);
+        return true;
+      }
+      for (final (x, y, s) in spots) {
+        final lean = x < 50 ? 1.0 : -1.0;
+        Offset at(double dx, double dy) =>
+            Offset(x + dx * s * lean, y + dy * s);
+        final bolt = Path()
+          ..addPolygon([
+            at(-5, -11),
+            at(1, -4),
+            at(-2, -2),
+            at(5, 4),
+            at(1, 5),
+            at(6, 12),
+            at(-3, 6),
+            at(0, 4),
+            at(-6, -1),
+            at(-3, -3),
+          ], true);
+        canvas
+          ..drawPath(bolt, strokePaint(p.primary, 2.6))
+          ..drawPath(bolt, fillPaint(p.accent));
+      }
     default:
       return false;
   }

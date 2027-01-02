@@ -7,17 +7,27 @@ import 'mascot_outlines.dart';
 /// drawing instead of floating over it.
 abstract final class MascotRegion {
   static final Path hood = _path(kHoodOutline);
+  static final Path hoodPlain = _path(kHoodPlainOutline);
   static final Path torso = _path(kTorsoOutline);
   static final Path sleeves = _path([
     ...kSleeveLeftOutline,
     ...kSleeveRightOutline,
   ]);
 
-  /// The whole garment.
-  static final Path clothes = Path()
-    ..addPath(hood, Offset.zero)
+  /// The garment without any hood.
+  static final Path bodyCloth = Path()
     ..addPath(torso, Offset.zero)
     ..addPath(sleeves, Offset.zero);
+
+  /// The bare head of `mascot_head_bare.png`, and the same with its hair.
+  static final Path head = _egg(20.1);
+  static final Path headAndHair = _egg(24);
+
+  static Path _egg(double w) => Path()
+    ..moveTo(47.5 - w, 31)
+    ..cubicTo(47.5 - w, 1, 47.5 + w, 1, 47.5 + w, 31)
+    ..cubicTo(47.5 + w, 56, 47.5 - w, 56, 47.5 - w, 31)
+    ..close();
 
   /// The opening of the hood.
   static final Path face = _path(kFaceOutline);

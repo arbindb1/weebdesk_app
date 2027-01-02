@@ -316,6 +316,35 @@ void main() {
       );
     });
 
+    testWidgets('the hood button puts the last hood back on', (tester) async {
+      setScreen(tester, kSmallSize, textScale: 1.3);
+      final api = _MascotApi();
+      await _pump(tester, api);
+      // An older catalog has no hoods to change.
+      expect(find.byKey(const Key('wardrobe-hood-toggle')), findsNothing);
+
+      api.catalog.addAll([
+        _item('hood_off', 'hood', owned: true),
+        _item('hood_cat', 'hood', owned: true),
+      ]);
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, api);
+      String? hood() => _stage(tester).loadout[MascotSlot.hood];
+
+      await _tap(tester, 'slot-tab-hood');
+      expect(find.text('Controller Hood'), findsOneWidget);
+      await _tap(tester, 'wardrobe-item-hood_cat');
+      for (final expected in ['hood_off', 'hood_cat']) {
+        await _tap(tester, 'wardrobe-hood-toggle');
+        expect(hood(), expected);
+      }
+      expect(tester.takeException(), isNull);
+      expect(api.writes, [
+        for (final h in ['hood_cat', 'hood_off', 'hood_cat'])
+          'PUT /api/v1/mascot/loadout {"loadout":{"hood":"$h"}}',
+      ]);
+    });
+
     testWidgets('a refused equip is rolled back', (tester) async {
       setScreen(tester, kDesignSize);
       final api = _MascotApi()..rejectWrites = true;

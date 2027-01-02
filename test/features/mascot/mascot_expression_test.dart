@@ -12,6 +12,7 @@ const _prefix = {
   MascotSlot.background: 'bg_',
   MascotSlot.base: 'base_',
   MascotSlot.outfit: 'outfit_',
+  MascotSlot.hood: 'hood_',
   MascotSlot.expression: 'expr_',
   MascotSlot.eyes: 'eyes_',
   MascotSlot.hair: 'hair_',
@@ -44,10 +45,17 @@ void main() {
       tester,
     ) async {
       final keys = MascotPalette.catalogKeys.where((k) => k.startsWith(prefix));
-      expect(keys.length, greaterThanOrEqualTo(8));
-      for (final key in keys) {
+      expect(keys.length, greaterThanOrEqualTo(7));
+      for (final (key, hood) in [
+        for (final key in keys) ...[
+          (key, null),
+          // Hair, hats, masks and cloth take another shape on a bare head.
+          if (slot.worn && slot != MascotSlot.hood) (key, 'hood_off'),
+        ],
+      ]) {
         final loadout = MascotLoadout({
           MascotSlot.base: 'base_classic',
+          MascotSlot.hood: hood,
           slot: key,
         });
         await tester.pumpWidget(
@@ -80,6 +88,39 @@ void main() {
     );
     expect(_asset(kMascotBlankFaceAsset), findsOneWidget);
     expect(find.byKey(const ValueKey('mascot-expression')), findsOneWidget);
+  });
+
+  testWidgets('the hood can be swapped or taken off', (tester) async {
+    Future<void> wear(String? hood, [String? hair]) => tester.pumpWidget(
+      _app(
+        MascotAvatar(
+          loadout: MascotLoadout.starter
+              .withSlot(MascotSlot.hood, hood)
+              .withSlot(MascotSlot.hair, hair),
+        ),
+      ),
+    );
+    Finder hair(String key) => find.byKey(ValueKey('mascot-hair-$key'));
+
+    await wear(null);
+    expect(_asset(kMascotCutoutAsset), findsOneWidget);
+    expect(hair(MascotPalette.kOwnHair), findsNothing);
+
+    await wear('hood_cat');
+    expect(_asset(kMascotPlainHoodAsset), findsOneWidget);
+    expect(_asset(kMascotPlainShadeAsset), findsOneWidget);
+    expect(_asset(kMascotCutoutAsset), findsNothing);
+
+    // A bare head has hair of its own until a style is worn.
+    await wear('hood_off');
+    expect(_asset(kMascotBareBodyAsset), findsOneWidget);
+    expect(_asset(kMascotBareHeadAsset), findsOneWidget);
+    expect(_asset(kMascotCutoutAsset), findsNothing);
+    expect(hair(MascotPalette.kOwnHair), findsOneWidget);
+
+    await wear('hood_off', 'hair_copy_ninja');
+    expect(hair(MascotPalette.kOwnHair), findsNothing);
+    expect(hair('hair_copy_ninja'), findsOneWidget);
   });
 
   testWidgets('tapping the stage pulls a face, then the chosen one returns', (

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/painting.dart';
 
 import 'mascot_anchors.dart';
@@ -128,8 +130,143 @@ bool paintProp(Canvas canvas, String key, MascotPalette p) {
           strokePaint(kMascotPaper, 1.8),
         )
         ..restore();
+    case 'acc_spiral_sphere':
+      const at = Offset(83, 30);
+      canvas
+        ..drawCircle(at, 13, fillPaint(p.primary.withValues(alpha: 0.3)))
+        ..drawCircle(at, 10, fillPaint(p.primary))
+        ..drawCircle(at, 5.4, fillPaint(p.accent));
+      for (var i = 0; i < 6; i++) {
+        final a = i * math.pi / 3;
+        canvas.drawPath(
+          Path()
+            ..moveTo(at.dx, at.dy)
+            ..quadraticBezierTo(
+              at.dx + 8 * math.cos(a + 0.8),
+              at.dy + 8 * math.sin(a + 0.8),
+              at.dx + 9.4 * math.cos(a),
+              at.dy + 9.4 * math.sin(a),
+            ),
+          strokePaint(kMascotPaper, 1),
+        );
+      }
+      canvas.drawCircle(at, 10, strokePaint(kMascotInk, 1.3));
+    case 'acc_star_orb':
+      const at = Offset(83, 30);
+      sticker(canvas, circlePath(at, 10), p.primary, 1.5);
+      for (final d in const [
+        Offset(-3, -3),
+        Offset(3.2, -3),
+        Offset(-3, 3.2),
+        Offset(3.2, 3.2),
+      ]) {
+        canvas.drawPath(starPath(at + d, 2.7), fillPaint(p.accent));
+      }
+      canvas.drawArc(
+        Rect.fromCircle(center: at, radius: 7.6),
+        3.5,
+        0.9,
+        false,
+        strokePaint(kMascotPaper, 1.6),
+      );
+    case 'acc_fate_notebook':
+      canvas
+        ..save()
+        ..translate(83, 30)
+        ..rotate(0.14);
+      sticker(
+        canvas,
+        roundedBox(const Rect.fromLTRB(-7.4, -10.4, 9, 11.6), 1),
+        kMascotPaper,
+        1.2,
+      );
+      sticker(
+        canvas,
+        roundedBox(const Rect.fromLTRB(-8.6, -11.4, 7.6, 10.4), 1),
+        p.primary,
+        1.3,
+      );
+      // A skull instead of a title.
+      canvas
+        ..drawCircle(const Offset(-0.4, -2.6), 4, fillPaint(p.accent))
+        ..drawRect(const Rect.fromLTRB(-2.6, 0, 1.8, 3.4), fillPaint(p.accent))
+        ..drawCircle(const Offset(-2, -2.4), 1.1, fillPaint(p.primary))
+        ..drawCircle(const Offset(1.2, -2.4), 1.1, fillPaint(p.primary))
+        ..drawLine(
+          const Offset(-5.4, 7),
+          const Offset(4.6, 7),
+          strokePaint(p.accent, 1),
+        )
+        ..restore();
+    case 'acc_meat_bone':
+      canvas
+        ..save()
+        ..translate(83, 30)
+        ..rotate(-0.7);
+      for (final side in const [-1.0, 1.0]) {
+        for (final dy in const [-2.0, 2.0]) {
+          sticker(
+            canvas,
+            circlePath(Offset(side * 13.6, dy), 2.5),
+            p.accent,
+            1.3,
+          );
+        }
+      }
+      canvas.drawRect(
+        const Rect.fromLTRB(-13.6, -1.9, 13.6, 1.9),
+        fillPaint(p.accent),
+      );
+      sticker(
+        canvas,
+        Path()..addOval(const Rect.fromLTRB(-9.4, -7.6, 9.4, 7.6)),
+        p.primary,
+        1.5,
+      );
+      canvas
+        ..drawArc(
+          const Rect.fromLTRB(-6.6, -5.2, 6.6, 5.2),
+          3.5,
+          1.3,
+          false,
+          strokePaint(kMascotPaper.withValues(alpha: 0.75), 1.5),
+        )
+        ..restore();
+    case 'acc_wind_shuriken':
+      const at = Offset(83, 29);
+      for (var i = 0; i < 4; i++) {
+        canvas
+          ..save()
+          ..translate(at.dx, at.dy)
+          ..rotate(0.4 + i * math.pi / 2);
+        sticker(
+          canvas,
+          Path()
+            ..moveTo(-2.4, -2)
+            ..lineTo(-4.4, -7)
+            ..lineTo(3.4, -15)
+            ..quadraticBezierTo(3.8, -7, 2.4, -2)
+            ..close(),
+          p.primary,
+          1.2,
+        );
+        canvas
+          ..drawLine(
+            const Offset(0, -4),
+            const Offset(2, -11.6),
+            strokePaint(p.accent, 0.9),
+          )
+          ..restore();
+      }
+      sticker(canvas, circlePath(at, 3.4), p.accent, 1.2);
+      canvas.drawCircle(at, 1.2, fillPaint(kMascotInk));
     // Worn on the back; nothing to hold.
-    case 'acc_angel_wings' || 'acc_demon_wings' || 'acc_fox_tails':
+    case 'acc_angel_wings' ||
+        'acc_demon_wings' ||
+        'acc_fox_tails' ||
+        'acc_triple_blades' ||
+        'acc_giant_cleaver' ||
+        'acc_bamboo_box':
       break;
     default:
       return false;
@@ -140,6 +277,7 @@ bool paintProp(Canvas canvas, String key, MascotPalette p) {
 /// Wings and tails, drawn under the body.
 void paintBackGear(Canvas canvas, String key, MascotPalette p) {
   const x = MascotAnchor.midline;
+  if (_carried(canvas, key, p)) return;
   for (final side in const [-1.0, 1.0]) {
     Offset at(double dx, double y) => Offset(x + side * dx, y);
     switch (key) {
@@ -228,4 +366,105 @@ void paintBackGear(Canvas canvas, String key, MascotPalette p) {
         }
     }
   }
+}
+
+/// Weapons and luggage on the back. False for a key drawn elsewhere.
+bool _carried(Canvas canvas, String key, MascotPalette p) {
+  const x = MascotAnchor.midline;
+  switch (key) {
+    case 'acc_triple_blades':
+      // Three sheaths fanned out behind the left shoulder and hip.
+      for (final (turn, color) in [
+        (-0.62, p.primary),
+        (-0.88, p.accent),
+        (-1.14, const Color(0xFFF8FAFC)),
+      ]) {
+        canvas
+          ..save()
+          ..translate(x - 4, 66)
+          ..rotate(turn);
+        sticker(
+          canvas,
+          roundedBox(const Rect.fromLTRB(-2, -38, 2, 42), 1.6),
+          color,
+          1.3,
+        );
+        sticker(
+          canvas,
+          roundedBox(const Rect.fromLTRB(-1.8, -52, 1.8, -38), 1.2),
+          kMascotInk,
+          1.1,
+        );
+        for (var y = -49.0; y < -39; y += 3.4) {
+          canvas.drawLine(
+            Offset(-1.2, y),
+            Offset(1.2, y + 1.6),
+            strokePaint(kMascotPaper, 0.8),
+          );
+        }
+        sticker(
+          canvas,
+          Path()..addOval(const Rect.fromLTRB(-4.4, -39.6, 4.4, -36.4)),
+          const Color(0xFFFBBF24),
+          1,
+        );
+        canvas.restore();
+      }
+    case 'acc_giant_cleaver':
+      canvas
+        ..save()
+        ..translate(x, 56)
+        ..rotate(-0.74);
+      final blade = Path()
+        ..moveTo(-7, -18)
+        ..lineTo(7, -18)
+        ..lineTo(7, 46)
+        ..lineTo(-7, 56)
+        ..close();
+      sticker(
+        canvas,
+        roundedBox(const Rect.fromLTRB(-2, -52, 2, -18), 1.6),
+        p.accent,
+        1.4,
+      );
+      outlined(canvas, blade, p.primary);
+      canvas
+        ..drawLine(
+          const Offset(-4, -15),
+          const Offset(-4, 50),
+          strokePaint(kMascotPaper.withValues(alpha: 0.7), 1.6),
+        )
+        ..drawCircle(const Offset(1.4, -12), 2.2, fillPaint(kMascotInk));
+      sticker(
+        canvas,
+        roundedBox(const Rect.fromLTRB(-8.4, -21, 8.4, -17), 1.4),
+        p.accent,
+        1.3,
+      );
+      canvas.restore();
+    case 'acc_bamboo_box':
+      // Wide enough to show on both sides of the body.
+      outlined(
+        canvas,
+        roundedBox(const Rect.fromLTRB(x - 32, 40, x + 31, 88), 3),
+        p.primary,
+      );
+      for (final y in const [46.0, 82.0]) {
+        canvas.drawLine(
+          Offset(x - 31, y),
+          Offset(x + 30, y),
+          strokePaint(p.accent, 3),
+        );
+      }
+      for (final dx in const [-26.0, 25.0]) {
+        canvas.drawLine(
+          Offset(x + dx, 49),
+          Offset(x + dx, 79),
+          strokePaint(p.accent.withValues(alpha: 0.6), 1),
+        );
+      }
+    default:
+      return false;
+  }
+  return true;
 }

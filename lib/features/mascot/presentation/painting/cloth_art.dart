@@ -2,10 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
 
+import 'hood_art.dart';
 import 'mascot_anchors.dart';
 import 'mascot_brush.dart';
 import 'mascot_palette.dart';
 import 'mascot_regions.dart';
+
+part 'hero_cloth_art.dart';
 
 const double _x = MascotAnchor.midline;
 
@@ -21,21 +24,39 @@ const Set<String> _neckPieces = {
 /// artwork are laid back over the new cloth by the avatar.
 bool outfitHasCloth(String key) => !_neckPieces.contains(key);
 
+/// The colour [key] gives the hood, so that its ears can match.
+Color hoodColor(String key, MascotPalette p) => switch (key) {
+  'outfit_moon_guardian' || 'outfit_soul_captain' => p.accent,
+  'outfit_shinobi_vest' => const Color(0xFF26324A),
+  'outfit_warrior_armor' => _bodysuit,
+  _ => p.primary,
+};
+
 /// Redyes the real hoodie: hood, sleeves and body each follow the drawing.
-void paintCloth(Canvas canvas, String key, MascotPalette p) {
+void paintCloth(
+  Canvas canvas,
+  String key,
+  MascotPalette p, {
+  HoodStyle style = HoodStyle.controllers,
+}) {
+  final cowl = style.cloth;
+  final garment = Path()..addPath(MascotRegion.bodyCloth, Offset.zero);
+  if (cowl != null) garment.addPath(cowl, Offset.zero);
   final pale = Color.lerp(p.primary, kMascotPaper, 0.75)!;
   final deep = Color.lerp(p.primary, kMascotInk, 0.35)!;
 
-  void dye(Color hood, Color sleeves, Color torso) => canvas
-    ..drawPath(MascotRegion.hood, fillPaint(hood))
-    ..drawPath(MascotRegion.sleeves, fillPaint(sleeves))
-    ..drawPath(MascotRegion.torso, fillPaint(torso));
+  void dye(Color hood, Color sleeves, Color torso) {
+    if (cowl != null) canvas.drawPath(cowl, fillPaint(hood));
+    canvas
+      ..drawPath(MascotRegion.sleeves, fillPaint(sleeves))
+      ..drawPath(MascotRegion.torso, fillPaint(torso));
+  }
+
   void onTorso(void Function() draw) =>
       clipped(canvas, MascotRegion.torso, draw);
   void onSleeves(void Function() draw) =>
       clipped(canvas, MascotRegion.sleeves, draw);
-  void everywhere(void Function() draw) =>
-      clipped(canvas, MascotRegion.clothes, draw);
+  void everywhere(void Function() draw) => clipped(canvas, garment, draw);
   void hem(Color color) => canvas.drawPath(
     Path()
       ..moveTo(26, 80.6)
@@ -46,6 +67,8 @@ void paintCloth(Canvas canvas, String key, MascotPalette p) {
     fillPaint(color),
   );
 
+  final tailor = _Tailor(canvas, dye, onTorso, onSleeves, everywhere, hem);
+  if (_heroCloth(tailor, key, p)) return;
   switch (key) {
     case 'outfit_recruit_tunic':
       dye(p.primary, p.primary, p.primary);
@@ -161,7 +184,7 @@ void paintCloth(Canvas canvas, String key, MascotPalette p) {
           strokePaint(p.accent, 1.3),
         ),
       );
-    case 'outfit_checker_haori':
+    case 'outfit_checker_haori' || 'outfit_breath_checker':
       dye(p.primary, p.primary, kMascotInk);
       onTorso(() => _openCoat(canvas, p.primary, kMascotPaper));
       everywhere(() {
