@@ -21,6 +21,7 @@ class MascotRepository {
   static const String unlockPath = '/api/v1/mascot/unlock';
   static const String loadoutPath = '/api/v1/mascot/loadout';
   static const String _cacheKey = 'mascot_wardrobe_cache';
+  static const String _looksKey = 'mascot_saved_looks';
 
   Future<MascotWardrobeSnapshot> fetchWardrobe() async {
     final response = await _dio.get<Object?>(wardrobePath);
@@ -51,6 +52,24 @@ class MascotRepository {
 
   MascotLoadout _loadout(Json data) =>
       MascotLoadout.fromJson(Map<String, dynamic>.from(data['loadout'] as Map));
+
+  /// Looks saved on this device, newest last.
+  List<MascotLoadout> readLooks() {
+    try {
+      final raw = Hive.box<String>(HiveBoxes.identity).get(_looksKey);
+      if (raw == null) return const [];
+      return [
+        for (final look in jsonDecode(raw) as List)
+          MascotLoadout.fromJson(Map<String, dynamic>.from(look as Map)),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<void> writeLooks(List<MascotLoadout> looks) => Hive.box<String>(
+    HiveBoxes.identity,
+  ).put(_looksKey, jsonEncode([for (final look in looks) look.toJson()]));
 
   /// Last server snapshot, so the studio opens instantly and offline.
   MascotWardrobeSnapshot? readCache() {

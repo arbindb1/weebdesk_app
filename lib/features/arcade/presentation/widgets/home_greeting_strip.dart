@@ -5,6 +5,7 @@ import '../../../../core/ui/arcade_pressable.dart';
 import '../../../../core/ui/mascot_avatar.dart';
 import '../../../mascot/domain/mascot_models.dart';
 import '../../../mascot/presentation/widgets/mascot_avatar.dart' as dressed;
+import '../../../mascot/presentation/widgets/animated_mascot.dart';
 import '../../../mascot/presentation/widgets/mascot_reactions.dart';
 import 'sfx_mute_button.dart';
 import 'streak_pill.dart';
@@ -128,17 +129,26 @@ class _TappableMascotState extends State<_TappableMascot> with MascotReactions {
         behavior: HitTestBehavior.opaque,
         onTap: react,
         child: MascotAvatar(
-          mood: isReacting ? MascotMood.celebrate : MascotMood.idle,
+          mood: isReacting && widget.loadout[MascotSlot.move] == null
+              ? MascotMood.celebrate
+              : MascotMood.idle,
           size: _size,
-          picture: dressed.MascotAvatar(
-            loadout: reacting(widget.loadout),
-            size: _size,
-            circular: true,
-            // The round sticker ring already frames it.
-            parts: const {
-              dressed.MascotPart.background,
-              dressed.MascotPart.body,
-            },
+          // The round sticker ring already frames it.
+          picture: Stack(
+            fit: StackFit.expand,
+            children: [
+              dressed.MascotAvatar(
+                loadout: widget.loadout,
+                size: _size,
+                circular: true,
+                parts: const {dressed.MascotPart.background},
+              ),
+              AnimatedMascot(
+                loadout: reacting(widget.loadout),
+                size: _size,
+                plays: plays,
+              ),
+            ],
           ),
         ),
       ),

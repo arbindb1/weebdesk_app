@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/ui/arcade_pressable.dart';
 import '../../domain/mascot_models.dart';
+import 'animated_mascot.dart';
 import 'mascot_avatar.dart';
 import 'rarity_style.dart';
 
@@ -19,6 +20,7 @@ class WardrobeItemCard extends StatelessWidget {
     this.trying = false,
     this.emptyName = 'None',
     this.emptyLook,
+    this.emptySlot = MascotSlot.hood,
   });
 
   final MascotItem? item;
@@ -31,19 +33,25 @@ class WardrobeItemCard extends StatelessWidget {
   /// What the slot looks like with nothing in it.
   final String emptyName;
   final MascotLoadout? emptyLook;
+  final MascotSlot emptySlot;
 
   /// The layer on its own; anything worn gets the classic body under it.
   static MascotLoadout _swatch(MascotItem item) => MascotLoadout({
     if (item.slot.worn) MascotSlot.base: MascotLoadout.starter[MascotSlot.base],
     // Hair is sold by how it looks without the hood.
-    if (item.slot == MascotSlot.hair) MascotSlot.hood: 'hood_off',
+    if (item.slot == MascotSlot.hair || item.slot == MascotSlot.dye)
+      MascotSlot.hood: 'hood_off',
     item.slot: item.assetKey,
   });
 
-  /// Small things on the head are shown from closer by.
+  /// Small things are shown from closer by.
   static double _zoom(MascotSlot slot) => switch (slot) {
     MascotSlot.expression || MascotSlot.eyes || MascotSlot.face => 1.75,
-    MascotSlot.hood || MascotSlot.hair || MascotSlot.headwear => 1.3,
+    MascotSlot.hood ||
+    MascotSlot.hair ||
+    MascotSlot.dye ||
+    MascotSlot.headwear => 1.3,
+    MascotSlot.footwear => 2.6,
     _ => 1,
   };
 
@@ -53,6 +61,7 @@ class WardrobeItemCard extends StatelessWidget {
     final text = context.arcadeText;
     final item = this.item;
     final look = item == null ? emptyLook : _swatch(item);
+    final slot = item?.slot ?? emptySlot;
     final name = item?.name ?? emptyName;
     final state = switch (status) {
       WardrobeItemStatus.equipped => 'equipped',
@@ -84,8 +93,17 @@ class WardrobeItemCard extends StatelessWidget {
                 builder: (context, box) => Center(
                   child: look == null
                       ? Icon(Icons.block_rounded, size: 32, color: t.inkMuted)
+                      : item != null &&
+                            (slot == MascotSlot.idle || slot == MascotSlot.move)
+                      ? MascotMotionStill(
+                          item: item,
+                          size: box.biggest.shortestSide,
+                        )
                       : _CloseUp(
-                          zoom: _zoom(item?.slot ?? MascotSlot.hood),
+                          zoom: _zoom(slot),
+                          focus: slot == MascotSlot.footwear
+                              ? _CloseUp.feet
+                              : _CloseUp.head,
                           child: MascotAvatar(
                             loadout: look,
                             size: box.biggest.shortestSide,
@@ -119,21 +137,27 @@ class WardrobeItemCard extends StatelessWidget {
   }
 }
 
-/// Magnifies a square avatar with the head in the middle.
+/// Magnifies a square avatar with [focus] in the middle.
 class _CloseUp extends StatelessWidget {
-  const _CloseUp({required this.zoom, required this.child});
+  const _CloseUp({
+    required this.zoom,
+    required this.focus,
+    required this.child,
+  });
 
   final double zoom;
+  final Offset focus;
   final Widget child;
 
-  /// The middle of the head, as a share of the avatar.
-  static const _head = Offset(0.476, 0.33);
+  /// Shares of the avatar.
+  static const head = Offset(0.476, 0.33);
+  static const feet = Offset(0.47, 0.83);
 
   @override
   Widget build(BuildContext context) {
     if (zoom == 1) return child;
-    // The point that stays put while the head moves to the centre.
-    final still = (_head * zoom - const Offset(0.5, 0.5)) / (zoom - 1);
+    // The point that stays put while the focus moves to the centre.
+    final still = (focus * zoom - const Offset(0.5, 0.5)) / (zoom - 1);
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: Transform.scale(

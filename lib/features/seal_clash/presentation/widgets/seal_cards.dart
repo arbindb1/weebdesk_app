@@ -38,7 +38,7 @@ class SealIntro extends StatelessWidget {
             children: [
               Center(
                 child: MascotAvatar(
-                  loadout: loadout.feeling('expr_determined'),
+                  loadout: loadout.feeling('expr_determined', 'pose_battle'),
                   size: 150,
                 ),
               ),
@@ -181,7 +181,9 @@ class SealResult extends StatelessWidget {
       children: [
         Center(
           child: MascotAvatar(
-            loadout: loadout.feeling(newBest ? 'expr_starry' : 'expr_dizzy'),
+            loadout: newBest
+                ? loadout.feeling('expr_starry', 'pose_cheer')
+                : loadout.feeling('expr_dizzy'),
             size: 140,
           ),
         ),

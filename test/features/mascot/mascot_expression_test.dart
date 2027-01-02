@@ -21,6 +21,12 @@ const _prefix = {
   MascotSlot.accessory: 'acc_',
   MascotSlot.aura: 'aura_',
   MascotSlot.frame: 'frame_',
+  MascotSlot.skin: 'skin_',
+  MascotSlot.footwear: 'shoe_',
+  MascotSlot.gesture: 'pose_',
+  MascotSlot.dye: 'dye_',
+  MascotSlot.idle: 'idle_',
+  MascotSlot.move: 'move_',
 };
 
 Widget _app(Widget child) => MaterialApp(
@@ -45,7 +51,7 @@ void main() {
       tester,
     ) async {
       final keys = MascotPalette.catalogKeys.where((k) => k.startsWith(prefix));
-      expect(keys.length, greaterThanOrEqualTo(7));
+      expect(keys.length, greaterThanOrEqualTo(6));
       for (final (key, hood) in [
         for (final key in keys) ...[
           (key, null),

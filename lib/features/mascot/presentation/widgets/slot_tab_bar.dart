@@ -15,6 +15,10 @@ class SlotTabBar extends StatelessWidget {
     MascotSlot.background => Icons.wallpaper_rounded,
     MascotSlot.base => Icons.pets_rounded,
     MascotSlot.outfit => Icons.checkroom_rounded,
+    MascotSlot.skin => Icons.palette_rounded,
+    MascotSlot.footwear => Icons.hiking_rounded,
+    MascotSlot.gesture => Icons.waving_hand_rounded,
+    MascotSlot.dye => Icons.color_lens_rounded,
     MascotSlot.hood => Icons.cruelty_free_rounded,
     MascotSlot.expression => Icons.mood_rounded,
     MascotSlot.eyes => Icons.remove_red_eye_rounded,
@@ -23,6 +27,8 @@ class SlotTabBar extends StatelessWidget {
     MascotSlot.headwear => Icons.school_rounded,
     MascotSlot.accessory => Icons.backpack_rounded,
     MascotSlot.aura => Icons.auto_awesome_rounded,
+    MascotSlot.idle => Icons.animation_rounded,
+    MascotSlot.move => Icons.flash_on_rounded,
     MascotSlot.frame => Icons.filter_frames_rounded,
   };
 

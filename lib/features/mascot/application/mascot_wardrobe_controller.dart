@@ -82,24 +82,59 @@ class MascotWardrobeController extends Notifier<MascotWardrobeState> {
   /// Wears an owned [item] in [slot], or takes the layer off when null.
   /// Returns a message when it did not happen.
   Future<String?> equip(MascotSlot slot, MascotItem? item) async {
-    final before = state.snapshot;
-    if (before == null || state.busy) return null;
-    if (before.loadout[slot] == item?.assetKey) {
+    if (state.snapshot?.loadout[slot] == item?.assetKey) {
       resetPreview();
       return null;
     }
+    return _change({slot: item});
+  }
+
+  /// Puts on a whole [look] at once. Layers the player does not own stay as
+  /// they are. Returns a message when it did not happen.
+  Future<String?> wear(MascotLoadout look) async {
+    final now = state.snapshot;
+    if (now == null) return null;
+    final owned = {
+      for (final item in now.catalog)
+        if (item.isOwned) item.assetKey: item,
+    };
+    final changes = <MascotSlot, MascotItem?>{
+      for (final slot in MascotSlot.values)
+        if (look[slot] != now.loadout[slot] &&
+            (look[slot] == null
+                ? slot.removable
+                : owned.containsKey(look[slot])))
+          slot: owned[look[slot]],
+    };
+    if (changes.isEmpty) {
+      resetPreview();
+      return null;
+    }
+    return _change(changes);
+  }
+
+  Future<String?> _change(Map<MascotSlot, MascotItem?> changes) async {
+    final before = state.snapshot;
+    if (before == null || state.busy) return null;
 
     _revision++;
     // Shown at once; rolled back if the server refuses.
     _emit(
       snapshot: before.copyWith(
-        loadout: before.loadout.withSlot(slot, item?.assetKey),
+        loadout: MascotLoadout({
+          ...before.loadout.layers,
+          for (final MapEntry(:key, :value) in changes.entries)
+            key: value?.assetKey,
+        }),
       ),
       previewItem: () => null,
       busy: true,
     );
     try {
-      final loadout = await _repo.updateLoadout({slot.name: item?.slug});
+      final loadout = await _repo.updateLoadout({
+        for (final MapEntry(:key, :value) in changes.entries)
+          key.name: value?.slug,
+      });
       final saved = state.snapshot!.copyWith(loadout: loadout);
       _emit(snapshot: saved, busy: false);
       await _repo.writeCache(saved);

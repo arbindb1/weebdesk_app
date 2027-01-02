@@ -7,6 +7,7 @@ import 'mascot_anchors.dart';
 import 'mascot_brush.dart';
 import 'mascot_palette.dart';
 import 'mascot_regions.dart';
+import 'skin_art.dart';
 
 part 'hero_cloth_art.dart';
 
@@ -38,24 +39,37 @@ void paintCloth(
   String key,
   MascotPalette p, {
   HoodStyle style = HoodStyle.controllers,
+  ClothPart? part,
+  Color skin = kDrawnSkin,
 }) {
-  final cowl = style.cloth;
-  final garment = Path()..addPath(MascotRegion.bodyCloth, Offset.zero);
+  final hood = style.cloth;
+  final cowl = hood != null && part != null
+      ? Path.combine(PathOperation.union, hood, MascotRegion.hoodCorner)
+      : hood;
+  // Without its arms the garment has no sleeves at all: cutting them out
+  // afterwards would leave a hairline around the gap.
+  final armless = part == ClothPart.armless;
+  final garment = Path()
+    ..addPath(
+      armless ? MascotRegion.torso : MascotRegion.bodyCloth,
+      Offset.zero,
+    );
   if (cowl != null) garment.addPath(cowl, Offset.zero);
   final pale = Color.lerp(p.primary, kMascotPaper, 0.75)!;
   final deep = Color.lerp(p.primary, kMascotInk, 0.35)!;
 
   void dye(Color hood, Color sleeves, Color torso) {
     if (cowl != null) canvas.drawPath(cowl, fillPaint(hood));
-    canvas
-      ..drawPath(MascotRegion.sleeves, fillPaint(sleeves))
-      ..drawPath(MascotRegion.torso, fillPaint(torso));
+    if (!armless) canvas.drawPath(MascotRegion.sleeves, fillPaint(sleeves));
+    canvas.drawPath(MascotRegion.torso, fillPaint(torso));
   }
 
   void onTorso(void Function() draw) =>
       clipped(canvas, MascotRegion.torso, draw);
-  void onSleeves(void Function() draw) =>
-      clipped(canvas, MascotRegion.sleeves, draw);
+  void onSleeves(void Function() draw) {
+    if (!armless) clipped(canvas, MascotRegion.sleeves, draw);
+  }
+
   void everywhere(void Function() draw) => clipped(canvas, garment, draw);
   void hem(Color color) => canvas.drawPath(
     Path()
@@ -67,7 +81,15 @@ void paintCloth(
     fillPaint(color),
   );
 
-  final tailor = _Tailor(canvas, dye, onTorso, onSleeves, everywhere, hem);
+  final tailor = _Tailor(
+    canvas,
+    dye,
+    onTorso,
+    onSleeves,
+    everywhere,
+    hem,
+    skin,
+  );
   if (_heroCloth(tailor, key, p)) return;
   switch (key) {
     case 'outfit_recruit_tunic':

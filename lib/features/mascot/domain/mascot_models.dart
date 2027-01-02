@@ -11,15 +11,21 @@ Map<String, dynamic> _map(Object? v) =>
 enum MascotSlot {
   background,
   base,
+  skin,
   outfit,
+  footwear,
   hood,
+  gesture,
   expression,
   eyes,
   hair,
+  dye,
   face,
   headwear,
   accessory,
   aura,
+  idle,
+  move,
   frame;
 
   /// Every layer but the body can be taken off.
@@ -28,18 +34,28 @@ enum MascotSlot {
   /// Drawn on the mascot itself, not behind or around the whole avatar.
   bool get worn => switch (this) {
     background || base || frame => false,
+    skin ||
     outfit ||
+    footwear ||
     hood ||
+    gesture ||
     expression ||
     eyes ||
     hair ||
+    dye ||
     face ||
     headwear ||
     accessory ||
-    aura => true,
+    aura ||
+    idle ||
+    move => true,
   };
 
   String get label => switch (this) {
+    footwear => 'Shoes',
+    dye => 'Hair Colour',
+    idle => 'Idle',
+    move => 'Moves',
     face => 'Face',
     headwear => 'Headgear',
     accessory => 'Props',
@@ -183,9 +199,14 @@ class MascotLoadout {
 
   String? operator [](MascotSlot slot) => layers[slot];
 
-  /// The same mascot pulling a face, for results and reactions.
-  MascotLoadout feeling(String expressionKey) =>
-      withSlot(MascotSlot.expression, expressionKey);
+  /// The same mascot pulling a face, for results and reactions. Its own
+  /// gesture is kept unless [gestureKey] is given.
+  MascotLoadout feeling(String expressionKey, [String? gestureKey]) {
+    final face = withSlot(MascotSlot.expression, expressionKey);
+    return gestureKey == null
+        ? face
+        : face.withSlot(MascotSlot.gesture, gestureKey);
+  }
 
   MascotLoadout withSlot(MascotSlot slot, String? assetKey) =>
       MascotLoadout({...layers, slot: assetKey});

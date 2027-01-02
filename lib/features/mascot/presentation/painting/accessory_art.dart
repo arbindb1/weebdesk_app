@@ -10,6 +10,22 @@ import 'prop_art.dart';
 
 const Color _wood = Color(0xFF9A6B3F);
 
+/// Whether a prop sits in the raised paw, rather than on the back or by itself.
+bool propNeedsPaw(String? key) =>
+    key != null &&
+    !const {
+      'acc_bento_box',
+      'acc_familiar_orb',
+      'acc_talismans',
+      'acc_katana_hilt',
+      'acc_angel_wings',
+      'acc_demon_wings',
+      'acc_fox_tails',
+      'acc_triple_blades',
+      'acc_giant_cleaver',
+      'acc_bamboo_box',
+    }.contains(key);
+
 void paintAccessory(
   Canvas canvas,
   String key,

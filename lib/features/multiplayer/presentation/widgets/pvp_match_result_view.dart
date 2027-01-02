@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/ui/arcade_button.dart';
 import '../../../mascot/domain/mascot_models.dart';
+import '../../../mascot/presentation/widgets/animated_mascot.dart';
 import '../../../mascot/presentation/widgets/mascot_avatar.dart';
 import '../../domain/multiplayer_models.dart';
 import 'rematch_widgets.dart';
@@ -238,8 +239,39 @@ class _PodiumCard extends StatelessWidget {
   final Color accent;
   final int? lives;
 
-  MascotLoadout _reacting(MascotLoadout own) =>
-      decided ? own.feeling(winner ? 'expr_joy' : 'expr_tears') : own;
+  /// The winner performs a special move, the loser takes it badly.
+  Widget _mascot(MascotLoadout own) {
+    const size = 64.0;
+    if (!decided) return MascotAvatar(loadout: own, size: size);
+    if (!winner) {
+      return MascotAvatar(
+        loadout: own.feeling('expr_tears', 'pose_shy'),
+        size: size,
+      );
+    }
+    final look = own
+        .feeling('expr_joy', 'pose_cheer')
+        .withSlot(MascotSlot.move, own[MascotSlot.move] ?? 'move_hero_jump');
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          MascotAvatar(
+            loadout: look,
+            size: size,
+            parts: const {MascotPart.background, MascotPart.frame},
+          ),
+          AnimatedMascot(
+            loadout: look,
+            size: size,
+            idles: false,
+            playsAtStart: true,
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -266,8 +298,7 @@ class _PodiumCard extends StatelessWidget {
                   )
                 : null,
           ),
-          if (player != null)
-            MascotAvatar(loadout: _reacting(player!.mascotLoadout), size: 64),
+          if (player != null) _mascot(player!.mascotLoadout),
           Text(
             player?.displayName ?? '—',
             maxLines: 1,

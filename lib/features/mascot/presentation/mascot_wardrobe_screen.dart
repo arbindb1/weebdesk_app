@@ -7,11 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/arcade_theme.dart';
 import '../../../core/ui/arcade_error_card.dart';
 import '../../../core/ui/arcade_screen_header.dart';
+import '../../../core/ui/arcade_sheet.dart';
 import '../../progression/application/progression_controller.dart';
 import '../application/mascot_wardrobe_controller.dart';
 import '../domain/mascot_models.dart';
 import 'widgets/mascot_stage.dart';
 import 'widgets/purchase_bar.dart';
+import 'widgets/saved_looks_sheet.dart';
 import 'widgets/slot_tab_bar.dart';
 import 'widgets/wardrobe_item_card.dart';
 
@@ -44,6 +46,22 @@ class _MascotWardrobeScreenState extends ConsumerState<MascotWardrobeScreen> {
         ..refresh();
     });
   }
+
+  /// What the mascot came with, for slots that are never really empty.
+  String? get _emptyName => switch (_slot) {
+    MascotSlot.hood => 'Controller Hood',
+    MascotSlot.skin => 'Original',
+    MascotSlot.footwear => 'Original',
+    MascotSlot.gesture => 'Wave',
+    MascotSlot.dye => 'Own Colour',
+    MascotSlot.idle => 'Breathing',
+    _ => null,
+  };
+
+  void _openLooks() => showArcadeSheet<void>(
+    context,
+    SavedLooksSheet(onWear: (look) async => _toast(await _wardrobe.wear(look))),
+  );
 
   void _toast(String? message) {
     if (message == null || !mounted) return;
@@ -130,6 +148,7 @@ class _MascotWardrobeScreenState extends ConsumerState<MascotWardrobeScreen> {
               coins: coins,
               metadataByKey: metadata,
               onResetPreview: trying == null ? null : _wardrobe.resetPreview,
+              onOpenLooks: _openLooks,
               onToggleHood: hoodOff == null
                   ? null
                   : () => _toggleHood(
@@ -225,11 +244,14 @@ class _MascotWardrobeScreenState extends ConsumerState<MascotWardrobeScreen> {
         return WardrobeItemCard(
           key: Key('wardrobe-item-${item?.slug ?? 'none'}'),
           item: item,
-          // With no hood item the mascot wears the hood it came with.
-          emptyName: _slot == MascotSlot.hood ? 'Controller Hood' : 'None',
-          emptyLook: _slot == MascotSlot.hood
-              ? const MascotLoadout({MascotSlot.base: 'base_classic'})
-              : null,
+          emptyName: _emptyName ?? 'None',
+          emptyLook: _emptyName == null
+              ? null
+              : MascotLoadout({
+                  MascotSlot.base: 'base_classic',
+                  if (_slot == MascotSlot.dye) MascotSlot.hood: 'hood_off',
+                }),
+          emptySlot: _slot,
           status: status(item),
           trying: item != null && item.slug == state.previewItem?.slug,
           onTap: () => item == null || item.isOwned

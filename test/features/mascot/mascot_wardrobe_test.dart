@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -10,6 +12,9 @@ import 'package:weebdesk_app/app/theme/arcade_theme.dart';
 import 'package:weebdesk_app/core/network/dio_client.dart';
 import 'package:weebdesk_app/core/network/token_store.dart';
 import 'package:weebdesk_app/features/leagues/domain/league_models.dart';
+import 'package:weebdesk_app/features/mascot/application/mascot_wardrobe_controller.dart';
+import 'package:weebdesk_app/features/mascot/application/saved_looks.dart';
+import 'package:weebdesk_app/features/mascot/data/mascot_repository.dart';
 import 'package:weebdesk_app/features/mascot/domain/mascot_models.dart';
 import 'package:weebdesk_app/features/mascot/presentation/mascot_wardrobe_screen.dart';
 import 'package:weebdesk_app/features/mascot/presentation/widgets/mascot_avatar.dart';
@@ -260,6 +265,93 @@ void main() {
       await _tap(tester, 'wardrobe-reset-preview');
       expect(_stage(tester).loadout[MascotSlot.base], 'base_classic');
       expect(find.byKey(const Key('wardrobe-buy')), findsNothing);
+    });
+
+    testWidgets('a look is saved, worn again in one go and deleted', (
+      tester,
+    ) async {
+      setScreen(tester, kSmallSize, textScale: 1.3);
+      final api = _MascotApi()
+        ..catalog.addAll([
+          _item('pose_cheer', 'gesture', owned: true),
+          _item('skin_honey', 'skin', owned: true),
+          _item('bg_guild_slate', 'background', owned: true),
+          _item('frame_guild_basic', 'frame', owned: true),
+        ])
+        ..worn['gesture'] = 'pose_cheer'
+        ..worn['skin'] = 'skin_honey';
+      final container = await _pump(tester, api);
+
+      await _tap(tester, 'wardrobe-looks');
+      await _tap(tester, 'save-look');
+      expect(container.read(savedLooksProvider), hasLength(1));
+      expect(container.read(mascotRepositoryProvider).readLooks(), [
+        container.read(mascotWardrobeProvider).equipped,
+      ]);
+      expect(tester.takeException(), isNull);
+      Navigator.of(tester.element(find.byKey(const Key('save-look')))).pop();
+      await tester.pumpAndSettle();
+
+      final wardrobe = container.read(mascotWardrobeProvider.notifier);
+      // Not awaited: saving to disk never ends on the test clock.
+      unawaited(
+        wardrobe.wear(
+          const MascotLoadout({
+            MascotSlot.base: 'base_classic',
+            MascotSlot.outfit: 'outfit_recruit_tunic',
+          }),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(_stage(tester).loadout[MascotSlot.gesture], isNull);
+
+      await _tap(tester, 'wardrobe-looks');
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('saved-look-0')),
+          matching: find.byType(MascotAvatar),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(api.writes, hasLength(2));
+      expect(_stage(tester).loadout[MascotSlot.gesture], 'pose_cheer');
+      expect(_stage(tester).loadout[MascotSlot.skin], 'skin_honey');
+
+      await _tap(tester, 'wardrobe-looks');
+      await _tap(tester, 'delete-look-1');
+      expect(container.read(savedLooksProvider), isEmpty);
+    });
+
+    testWidgets('a look never puts on what is not owned', (tester) async {
+      setScreen(tester, kDesignSize);
+      final api = _MascotApi();
+      final container = await _pump(tester, api);
+      await container
+          .read(mascotWardrobeProvider.notifier)
+          .wear(
+            MascotLoadout.starter
+                .withSlot(MascotSlot.base, 'base_ember_spirit')
+                .withSlot(MascotSlot.outfit, 'outfit_vanguard_coat'),
+          );
+      expect(api.writes, isEmpty);
+
+      final snapshot = container.read(mascotWardrobeProvider).snapshot!;
+      final owned = {
+        for (final item in snapshot.catalog)
+          if (item.isOwned) item.assetKey,
+      };
+      for (var seed = 0; seed < 30; seed++) {
+        final look = shuffledLook(snapshot, math.Random(seed));
+        expect(look[MascotSlot.base], 'base_classic');
+        for (final slot in MascotSlot.values) {
+          expect(
+            look[slot] == null ||
+                owned.contains(look[slot]) ||
+                look[slot] == snapshot.loadout[slot],
+            isTrue,
+          );
+        }
+      }
     });
 
     testWidgets('a level-gated item cannot be bought', (tester) async {

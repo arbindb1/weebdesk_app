@@ -7,6 +7,7 @@ import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/ui/arcade_icon_tile.dart';
 import '../../domain/mascot_models.dart';
 import '../painting/hood_art.dart';
+import 'animated_mascot.dart';
 import 'mascot_avatar.dart';
 import 'mascot_reactions.dart';
 import 'rarity_style.dart';
@@ -22,6 +23,7 @@ class MascotStage extends StatefulWidget {
     this.metadataByKey,
     this.onResetPreview,
     this.onToggleHood,
+    this.onOpenLooks,
   });
 
   final MascotLoadout loadout;
@@ -35,40 +37,19 @@ class MascotStage extends StatefulWidget {
   /// Puts the hood up or down. Null when the catalog has no such item yet.
   final VoidCallback? onToggleHood;
 
+  /// Opens the saved looks. Null hides the button.
+  final VoidCallback? onOpenLooks;
+
   @override
   State<MascotStage> createState() => _MascotStageState();
 }
 
-class _MascotStageState extends State<MascotStage>
-    with SingleTickerProviderStateMixin, MascotReactions {
-  late final AnimationController _breath = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2800),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _breath
-        ..stop()
-        ..value = 0;
-    } else if (!_breath.isAnimating) {
-      _breath.repeat();
-    }
-  }
-
+class _MascotStageState extends State<MascotStage> with MascotReactions {
   /// A new item is shown with the face that was chosen, not a passing one.
   @override
   void didUpdateWidget(MascotStage old) {
     super.didUpdateWidget(old);
     if (old.loadout != widget.loadout) clearReaction();
-  }
-
-  @override
-  void dispose() {
-    _breath.dispose();
-    super.dispose();
   }
 
   @override
@@ -97,43 +78,47 @@ class _MascotStageState extends State<MascotStage>
                 ),
               ),
             ),
-            AnimatedBuilder(
-              animation: _breath,
-              builder: (context, child) {
-                final wave = math.sin(2 * math.pi * _breath.value);
-                return Transform.translate(
-                  offset: Offset(0, -4 * wave),
-                  child: Transform.scale(scale: 1 + 0.012 * wave, child: child),
-                );
-              },
-              child: Semantics(
-                button: true,
-                label: 'Your mascot. Tap for a reaction',
-                excludeSemantics: true,
+            Semantics(
+              button: true,
+              label: 'Your mascot. Tap for a reaction',
+              excludeSemantics: true,
+              onTap: react,
+              child: GestureDetector(
+                key: const Key('wardrobe-stage-tap'),
+                behavior: HitTestBehavior.opaque,
                 onTap: react,
-                child: GestureDetector(
-                  key: const Key('wardrobe-stage-tap'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: react,
-                  child: _ParallaxMascot(
-                    loadout: reacting(widget.loadout),
-                    size: size,
-                    metadataByKey: widget.metadataByKey,
-                  ),
+                child: _ParallaxMascot(
+                  loadout: reacting(widget.loadout),
+                  size: size,
+                  plays: plays,
+                  metadataByKey: widget.metadataByKey,
                 ),
               ),
             ),
-            if (widget.onToggleHood != null)
-              Positioned(
-                top: 0,
-                left: t.gutter,
-                child: _HoodToggle(
-                  down:
-                      HoodStyle.of(widget.loadout[MascotSlot.hood]) ==
-                      HoodStyle.off,
-                  onTap: widget.onToggleHood!,
-                ),
+            Positioned(
+              top: 0,
+              left: t.gutter,
+              child: Column(
+                spacing: 8,
+                children: [
+                  if (widget.onToggleHood != null)
+                    _HoodToggle(
+                      down:
+                          HoodStyle.of(widget.loadout[MascotSlot.hood]) ==
+                          HoodStyle.off,
+                      onTap: widget.onToggleHood!,
+                    ),
+                  if (widget.onOpenLooks != null)
+                    ArcadeIconTile(
+                      key: const Key('wardrobe-looks'),
+                      icon: Icons.style_rounded,
+                      label: 'Saved looks and shuffle',
+                      accent: t.surface,
+                      onTap: widget.onOpenLooks,
+                    ),
+                ],
               ),
+            ),
             Positioned(
               top: 0,
               right: t.gutter,
@@ -219,15 +204,16 @@ class _ParallaxMascot extends StatelessWidget {
   const _ParallaxMascot({
     required this.loadout,
     required this.size,
+    required this.plays,
     required this.metadataByKey,
   });
 
   final MascotLoadout loadout;
   final double size;
+  final int plays;
   final Map<String, Map<String, dynamic>>? metadataByKey;
 
-  Widget _part(MascotPart part, [Key? key]) => MascotAvatar(
-    key: key,
+  Widget _part(MascotPart part) => MascotAvatar(
     loadout: loadout,
     size: size,
     metadataByKey: metadataByKey,
@@ -253,7 +239,13 @@ class _ParallaxMascot extends StatelessWidget {
             ),
             TiltParallax(
               depth: 7,
-              child: _part(MascotPart.body, const Key('wardrobe-stage-avatar')),
+              child: AnimatedMascot(
+                avatarKey: const Key('wardrobe-stage-avatar'),
+                loadout: loadout,
+                size: size,
+                plays: plays,
+                metadataByKey: metadataByKey,
+              ),
             ),
             TiltParallax(depth: 12, child: _part(MascotPart.frame)),
           ],

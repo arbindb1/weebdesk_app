@@ -3,15 +3,19 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 
 import '../../domain/mascot_models.dart';
+import '../painting/accessory_art.dart';
 import '../painting/cloth_art.dart';
 import '../painting/expression_art.dart';
 import '../painting/frame_art.dart';
+import '../painting/gesture_art.dart';
 import '../painting/headwear_art.dart';
 import '../painting/hood_art.dart';
 import '../painting/mascot_anchors.dart';
 import '../painting/mascot_layer_painter.dart';
 import '../painting/mascot_palette.dart';
 import '../painting/mascot_regions.dart';
+import '../painting/skin_art.dart';
+import 'mascot_arm.dart';
 
 /// The real WeebDesk mascot, cut out of `assets/mascot/mascot.jpg` onto a
 /// transparent square canvas.
@@ -34,6 +38,12 @@ const String kMascotPlainShadeAsset =
 /// between.
 const String kMascotBareBodyAsset = 'assets/mascot/mascot_body_bare.png';
 const String kMascotBareHeadAsset = 'assets/mascot/mascot_head_bare.png';
+
+/// The same three bodies with both arms taken off, for gestures.
+const String kMascotArmlessAsset = 'assets/mascot/mascot_armless.png';
+const String kMascotArmlessPlainAsset =
+    'assets/mascot/mascot_armless_plain.png';
+const String kMascotArmlessBareAsset = 'assets/mascot/mascot_armless_bare.png';
 
 /// `asset_key` to a bundled PNG that replaces the vector art for that layer.
 /// PNGs are square, full-canvas and transparent. Empty until art exists.
@@ -123,6 +133,7 @@ class MascotAvatar extends StatelessWidget {
     bool behind = false,
     bool cloth = false,
     MascotPalette? palette,
+    ClothPart? part,
   }) => CustomPaint(
     key: ValueKey(
       'mascot-${behind ? 'behind-' : ''}${cloth ? 'cloth-' : ''}'
@@ -137,8 +148,15 @@ class MascotAvatar extends StatelessWidget {
       cloth: cloth,
       hood: HoodStyle.of(loadout[MascotSlot.hood]),
       underHat: hatFlattensHair(loadout[MascotSlot.headwear]),
+      part: part,
+      skin: _skin ?? kDrawnSkin,
     ),
   );
+
+  Color? get _skin => switch (loadout[MascotSlot.skin]) {
+    null => null,
+    final key => _palette(key).primary,
+  };
 
   Widget _face({bool browsOnly = false}) {
     final eyes = loadout[MascotSlot.eyes];
@@ -181,13 +199,31 @@ class MascotAvatar extends StatelessWidget {
         loadout[MascotSlot.hair] ?? (bare ? MascotPalette.kOwnHair : null);
     String? worn(MascotSlot slot) =>
         slot == MascotSlot.hair ? hair : loadout[slot];
+    final dye = loadout[MascotSlot.dye];
+    final skin = _skin;
+    final shoes = loadout[MascotSlot.footwear];
+    final prop = loadout[MascotSlot.accessory];
+    var pose = MascotPose.of(loadout[MascotSlot.gesture]);
+    if (pose != null && pose.holdsProp && propNeedsPaw(prop)) {
+      pose = pose.gripping;
+    }
     // The artwork's own face is kept until something changes it.
     final newFace =
         loadout[MascotSlot.expression] != null ||
-        loadout[MascotSlot.eyes] != null;
+        loadout[MascotSlot.eyes] != null ||
+        skin != null;
 
     Widget layer(MascotSlot slot, String key, {bool behind = false}) {
-      if (slot != MascotSlot.hood) return _vector(slot, key, behind: behind);
+      if (slot != MascotSlot.hood) {
+        return _vector(
+          slot,
+          key,
+          behind: behind,
+          palette: slot == MascotSlot.hair && dye != null
+              ? _palette(dye)
+              : null,
+        );
+      }
       // No lowered hood on clothes that never had one.
       if (bare && hasCloth) return const SizedBox.shrink();
       return _vector(
@@ -214,6 +250,49 @@ class MascotAvatar extends StatelessWidget {
     );
     final blank = [if (newFace) kMascotBlankFaceAsset];
 
+    List<Widget> cloth([ClothPart? part]) {
+      if (!hasCloth) return const [];
+      final shade = _art(switch (hood) {
+        HoodStyle.plain => kMascotPlainShadeAsset,
+        _ => kMascotClothShadeAsset,
+      });
+      final cut = switch (part) {
+        null => bare ? MascotRegion.bodyCloth : null,
+        ClothPart.armless =>
+          bare ? MascotRegion.torso : MascotRegion.armlessShade(hood.cloth!),
+        _ => part.path,
+      };
+      return [
+        _vector(MascotSlot.outfit, outfit, cloth: true, part: part),
+        cut == null ? shade : ClipPath(clipper: _ArtClipper(cut), child: shade),
+      ];
+    }
+
+    List<Widget> arms({required bool front}) => [
+      if (pose != null)
+        for (final (arm, left) in [(pose.left, true), (pose.right, false)])
+          if (arm.front == front)
+            MascotArm(
+              key: ValueKey('mascot-arm-${left ? 'left' : 'right'}'),
+              arm: arm,
+              left: left,
+              size: room,
+              skin: skin,
+              art: (asset) => body([asset], glow: const []),
+              cloth: cloth(
+                arm.art == ArmArt.low
+                    ? ClothPart.sleeveLow
+                    : ClothPart.sleeveHigh,
+              ),
+            ),
+    ];
+
+    Widget tone(List<SkinArea> areas) => skin == null
+        ? const SizedBox.shrink()
+        : CustomPaint(painter: MascotSkinPainter(skin, areas));
+    final paw = [if (pose == null) SkinArea.paw];
+
+    final posed = pose != null;
     return Padding(
       // The feet stay where they are.
       padding: EdgeInsets.fromLTRB(
@@ -228,28 +307,41 @@ class MascotAvatar extends StatelessWidget {
         children: [
           for (final slot in backToFront)
             if (worn(slot) case final key?) layer(slot, key, behind: true),
+          if (pose != null)
+            CustomPaint(painter: MascotPosePainter(pose, halo: true)),
           switch (hood) {
-            HoodStyle.controllers => body([kMascotCutoutAsset, ...blank]),
-            HoodStyle.plain => body([kMascotPlainHoodAsset, ...blank]),
+            HoodStyle.controllers => body([
+              posed ? kMascotArmlessAsset : kMascotCutoutAsset,
+              ...blank,
+            ]),
+            HoodStyle.plain => body([
+              posed ? kMascotArmlessPlainAsset : kMascotPlainHoodAsset,
+              ...blank,
+            ]),
             HoodStyle.off => body(
-              const [kMascotBareBodyAsset],
-              glow: const [kMascotBareBodyAsset, kMascotBareHeadAsset],
+              [posed ? kMascotArmlessBareAsset : kMascotBareBodyAsset],
+              glow: [
+                posed ? kMascotArmlessBareAsset : kMascotBareBodyAsset,
+                kMascotBareHeadAsset,
+              ],
             ),
           },
-          if (hasCloth) ...[
-            _vector(MascotSlot.outfit, outfit, cloth: true),
-            switch (hood) {
-              HoodStyle.controllers => _art(kMascotClothShadeAsset),
-              HoodStyle.plain => _art(kMascotPlainShadeAsset),
-              HoodStyle.off => ClipPath(
-                clipper: const _BodyClothClipper(),
-                child: _art(kMascotClothShadeAsset),
-              ),
-            },
+          tone([bare ? SkinArea.body : SkinArea.hooded, ...paw]),
+          if (shoes != null) _vector(MascotSlot.footwear, shoes),
+          ...cloth(posed ? ClothPart.armless : null),
+          ...arms(front: false),
+          if (bare) ...[
+            body([kMascotBareHeadAsset, ...blank], glow: const []),
+            tone(const [SkinArea.head]),
           ],
-          if (bare) body([kMascotBareHeadAsset, ...blank], glow: const []),
           if (newFace) _face(),
           for (final slot in front) ...[
+            // Arms over the face go on before anything held.
+            if (slot == MascotSlot.accessory) ...[
+              ...arms(front: true),
+              if (pose != null && pose.heart)
+                CustomPaint(painter: MascotPosePainter(pose)),
+            ],
             if (worn(slot) case final key?) layer(slot, key),
             if (slot == MascotSlot.hair && (newFace || hair != null))
               _face(browsOnly: true),
@@ -269,17 +361,19 @@ Widget _art(String name) => Image.asset(
   errorBuilder: (_, _, _) => const SizedBox.shrink(),
 );
 
-/// Keeps the cloth shading off a head that has no hood.
-class _BodyClothClipper extends CustomClipper<Path> {
-  const _BodyClothClipper();
+/// Cuts a layer to a part of the artwork.
+class _ArtClipper extends CustomClipper<Path> {
+  const _ArtClipper(this.part);
+
+  final Path part;
 
   @override
-  Path getClip(Size size) => MascotRegion.bodyCloth.transform(
+  Path getClip(Size size) => part.transform(
     Matrix4.diagonal3Values(size.width / 100, size.height / 100, 1).storage,
   );
 
   @override
-  bool shouldReclip(_BodyClothClipper old) => false;
+  bool shouldReclip(_ArtClipper old) => old.part != part;
 }
 
 /// The unmodified artwork for `base_classic`; other `base_*` keys add a soft

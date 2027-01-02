@@ -1,6 +1,5 @@
 part of 'cloth_art.dart';
 
-const Color _skin = Color(0xFFFFE1CC);
 const Color _bodysuit = Color(0xFF1E3A8A);
 
 typedef _Draw = void Function(void Function() draw);
@@ -14,6 +13,7 @@ class _Tailor {
     this.onSleeves,
     this.everywhere,
     this.hem,
+    this.skin,
   );
 
   final Canvas canvas;
@@ -22,6 +22,7 @@ class _Tailor {
   final _Draw onSleeves;
   final _Draw everywhere;
   final void Function(Color color) hem;
+  final Color skin;
 }
 
 /// Outfits in the spirit of well-known heroes. False for a key drawn elsewhere.
@@ -37,7 +38,7 @@ bool _heroCloth(_Tailor t, String key, MascotPalette p) {
   switch (key) {
     case 'outfit_straw_captain':
       // An open vest over a bare chest, arms free.
-      t.dye(p.primary, _skin, _skin);
+      t.dye(p.primary, t.skin, t.skin);
       t.onTorso(() {
         final scar = strokePaint(const Color(0xFFD98873), 1.4);
         canvas

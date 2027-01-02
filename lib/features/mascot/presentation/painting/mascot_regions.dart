@@ -2,6 +2,20 @@ import 'package:flutter/painting.dart';
 
 import 'mascot_outlines.dart';
 
+/// A piece of the garment that moves on its own when the arms are posed.
+enum ClothPart {
+  armless,
+  sleeveLow,
+  sleeveHigh;
+
+  /// The sleeve to cut out. Null for the rest, which is drawn without any.
+  Path? get path => switch (this) {
+    armless => null,
+    sleeveLow => MascotRegion.sleeveLow,
+    sleeveHigh => MascotRegion.sleeveHigh,
+  };
+}
+
 /// Real parts of the mascot artwork as paths on the 100 x 100 art canvas.
 /// Clothes, hair and held items are clipped to these, so they follow the
 /// drawing instead of floating over it.
@@ -18,6 +32,38 @@ abstract final class MascotRegion {
   static final Path bodyCloth = Path()
     ..addPath(torso, Offset.zero)
     ..addPath(sleeves, Offset.zero);
+
+  static final Path sleeveLow = _path(kSleeveLeftOutline);
+  static final Path sleeveHigh = _path(kSleeveRightOutline);
+
+  /// A corner of the hood that the raised sleeve hides in the artwork.
+  static final Path hoodCorner = _path(kHoodCornerOutline);
+
+  static final Path paw = _path(kPawOutline);
+  static final Path bareHead = _path(kBareHeadOutline);
+  static final Path _legs = _path(kLegsOutline);
+  static final Path hoodedSkin = Path()
+    ..addPath(face, Offset.zero)
+    ..addPath(_legs, Offset.zero);
+  static final Path bodySkin = Path.combine(
+    PathOperation.difference,
+    Path()
+      ..addRect(const Rect.fromLTRB(42.6, 46, 52.7, 58.9))
+      ..addPath(_legs, Offset.zero),
+    torso,
+  );
+
+  /// Where the shading of a hooded garment goes without its sleeves. The
+  /// redrawn corner has none.
+  static Path armlessShade(Path hood) => Path.combine(
+    PathOperation.difference,
+    Path.combine(
+      PathOperation.union,
+      torso,
+      Path.combine(PathOperation.union, hood, face),
+    ),
+    hoodCorner,
+  );
 
   /// The bare head of `mascot_head_bare.png`, and the same with its hair.
   static final Path head = _egg(20.1);
@@ -38,7 +84,7 @@ abstract final class MascotRegion {
   static final Path outsidePads = _outside(_pads);
 
   /// Everywhere but the waving paw: what it holds goes behind the fingers.
-  static final Path outsidePaw = _outside(_path(kPawOutline));
+  static final Path outsidePaw = _outside(paw);
 
   static Path _outside(Path hole) => Path()
     ..fillType = PathFillType.evenOdd
