@@ -13,7 +13,7 @@ void main() {
   setUp(initTestHive);
   tearDown(tearDownTestHive);
 
-  testWidgets('the Pass & Play card opens Weeb Feud setup', (tester) async {
+  testWidgets('Weeb Feud and Community are gone from the app', (tester) async {
     setScreen(tester, kDesignSize);
     await tester.pumpWidget(
       ProviderScope(
@@ -25,20 +25,25 @@ void main() {
       ),
     );
     await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Community'), findsNothing);
 
     await tester.tap(find.text('PASS & PLAY'));
     await tester.pump(const Duration(seconds: 1));
-    final card = find.byKey(const Key('mode-weebFeud'));
-    await tester.scrollUntilVisible(
-      card,
-      120,
-      scrollable: find.byType(Scrollable).first,
+    expect(
+      find.byKey(const Key('mode-weebFeud'), skipOffstage: false),
+      findsNothing,
     );
-    await tester.tap(card);
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
 
-    expect(find.byKey(const Key('feud-start')), findsOneWidget);
+    // Old links land on the hub.
+    for (final link in ['/arcade/weeb-feud', '/community', '/community/post/1']) {
+      appRouter.go(link);
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        appRouter.routerDelegate.currentConfiguration.uri.path,
+        '/arcade',
+        reason: link,
+      );
+    }
     expect(tester.takeException(), isNull);
   });
 }

@@ -60,7 +60,7 @@ class PosterSnipeOption {
   factory PosterSnipeOption.fromJson(Map<String, dynamic> j) =>
       PosterSnipeOption(
         id: j['id'] ?? j['option_id'],
-        title: _str(j['title']) ?? '—',
+        title: _str(j['title_english']) ?? _str(j['title']) ?? '—',
       );
 
   /// Opaque: the backend may use ints or strings.

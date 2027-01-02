@@ -209,7 +209,15 @@ void main() {
     expect(export.shared.single, 'blind_top5_20261129.png');
 
     await tapKey(tester, 'blind-rank-replay');
-    expect(api.requests, hasLength(2));
+    // A finished round is reported for XP and the streak.
+    expect(
+      api.requests.map((r) => r.path),
+      contains('/api/v1/progression/record-match'),
+    );
+    expect(
+      api.requests.where((r) => r.path.contains('/arcade/')),
+      hasLength(2),
+    );
     expect(
       container.read(blindRankControllerProvider).phase,
       BlindRankPhase.playing,

@@ -10,10 +10,11 @@ import '../../../core/audio/arcade_sfx_service.dart';
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
 import '../../arcade/domain/arcade_mode.dart';
 import '../../../core/storage/seen_questions_store.dart';
+import '../../progression/application/progression_controller.dart';
 import '../data/blitz_repository.dart';
 import 'blitz_state.dart';
 
-/// Owns the run, the 10s timer, and the OP clip player. Everything is torn
+/// Owns the run, the question timer, and the OP clip player. Everything is torn
 /// down in `ref.onDispose` when the screen leaves.
 class BlitzController extends AutoDisposeNotifier<BlitzState> {
   static const Duration revealTime = Duration(milliseconds: 650);
@@ -28,6 +29,9 @@ class BlitzController extends AutoDisposeNotifier<BlitzState> {
   bool _disposed = false;
   bool _backgrounded = false;
   int _loadToken = 0;
+
+  /// False while the run has only timed out: an untouched screen is not a play.
+  bool _answered = false;
 
   @override
   BlitzState build() {
@@ -71,6 +75,7 @@ class BlitzController extends AutoDisposeNotifier<BlitzState> {
 
   void answer(int choice) {
     if (state.phase != BlitzPhase.playing || _disposed) return;
+    _answered = true;
     _resolve(choice);
   }
 
@@ -79,6 +84,7 @@ class BlitzController extends AutoDisposeNotifier<BlitzState> {
   Future<void> _load() async {
     if (_disposed) return;
     final token = ++_loadToken;
+    _answered = false;
     _cancelTimers();
     unawaited(_player.stop());
     state = const BlitzState();
@@ -107,7 +113,8 @@ class BlitzController extends AutoDisposeNotifier<BlitzState> {
     }
     state = state.copyWith(
       phase: BlitzPhase.playing,
-      remaining: BlitzState.totalTime,
+      remaining: BlitzState.limitFor(state.streak),
+      limit: BlitzState.limitFor(state.streak),
       clearSelected: true,
     );
     _startTicker();
@@ -188,10 +195,21 @@ class BlitzController extends AutoDisposeNotifier<BlitzState> {
       bestStreak: max(streak, state.bestStreak),
       isNewBest: streak > state.bestStreak,
     );
+    if (!_answered) return;
     unawaited(
       ref
           .read(arcadeStateControllerProvider.notifier)
           .recordBonusRun(modeId, score: streak),
+    );
+    unawaited(
+      ref
+          .read(progressionControllerProvider.notifier)
+          .recordMatch(
+            source: 'anime_blitz',
+            won: end == BlitzEnd.cleared,
+            score: min(streak * 100, 10000),
+            roundsPlayed: (state.index + 1).clamp(1, 100),
+          ),
     );
   }
 

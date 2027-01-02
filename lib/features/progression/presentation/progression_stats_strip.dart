@@ -16,7 +16,7 @@ class ProgressionStatsStrip extends ConsumerWidget {
     final cells = <(String, String)>[
       ('LEVEL', '${p.level}'),
       ('RANK', p.rankTier),
-      ('XP', '${p.xp} / ${p.nextLevelXp}'),
+      ('XP', '${p.currentLevelXp} / ${p.nextLevelXp}'),
       ('COINS', '${p.coins}'),
       ('STREAK', '${p.currentStreak}'),
       ('PLAYED / WON', '${p.gamesPlayed} / ${p.gamesWon}'),

@@ -51,7 +51,10 @@ class PassportRepository {
     final stamped = <ArcadeMode>{
       if (poster.plays > 0) ArcadeMode.posterSnipe,
       if (store.auctionWins + store.allInCount > 0) ArcadeMode.squadBuilder,
-      if (store.unhingedCount + store.basedCount > 0) ArcadeMode.keepBenchCut,
+      // The counters skip "spicy" verdicts, so finished rounds count too.
+      if (arcade.bonus('keepBenchCut').plays > 0 ||
+          store.unhingedCount + store.basedCount > 0)
+        ArcadeMode.keepBenchCut,
       if (wyr.plays > 0) ArcadeMode.wouldYouRather,
       if (blitz.plays > 0) ArcadeMode.animeBlitz,
       if (blind.plays > 0 || store.blindRankPlays > 0) ArcadeMode.blindRank,

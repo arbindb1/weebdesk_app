@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../mascot/domain/mascot_models.dart';
 import '../../matches/domain/match_models.dart';
+import 'daily_quests.dart';
 
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0;
 
@@ -32,10 +33,13 @@ class PlayerProgression {
     this.eloBracket,
     this.currentStreak = 0,
     this.longestStreak = 0,
+    this.streakFreezes = 0,
+    this.dailyQuests,
     this.gamesPlayed = 0,
     this.gamesWon = 0,
     this.recentTransactions = const [],
     this.serverLoadout,
+    this.licenseTier,
   });
 
   factory PlayerProgression.fromJson(Object? body) {
@@ -60,6 +64,12 @@ class PlayerProgression {
           : null,
       currentStreak: _int(j['current_streak']),
       longestStreak: _int(j['longest_streak']),
+      streakFreezes: _int(j['streak_freezes']),
+      dailyQuests: j['daily_quests'] is Map
+          ? DailyQuests.fromJson(
+              Map<String, dynamic>.from(j['daily_quests'] as Map),
+            )
+          : null,
       gamesPlayed: _int(j['games_played']),
       gamesWon: _int(j['games_won']),
       recentTransactions: tx is List
@@ -68,6 +78,9 @@ class PlayerProgression {
                 if (e is Map) Map<String, dynamic>.from(e),
             ]
           : const [],
+      licenseTier: j['license_tier'] is String
+          ? j['license_tier'] as String
+          : null,
       serverLoadout: j['mascot_loadout'] is Map
           ? MascotLoadout.fromJson(
               Map<String, dynamic>.from(j['mascot_loadout'] as Map),
@@ -76,13 +89,14 @@ class PlayerProgression {
     );
   }
 
+  /// Lifetime total. Never show it against [nextLevelXp].
   final int xp;
   final int level;
 
-  /// XP at which the current level began.
+  /// XP earned inside the current level.
   final int currentLevelXp;
 
-  /// XP needed to reach the next level.
+  /// Size of the current level: its XP from start to finish.
   final int nextLevelXp;
   final double progressPercent;
   final int coins;
@@ -98,6 +112,12 @@ class PlayerProgression {
   final EloBracket? eloBracket;
   final int currentStreak;
   final int longestStreak;
+
+  /// Missed days the streak survives. One is earned every 7 streak days.
+  final int streakFreezes;
+
+  /// Null until the server sends them; only `/progression/me` does.
+  final DailyQuests? dailyQuests;
   final int gamesPlayed;
   final int gamesWon;
   final List<Map<String, dynamic>> recentTransactions;
@@ -105,6 +125,10 @@ class PlayerProgression {
   /// The `mascot_loadout` as sent; null when the response had none
   /// (`record-match` does not send it).
   final MascotLoadout? serverLoadout;
+
+  /// The equipped Guild License finish (e.g. `C-Rank`). Null until the server
+  /// sends it; only `/progression/me` does.
+  final String? licenseTier;
 
   MascotLoadout get mascotLoadout => serverLoadout ?? MascotLoadout.starter;
 
@@ -114,9 +138,8 @@ class PlayerProgression {
       final p = progressPercent > 1 ? progressPercent / 100 : progressPercent;
       return p.clamp(0.0, 1.0);
     }
-    final span = nextLevelXp - currentLevelXp;
-    if (span <= 0) return 0;
-    return ((xp - currentLevelXp) / span).clamp(0.0, 1.0);
+    if (nextLevelXp <= 0) return 0;
+    return (currentLevelXp / nextLevelXp).clamp(0.0, 1.0);
   }
 
   Map<String, dynamic> toJson() => {
@@ -134,10 +157,13 @@ class PlayerProgression {
     'elo_bracket': ?eloBracket?.toJson(),
     'current_streak': currentStreak,
     'longest_streak': longestStreak,
+    'streak_freezes': streakFreezes,
+    'daily_quests': ?dailyQuests?.toJson(),
     'games_played': gamesPlayed,
     'games_won': gamesWon,
     'recent_transactions': recentTransactions,
     'mascot_loadout': ?serverLoadout?.toJson(),
+    'license_tier': ?licenseTier,
   };
 }
 
@@ -151,6 +177,7 @@ class MatchAward {
     this.leveledUp = false,
     this.previousLevel = 1,
     this.newLevel = 1,
+    this.reduced = false,
     this.rankedUp = false,
     this.newRank = '',
   });
@@ -165,6 +192,7 @@ class MatchAward {
       leveledUp: _bool(j['leveled_up']),
       previousLevel: _int(j['previous_level']),
       newLevel: _int(j['new_level']),
+      reduced: _bool(j['reduced']),
       rankedUp: _bool(j['ranked_up']),
       newRank: '${j['new_rank'] ?? ''}',
     );
@@ -176,6 +204,9 @@ class MatchAward {
   final bool leveledUp;
   final int previousLevel;
   final int newLevel;
+
+  /// Past the day's full-reward plays of this game, so it paid a quarter.
+  final bool reduced;
   final bool rankedUp;
   final String newRank;
 }

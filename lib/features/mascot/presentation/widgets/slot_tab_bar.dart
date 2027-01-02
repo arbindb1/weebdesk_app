@@ -4,7 +4,7 @@ import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/ui/arcade_pressable.dart';
 import '../../domain/mascot_models.dart';
 
-/// Icon-only selector for the six layers.
+/// Scrolling category selector, one labelled tab per layer.
 class SlotTabBar extends StatelessWidget {
   const SlotTabBar({super.key, required this.active, required this.onSelected});
 
@@ -15,8 +15,10 @@ class SlotTabBar extends StatelessWidget {
     MascotSlot.background => Icons.wallpaper_rounded,
     MascotSlot.base => Icons.pets_rounded,
     MascotSlot.outfit => Icons.checkroom_rounded,
+    MascotSlot.face => Icons.visibility_rounded,
     MascotSlot.headwear => Icons.school_rounded,
-    MascotSlot.accessory => Icons.auto_awesome_rounded,
+    MascotSlot.accessory => Icons.backpack_rounded,
+    MascotSlot.aura => Icons.auto_awesome_rounded,
     MascotSlot.frame => Icons.filter_frames_rounded,
   };
 
@@ -24,40 +26,37 @@ class SlotTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.arcade;
 
-    return Padding(
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
       padding: EdgeInsets.symmetric(horizontal: t.gutter, vertical: 8),
       child: Row(
         children: [
           for (final slot in MascotSlot.values)
-            Expanded(
-              child: ArcadePressable(
-                key: Key('slot-tab-${slot.name}'),
-                semanticLabel:
-                    '${slot.label}${slot == active ? ', selected' : ''}',
-                onTap: () => onSelected(slot),
+            ArcadePressable(
+              key: Key('slot-tab-${slot.name}'),
+              semanticLabel:
+                  '${slot.label}${slot == active ? ', selected' : ''}',
+              onTap: () => onSelected(slot),
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 64, minHeight: 48),
+                margin: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: slot == active ? t.chronoDrop : t.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: slot == active ? t.ink : t.divider,
+                    width: t.borderWidth,
+                  ),
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: slot == active ? t.chronoDrop : t.surface,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: slot == active ? t.ink : t.divider,
-                          width: t.borderWidth,
-                        ),
-                      ),
-                      child: Icon(_icon(slot), size: 22, color: t.ink),
-                    ),
-                    const SizedBox(height: 3),
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: slot == active ? t.ink : null,
-                        shape: BoxShape.circle,
+                    Icon(_icon(slot), size: 20, color: t.ink),
+                    Text(
+                      slot.label,
+                      style: context.arcadeText.labelSmall!.copyWith(
+                        color: t.ink,
                       ),
                     ),
                   ],

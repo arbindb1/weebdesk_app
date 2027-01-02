@@ -40,6 +40,7 @@ class CharadesGameState {
     this.players = 4,
     this.length = CharadesRoundLength.sixty,
     this.tiltEnabled = true,
+    this.swipeEnabled = true,
     this.phase = CharadesPhase.setup,
     this.loading = false,
     this.offline = false,
@@ -52,6 +53,9 @@ class CharadesGameState {
   final int players;
   final CharadesRoundLength length;
   final bool tiltEnabled;
+
+  /// Swipe right for correct, left to pass. Taps work either way.
+  final bool swipeEnabled;
   final CharadesPhase phase;
   final bool loading;
   final bool offline;
@@ -76,6 +80,7 @@ class CharadesGameState {
     int? players,
     CharadesRoundLength? length,
     bool? tiltEnabled,
+    bool? swipeEnabled,
     CharadesPhase? phase,
     bool? loading,
     bool? offline,
@@ -88,6 +93,7 @@ class CharadesGameState {
     players: players ?? this.players,
     length: length ?? this.length,
     tiltEnabled: tiltEnabled ?? this.tiltEnabled,
+    swipeEnabled: swipeEnabled ?? this.swipeEnabled,
     phase: phase ?? this.phase,
     loading: loading ?? this.loading,
     offline: offline ?? this.offline,
@@ -124,6 +130,9 @@ class CharadesGameController extends AutoDisposeNotifier<CharadesGameState> {
 
   void setTilt(bool enabled) =>
       _configure(state.copyWith(tiltEnabled: enabled));
+
+  void setSwipe(bool enabled) =>
+      _configure(state.copyWith(swipeEnabled: enabled));
 
   void _configure(CharadesGameState next) {
     if (state.phase != CharadesPhase.setup || state.loading) return;

@@ -6,7 +6,10 @@ import '../../../app/theme/arcade_theme.dart';
 import '../../../core/audio/arcade_sfx_service.dart';
 import '../../../core/storage/arcade_state/arcade_state.dart';
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
+import '../../../core/storage/arcade_state/date_key.dart';
 import '../../../core/ui/arcade_footer_mark.dart';
+import '../../../core/ui/arcade_section_title.dart';
+import '../../progression/application/progression_controller.dart';
 import '../domain/arcade_mode.dart';
 import 'arcade_mode_style.dart';
 import 'widgets/bento_mode_tile.dart';
@@ -14,6 +17,7 @@ import 'widgets/daily_ticket.dart';
 import 'widgets/featured_mode_grid.dart';
 import 'widgets/home_greeting_strip.dart';
 import 'widgets/hub_tab_switcher.dart';
+import '../../progression/presentation/daily_quest_card.dart';
 import '../../multiplayer/presentation/widgets/multiplayer_entry_card.dart';
 import 'widgets/party_mode_card.dart';
 
@@ -32,9 +36,20 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onResume: () =>
-          ref.read(arcadeStateControllerProvider.notifier).checkDay(),
+      onResume: () {
+        ref.read(arcadeStateControllerProvider.notifier).checkDay();
+        _refreshProgression();
+      },
     );
+  }
+
+  void _refreshProgression() =>
+      ref.read(progressionControllerProvider.notifier).refresh();
+
+  /// Opens a game and re-reads the server streak and XP on the way back.
+  Future<void> _push(String route) async {
+    await context.push(route);
+    if (mounted) _refreshProgression();
   }
 
   @override
@@ -47,7 +62,8 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
   Widget build(BuildContext context) {
     final arcade = ref.watch(arcadeStateControllerProvider);
     final gutter = context.arcade.gutter;
-    final streakMode = ArcadeMode.core.first;
+    final progression = ref.watch(progressionControllerProvider);
+    final now = ref.watch(clockProvider)();
     // Preloads the sound effects before the first tap.
     ref.watch(arcadeSfxServiceProvider);
 
@@ -58,18 +74,25 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
           children: [
             _Padded(
               HomeGreetingStrip(
-                streak: arcade.bonus(streakMode.name).streak,
+                streak: progression.currentStreak,
+                longestStreak: progression.longestStreak,
+                streakFreezes: progression.streakFreezes,
                 progress: arcade.passportProgress,
                 total: ArcadeState.passportTotal,
                 unlocked: arcade.passport.unlocked,
                 onPassportTap: () => context.go('/passport'),
               ),
             ),
+            if (progression.dailyQuests case final quests?
+                when quests.isCurrent(now)) ...[
+              const SizedBox(height: 14),
+              _Padded(DailyQuestCard(quests: quests, onPlay: _push)),
+            ],
             const SizedBox(height: 14),
             _Padded(
               MultiplayerEntryCard(
                 key: const Key('multiplayer-entry'),
-                onTap: () => context.push('/arcade/multiplayer'),
+                onTap: () => _push('/arcade/multiplayer'),
               ),
             ),
             const SizedBox(height: 14),
@@ -81,9 +104,9 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
             ),
             const SizedBox(height: 14),
             ...switch (_tab) {
-              HubTab.solo => _soloTab(context, arcade),
-              HubTab.party => _partyTab(context, arcade),
-              HubTab.passAndPlay => _passAndPlayTab(context),
+              HubTab.solo => _soloTab(arcade, now),
+              HubTab.party => _partyTab(arcade),
+              HubTab.passAndPlay => _passAndPlayTab(),
             },
             const SizedBox(height: 28),
             const _Padded(ArcadeFooterMark('AniArcade')),
@@ -93,31 +116,45 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
     );
   }
 
-  List<Widget> _soloTab(BuildContext context, ArcadeState arcade) {
-    final hero = ArcadeMode.solo.first;
+  List<Widget> _soloTab(ArcadeState arcade, DateTime now) {
+    final hero = ArcadeMode.levelUp.first;
+    Widget tile(ArcadeMode mode) => _tile(mode, arcade, now);
     return [
+      const _Padded(ArcadeSectionTitle('Level-Up Games')),
+      const SizedBox(height: 10),
       _Padded(
         DailyTicket(
+          key: Key('mode-${hero.name}'),
           mode: hero,
           kicker: 'DAILY · POSTER',
           status: _statusFor(hero, arcade),
-          stamped: arcade.stamps.contains(hero.stamp),
-          onTap: _openFor(context, hero),
+          stamped: _doneToday(hero, arcade, now),
+          onTap: _openFor(hero),
         ),
       ),
       const SizedBox(height: 12),
       _Padded(
         FeaturedModeGrid(
-          modes: ArcadeMode.solo.skip(1).toList(),
-          tileFor: (mode) => _tile(context, mode, arcade),
+          modes: ArcadeMode.levelUp.skip(1).toList(),
+          tileFor: tile,
         ),
+      ),
+      const SizedBox(height: 20),
+      const _Padded(ArcadeSectionTitle('Just for Fun')),
+      const SizedBox(height: 4),
+      const _Padded(_Note('Rank and debate. These give no level XP.')),
+      const SizedBox(height: 10),
+      _Padded(
+        FeaturedModeGrid(modes: ArcadeMode.justForFun, tileFor: tile),
       ),
     ];
   }
 
-  List<Widget> _partyTab(BuildContext context, ArcadeState arcade) {
+  List<Widget> _partyTab(ArcadeState arcade) {
     final hero = ArcadeMode.squadBuilder;
     return [
+      const _Padded(_Note('These party games give no level XP.')),
+      const SizedBox(height: 10),
       _Padded(
         DailyTicket(
           key: Key('mode-${hero.name}'),
@@ -126,7 +163,7 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
           badge: '1v1 AUCTION',
           status: _statusFor(hero, arcade),
           stamped: false,
-          onTap: _openFor(context, hero),
+          onTap: _openFor(hero),
         ),
       ),
       const SizedBox(height: 12),
@@ -135,7 +172,7 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
           key: const Key('mode-animeImposter'),
           mode: ArcadeMode.animeImposter,
           tag: '3–8P · ROOM / PASS',
-          onTap: _openFor(context, ArcadeMode.animeImposter),
+          onTap: _openFor(ArcadeMode.animeImposter),
         ),
       ),
       const SizedBox(height: 12),
@@ -144,19 +181,19 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
           key: const Key('mode-animeGuessWho'),
           mode: ArcadeMode.animeGuessWho,
           tag: '1v1 · ROOM / BOT',
-          onTap: _openFor(context, ArcadeMode.animeGuessWho),
+          onTap: _openFor(ArcadeMode.animeGuessWho),
         ),
       ),
     ];
   }
 
-  List<Widget> _passAndPlayTab(BuildContext context) => [
+  List<Widget> _passAndPlayTab() => [
     _Padded(
       PartyModeCard(
         key: const Key('mode-passTheBomb'),
         mode: ArcadeMode.passTheBomb,
         tag: '2P+ · ONE PHONE',
-        onTap: _openFor(context, ArcadeMode.passTheBomb),
+        onTap: _openFor(ArcadeMode.passTheBomb),
       ),
     ),
     const SizedBox(height: 12),
@@ -165,33 +202,28 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
         key: const Key('mode-foreheadCharades'),
         mode: ArcadeMode.foreheadCharades,
         tag: '2P+ · ONE PHONE',
-        onTap: _openFor(context, ArcadeMode.foreheadCharades),
-      ),
-    ),
-    const SizedBox(height: 12),
-    _Padded(
-      PartyModeCard(
-        key: const Key('mode-weebFeud'),
-        mode: ArcadeMode.weebFeud,
-        tag: '2 TEAMS · ONE PHONE',
-        onTap: _openFor(context, ArcadeMode.weebFeud),
+        onTap: _openFor(ArcadeMode.foreheadCharades),
       ),
     ),
   ];
 
-  Widget _tile(BuildContext context, ArcadeMode mode, ArcadeState arcade) =>
+  Widget _tile(ArcadeMode mode, ArcadeState arcade, DateTime now) =>
       BentoModeTile(
         key: Key('mode-${mode.name}'),
         mode: mode,
         status: _statusFor(mode, arcade),
-        stamped: arcade.stamps.contains(mode.stamp),
-        onTap: _openFor(context, mode),
+        stamped: _doneToday(mode, arcade, now),
+        onTap: _openFor(mode),
       );
 
-  static VoidCallback? _openFor(BuildContext context, ArcadeMode mode) =>
-      mode.isAvailable && mode.route != null
-      ? () => context.push(mode.route!)
-      : null;
+  VoidCallback? _openFor(ArcadeMode mode) =>
+      mode.isAvailable && mode.route != null ? () => _push(mode.route!) : null;
+
+  /// The tick mark: a round of [mode] was finished today. Every mode that
+  /// records a run stores it under its own name. Lifetime progress is what the
+  /// Passport stamps show.
+  static bool _doneToday(ArcadeMode mode, ArcadeState s, DateTime now) =>
+      s.bonus(mode.name).completedOn(now);
 
   static String _statusFor(ArcadeMode mode, ArcadeState s) {
     if (!mode.isAvailable) return 'Coming soon';
@@ -208,6 +240,20 @@ class _ArcadeHomeScreenState extends ConsumerState<ArcadeHomeScreen> {
       _ => 'Play',
     };
   }
+}
+
+class _Note extends StatelessWidget {
+  const _Note(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: context.arcadeText.bodySmall!.copyWith(
+      color: context.arcade.inkMuted,
+    ),
+  );
 }
 
 class _Padded extends StatelessWidget {

@@ -47,17 +47,22 @@ class ImposterClue {
     required this.playerId,
     required this.cycle,
     required this.word,
+    this.playerName,
   });
 
   factory ImposterClue.fromJson(Json j) => ImposterClue(
     playerId: jsonInt(j['player_id']),
     cycle: jsonInt(j['cycle']),
     word: '${j['word'] ?? ''}',
+    playerName: j['player_name'] as String?,
   );
 
   final int playerId;
   final int cycle;
   final String word;
+
+  /// Still known after the player has left the room.
+  final String? playerName;
 }
 
 /// What only this device may see.
@@ -83,6 +88,7 @@ class ImposterResult {
     required this.character,
     required this.crewWon,
     required this.tally,
+    this.imposterName,
   });
 
   factory ImposterResult.fromJson(Json j) => ImposterResult(
@@ -91,6 +97,7 @@ class ImposterResult {
       ((j['character'] ?? const {}) as Map).cast<String, dynamic>(),
     ),
     crewWon: j['winner'] == 'crew',
+    imposterName: j['imposter_name'] as String?,
     tally: {
       for (final e in ((j['votes'] ?? const {}) as Map).entries)
         int.parse('${e.key}'): jsonInt(e.value),
@@ -100,6 +107,9 @@ class ImposterResult {
   final int imposterId;
   final ImposterCharacter character;
   final bool crewWon;
+
+  /// Set even when the imposter has left the room.
+  final String? imposterName;
   final Map<int, int> tally;
 }
 

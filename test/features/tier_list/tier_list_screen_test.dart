@@ -5,13 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:weebdesk_app/app/theme/arcade_theme.dart';
 import 'package:weebdesk_app/features/tier_list/presentation/tier_list_screen.dart';
 
-import '../../test_utils/community_app.dart';
 import '../../test_utils/fake_api.dart';
 import '../../test_utils/hive_test_setup.dart';
 import '../../test_utils/screen_sizes.dart';
 
 const _bracket = 'GET /api/v1/arcade/arena/bracket';
-const _publish = 'POST /api/v1/tier-lists';
 
 Widget _wrap(FakeApi api) => ProviderScope(
   overrides: api.overrides,
@@ -82,42 +80,10 @@ void main() {
     expect(find.descendant(of: pool, matching: _item(101)), findsOneWidget);
   });
 
-  testWidgets('publishing asks for sign-in, then posts the ranking', (
-    tester,
-  ) async {
-    final api = FakeApi();
-    await tester.pumpWidget(_wrap(api));
-    await tester.pumpAndSettle();
-    await _drag(tester, _item(101), find.byKey(const Key('tier-row-s')));
-
-    await tapAndSettle(tester, 'publish-tier-list-button');
-    expect(find.byKey(const Key('auth-email-field')), findsOneWidget);
-    await signIn(tester);
-
-    await tester.enterText(
-      find.byKey(const Key('tier-list-title-field')),
-      'My ranking',
-    );
-    await tapAndSettle(tester, 'tier-list-submit-button');
-
-    expect(api.request(_publish).data, {
-      'title': 'My ranking',
-      'description': null,
-      'items': [
-        {'tier': 'S', 'anime_id': 101},
-      ],
-    });
-    expect(find.text('Published to Community.'), findsOneWidget);
-  });
-
-  testWidgets('publish stays disabled until something is ranked', (
-    tester,
-  ) async {
+  testWidgets('offers no publishing to the removed Community', (tester) async {
     await tester.pumpWidget(_wrap(FakeApi()));
     await tester.pumpAndSettle();
-
-    await tapAndSettle(tester, 'publish-tier-list-button');
-    expect(find.byKey(const Key('auth-email-field')), findsNothing);
+    expect(find.byKey(const Key('publish-tier-list-button')), findsNothing);
   });
 
   testWidgets('offers a retry when the pool cannot load', (tester) async {
@@ -126,7 +92,7 @@ void main() {
     await tester.pumpAndSettle();
 
     api.failures.clear();
-    await tester.tap(find.text('RETRY'));
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(_item(101), findsOneWidget);
   });

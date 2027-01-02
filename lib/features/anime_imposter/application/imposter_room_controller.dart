@@ -94,14 +94,16 @@ class ImposterRoomController extends AutoDisposeNotifier<ImposterOnlineState> {
   Future<void> start() => _withRoom((c) => _repo.start(c));
   Future<void> sendClue(String word) =>
       _withRoom((c) => _repo.clue(c, word.trim()));
-  Future<void> vote(int targetId) =>
+
+  /// False when the vote did not reach the server, so it can be cast again.
+  Future<bool> vote(int targetId) =>
       _withRoom((c) => _repo.vote(c, targetId));
   Future<void> nextRound() => _withRoom((c) => _repo.nextRound(c));
 
-  Future<void> _withRoom(Future<ImposterRoom> Function(String code) call) async {
+  Future<bool> _withRoom(Future<ImposterRoom> Function(String code) call) async {
     final room = state.room;
-    if (room == null) return;
-    await _run(() => call(room.code));
+    if (room == null) return false;
+    return _run(() => call(room.code));
   }
 
   Future<void> leave() async {

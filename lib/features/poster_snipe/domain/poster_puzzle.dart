@@ -128,6 +128,15 @@ class PosterPuzzle {
   );
 }
 
+/// The English name, else whatever default the server sent.
+String? _englishTitle(Map<Object?, Object?> anime) {
+  for (final key in const ['title_english', 'display_title', 'title']) {
+    final value = anime[key];
+    if (value is String && value.trim().isNotEmpty) return value.trim();
+  }
+  return null;
+}
+
 /// Response of `POST /api/v1/arcade/poster-snipe/guess`.
 @immutable
 class PosterGuessResult {
@@ -141,9 +150,7 @@ class PosterGuessResult {
     final answer = json['answer'];
     return PosterGuessResult(
       correct: json['correct'] == true,
-      answerTitle: answer is Map && answer['title'] is String
-          ? answer['title'] as String
-          : null,
+      answerTitle: answer is Map ? _englishTitle(answer) : null,
       unlockedHints: posterHintsFromJson(json['unlocked_hints']),
     );
   }

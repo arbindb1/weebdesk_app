@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/arcade_theme.dart';
+import '../../../../core/ui/arcade_pressable.dart';
 import '../../domain/guild_card_tier_theme.dart';
 import '../../domain/guild_profile.dart';
 
@@ -48,30 +49,110 @@ class TierUpgradeCue extends StatelessWidget {
   }
 }
 
-/// Debug-only chip bar to preview every finish. Callers gate on kDebugMode.
-class TierDebugBar extends StatelessWidget {
-  const TierDebugBar({super.key, required this.selected, required this.onPick});
+/// Card finishes. Tiers above [level] are locked: shown with their gate, and
+/// they cannot be equipped.
+class TierPicker extends StatelessWidget {
+  const TierPicker({
+    super.key,
+    required this.level,
+    required this.equipped,
+    required this.onEquip,
+  });
 
-  final GuildRank selected;
-  final ValueChanged<GuildRank?> onPick;
+  final int level;
+  final GuildRank equipped;
+  final ValueChanged<GuildRank> onEquip;
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      key: const Key('guild-tier-debug-bar'),
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final r in GuildRank.values)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: ChoiceChip(
-                label: Text(r == GuildRank.monarch ? 'Monarch' : r.letter),
-                selected: r == selected,
-                onSelected: (_) => onPick(r),
+    return Column(
+      key: const Key('guild-tier-picker'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        Text('CARD FINISH', style: context.arcadeText.labelSmall),
+        for (final rank in GuildRank.values)
+          _TierRow(
+            key: Key('guild-tier-${rank.name}'),
+            theme: GuildCardTierTheme.forRank(rank),
+            unlocked: level >= GuildCardTierTheme.levelFor(rank),
+            selected: rank == equipped,
+            onTap: () => onEquip(rank),
+          ),
+      ],
+    );
+  }
+}
+
+class _TierRow extends StatelessWidget {
+  const _TierRow({
+    super.key,
+    required this.theme,
+    required this.unlocked,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final GuildCardTierTheme theme;
+  final bool unlocked;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.arcade;
+    final text = context.arcadeText;
+    final state = !unlocked
+        ? 'Unlocks at Lv. ${theme.minLevel}'
+        : selected
+        ? 'Equipped'
+        : 'Equip';
+
+    return ArcadePressable(
+      semanticLabel: '${theme.rank.label}, ${theme.finishName}, $state',
+      onTap: unlocked && !selected ? onTap : null,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? t.dailyDrop : t.surface,
+          borderRadius: t.borderRadius,
+          border: t.outline,
+        ),
+        child: Row(
+          spacing: 8,
+          children: [
+            Icon(
+              !unlocked
+                  ? Icons.lock_rounded
+                  : selected
+                  ? Icons.check_circle_rounded
+                  : Icons.style_rounded,
+              size: 18,
+              color: unlocked ? t.ink : t.inkMuted,
+            ),
+            Expanded(
+              flex: 3,
+              child: Text(
+                '${theme.rank.label} · ${theme.finishName}',
+                style: text.labelLarge!.copyWith(
+                  color: unlocked ? t.ink : t.inkMuted,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-        ],
+            Flexible(
+              flex: 2,
+              child: Text(
+                state,
+                style: text.labelMedium,
+                textAlign: TextAlign.end,
+                maxLines: 2,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

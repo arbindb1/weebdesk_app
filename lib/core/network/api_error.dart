@@ -8,11 +8,21 @@ String apiErrorMessage(Object error) {
   if (response == null) {
     return "Can't reach the server. Check your connection.";
   }
+  final data = response.data;
+  final message = data is Map && data['message'] is String
+      ? data['message'] as String
+      : '';
   switch (response.statusCode) {
     case 401:
       return 'Your session ended. Sign in again.';
+    // Game rules answer with a sentence of their own ("This room is full.").
+    // Laravel's stock policy text has none worth showing.
     case 403:
-      return "You can't change someone else's content.";
+      return message.isEmpty || message == 'This action is unauthorized.'
+          ? "You can't change someone else's content."
+          : message;
+    case 409 when message.isNotEmpty:
+      return message;
     case 404:
       return 'That no longer exists.';
     case 429:
@@ -20,9 +30,6 @@ String apiErrorMessage(Object error) {
   }
 
   // Laravel validation errors: {message, errors: {field: [..]}}.
-  final data = response.data;
-  if (response.statusCode == 422 && data is Map && data['message'] is String) {
-    return data['message'] as String;
-  }
+  if (response.statusCode == 422 && message.isNotEmpty) return message;
   return 'Something went wrong.';
 }

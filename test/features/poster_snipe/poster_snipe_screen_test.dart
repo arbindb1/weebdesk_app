@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
@@ -22,7 +21,9 @@ import 'package:weebdesk_app/core/storage/arcade_state/date_key.dart';
 import 'package:weebdesk_app/features/poster_snipe/data/poster_snipe_mock_deck.dart';
 import 'package:weebdesk_app/features/poster_snipe/domain/poster_puzzle.dart';
 import 'package:weebdesk_app/features/poster_snipe/domain/poster_snipe_result.dart';
+import 'package:weebdesk_app/features/poster_snipe/domain/poster_title.dart';
 import 'package:weebdesk_app/features/poster_snipe/presentation/poster_snipe_screen.dart';
+import 'package:weebdesk_app/features/poster_snipe/presentation/widgets/blurred_poster.dart';
 import 'package:weebdesk_app/features/poster_snipe/presentation/widgets/poster_play_view.dart';
 import 'package:weebdesk_app/features/poster_snipe/presentation/widgets/poster_share_card.dart';
 
@@ -111,6 +112,14 @@ class _FakeExport implements ShareCardRenderer, ImageSaver, ImageSharer {
   }) async => shared.add(fileName);
 }
 
+/// `pumpAndSettle` never returns here: the poster spinner and the mascot keep
+/// animating.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 120));
+  }
+}
+
 void main() {
   setUp(initTestHive);
   tearDown(tearDownTestHive);
@@ -155,27 +164,39 @@ void main() {
     PosterSnipeMockDeck.puzzleFor(dateKeyOf(now)).id,
   );
 
-  ImageFiltered blur(WidgetTester tester) =>
-      tester.widget(find.byKey(const Key('poster-blur')));
+  /// The remote poster never loads in tests, so read what it was asked to show.
+  BlurredPoster poster(WidgetTester tester) =>
+      tester.widget(find.byType(BlurredPoster));
 
   Future<void> guess(WidgetTester tester, String text) async {
     await tester.enterText(find.byKey(const Key('poster-guess-input')), text);
-    await tester.tap(find.byKey(const Key('poster-guess-button')));
-    await tester.pumpAndSettle();
+    await tester.pump(); // builds the chips
+    // The keyboard action takes the first suggestion chip.
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await settle(tester);
   }
 
   Future<void> skip(WidgetTester tester) async {
     await tester.tap(find.byKey(const Key('poster-skip-button')));
-    await tester.pumpAndSettle();
+    await settle(tester);
   }
 
   Future<void> scrollToShare(WidgetTester tester) async {
+    // The share card is collapsed until asked for.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('poster-share-toggle')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('poster-share-toggle')));
+    await settle(tester);
     await tester.scrollUntilVisible(
       find.byKey(const Key('poster_snipe-share')),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.pumpAndSettle();
+    await settle(tester);
   }
 
   for (final (size, scale) in [
@@ -186,12 +207,12 @@ void main() {
     testWidgets('play and result fit at $size x$scale', (tester) async {
       setScreen(tester, size, textScale: scale);
       await tester.pumpWidget(app());
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(tester.takeException(), isNull);
 
       await tester.enterText(find.byKey(const Key('poster-guess-input')), 'an');
       await tester.pump(PosterPlayView.searchDebounce);
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(find.byKey(const Key('poster-suggestions')), findsOneWidget);
       expect(tester.takeException(), isNull);
 
@@ -206,7 +227,7 @@ void main() {
     setScreen(tester, kSmallSize);
     tester.view.viewInsets = const FakeViewPadding(bottom: 260);
     await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
+    await settle(tester);
 
     expect(tester.takeException(), isNull);
     expect(
@@ -220,7 +241,7 @@ void main() {
   ) async {
     setScreen(tester, kDesignSize);
     await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(state().posterSnipe.puzzleId, startsWith(kLocalPosterPrefix));
 
     api.online = true;
@@ -233,26 +254,18 @@ void main() {
   testWidgets('blur steps down once per miss and ends lost', (tester) async {
     setScreen(tester, kDesignSize);
     await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
+    await settle(tester);
 
     for (var miss = 0; miss < kPosterAttempts; miss++) {
-      final sigma = kPosterBlurSteps[miss];
-      expect(blur(tester).enabled, sigma > 0);
-      expect(
-        blur(tester).imageFilter,
-        ui.ImageFilter.blur(
-          sigmaX: sigma,
-          sigmaY: sigma,
-          tileMode: TileMode.clamp,
-        ),
-      );
+      expect(poster(tester).sigma, kPosterBlurSteps[miss]);
       await skip(tester);
     }
 
     expect(state().posterSnipe.status, DailyDropStatus.lost);
-    expect(blur(tester).enabled, isFalse);
-    expect(find.text('🖼️ X/6'), findsOneWidget);
-    expect(state().bonus('posterSnipe').streak, 1);
+    expect(find.byKey(const Key('poster-answer')), findsOneWidget);
+    await scrollToShare(tester);
+    expect(export.cards, isEmpty);
+    expect(state().bonus('posterSnipe').streak, 0);
   });
 
   testWidgets('win saves completion, survives reload, and exports', (
@@ -260,13 +273,13 @@ void main() {
   ) async {
     setScreen(tester, kDesignSize);
     await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
-    await guess(tester, 'wrong title');
+    await settle(tester);
+    await skip(tester);
     await guess(tester, answer().toUpperCase());
 
     expect(state().posterSnipe.status, DailyDropStatus.won);
     expect(state().bonus('posterSnipe').completedOn(now), isTrue);
-    expect(find.text('🖼️ 2/6'), findsOneWidget);
+    await scrollToShare(tester);
 
     // Spoiler-free: the card never contains the answer.
     expect(
@@ -277,29 +290,72 @@ void main() {
       findsNothing,
     );
 
-    await scrollToShare(tester);
     await tester.tap(find.byKey(const Key('poster_snipe-save')));
-    await tester.pumpAndSettle();
+    await settle(tester);
     await tester.tap(find.byKey(const Key('poster_snipe-share')));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(export.saved, ['poster_snipe_20261129']);
     expect(export.shared, ['poster_snipe_20261129.png']);
     expect(export.cards.first, isA<PosterShareCard>());
+    expect((export.cards.first as PosterShareCard).result.meter, '🖼️ 2/6');
 
-    // Reopening the same day shows the result without any request.
-    final requests = api.requests.length;
+    // Reopening the same day starts a new poster, not the old end screen.
     await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('poster-guess-input')), findsNothing);
+    await settle(tester);
+    expect(find.byKey(const Key('poster-guess-input')), findsOneWidget);
+    expect(find.byKey(const Key('poster-answer')), findsNothing);
+    expect(find.text('Endless · Poster'.toUpperCase()), findsOneWidget);
+
+    // The finished daily is one tap away.
+    await tester.tap(find.byKey(const Key('poster-daily-result')));
+    await settle(tester);
     expect(find.byKey(const Key('poster-answer')), findsOneWidget);
-    expect(api.requests, hasLength(requests));
 
     // The next day starts fresh and a second finish extends the streak.
     now = DateTime(2026, 11, 30, 10);
     await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
+    await settle(tester);
     await guess(tester, answer());
     expect(state().bonus('posterSnipe').streak, 2);
+  });
+
+  testWidgets('a wrong guess is not repeated after leaving', (tester) async {
+    setScreen(tester, kDesignSize);
+    await tester.pumpWidget(app());
+    await settle(tester);
+    final wrong = PosterSnipeMockDeck.titles.firstWhere((t) => t != answer());
+    await guess(tester, wrong);
+    expect(find.textContaining('· not '), findsOneWidget);
+
+    await tester.pumpWidget(app());
+    await settle(tester);
+    expect(find.textContaining('· not '), findsNothing);
+    // The attempt stays spent: the daily round is not restarted.
+    expect(state().posterSnipe.guesses, hasLength(1));
+  });
+
+  test('the revealed answer prefers the English title', () {
+    final result = PosterGuessResult.fromJson({
+      'correct': true,
+      'answer': {
+        'title': 'Shingeki no Kyojin',
+        'title_english': 'Attack on Titan',
+      },
+    });
+    expect(result.answerTitle, 'Attack on Titan');
+    expect(
+      PosterGuessResult.fromJson({
+        'correct': true,
+        'answer': {'title': 'Monster', 'title_english': ''},
+      }).answerTitle,
+      'Monster',
+    );
+    expect(
+      englishPosterName(const [
+        PosterTitle('Sousou no Frieren', [], null, 'Frieren'),
+      ], 'Sousou no Frieren'),
+      'Frieren',
+    );
   });
 
   testWidgets('server puzzle: cached image, search, failed guess is free', (
@@ -319,13 +375,7 @@ void main() {
     await tester.pumpWidget(app());
     await settle();
     expect(state().posterSnipe.puzzleId, 'p-7');
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('poster-blur')),
-        matching: find.byType(CachedNetworkImage),
-      ),
-      findsOneWidget,
-    );
+    expect(find.byType(CachedNetworkImage), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('poster-guess-input')), 'mon');
     await settle();
@@ -333,8 +383,6 @@ void main() {
     await tester.tap(find.text('Monster'));
     await settle();
 
-    await tester.tap(find.byKey(const Key('poster-guess-button')));
-    await settle();
     expect(state().posterSnipe.guesses, isEmpty);
     expect(find.byKey(const Key('poster-error')), findsOneWidget);
 

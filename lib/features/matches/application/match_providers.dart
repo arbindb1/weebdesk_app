@@ -19,11 +19,14 @@ class MatchStatsState {
 /// `/matches/stats`, cached so the screen renders at once and offline.
 class MatchStatsController extends Notifier<MatchStatsState> {
   Future<void>? _inFlight;
+  bool _disposed = false;
 
   MatchRepository get _repo => ref.read(matchRepositoryProvider);
 
   @override
   MatchStatsState build() {
+    _disposed = false;
+    ref.onDispose(() => _disposed = true);
     Future.microtask(refresh);
     return MatchStatsState(snapshot: _repo.readStatsCache(), loading: true);
   }
@@ -32,11 +35,14 @@ class MatchStatsController extends Notifier<MatchStatsState> {
       _inFlight ??= _fetch().whenComplete(() => _inFlight = null);
 
   Future<void> _fetch() async {
+    if (_disposed) return;
     try {
       final fresh = await _repo.fetchStats();
+      if (_disposed) return;
       state = MatchStatsState(snapshot: fresh);
       await _repo.writeStatsCache(fresh);
     } catch (e) {
+      if (_disposed) return;
       debugPrint('Match stats refresh failed: $e');
       state = MatchStatsState(
         snapshot: state.snapshot,
@@ -119,11 +125,14 @@ class MatchHistoryController extends Notifier<MatchHistoryState> {
 
   /// Bumped on every reload so a stale response is dropped.
   int _generation = 0;
+  bool _disposed = false;
 
   MatchRepository get _repo => ref.read(matchRepositoryProvider);
 
   @override
   MatchHistoryState build() {
+    _disposed = false;
+    ref.onDispose(() => _disposed = true);
     Future.microtask(refresh);
     return const MatchHistoryState(loading: true);
   }
@@ -149,11 +158,12 @@ class MatchHistoryController extends Notifier<MatchHistoryState> {
 
   /// Reloads page 1. Keeps the current rows on failure.
   Future<void> refresh() async {
+    if (_disposed) return;
     final gen = ++_generation;
     state = state.copyWith(loading: true, loadingMore: false, error: null);
     try {
       final page = await _fetchPage(1);
-      if (gen != _generation) return;
+      if (_disposed || gen != _generation) return;
       state = state.copyWith(
         items: page.items,
         page: 1,
@@ -161,7 +171,7 @@ class MatchHistoryController extends Notifier<MatchHistoryState> {
         loading: false,
       );
     } catch (e) {
-      if (gen != _generation) return;
+      if (_disposed || gen != _generation) return;
       debugPrint('Match history refresh failed: $e');
       state = state.copyWith(loading: false, error: apiErrorMessage(e));
     }
@@ -174,7 +184,7 @@ class MatchHistoryController extends Notifier<MatchHistoryState> {
     state = state.copyWith(loadingMore: true, error: null);
     try {
       final page = await _fetchPage(state.page + 1);
-      if (gen != _generation) return;
+      if (_disposed || gen != _generation) return;
       final seen = {for (final i in state.items) i.matchId};
       state = state.copyWith(
         items: [
@@ -187,7 +197,7 @@ class MatchHistoryController extends Notifier<MatchHistoryState> {
         loadingMore: false,
       );
     } catch (e) {
-      if (gen != _generation) return;
+      if (_disposed || gen != _generation) return;
       state = state.copyWith(loadingMore: false, error: apiErrorMessage(e));
     }
   }
@@ -219,11 +229,14 @@ class GlobalEloState {
 
 class GlobalEloController extends Notifier<GlobalEloState> {
   Future<void>? _inFlight;
+  bool _disposed = false;
 
   MatchRepository get _repo => ref.read(matchRepositoryProvider);
 
   @override
   GlobalEloState build() {
+    _disposed = false;
+    ref.onDispose(() => _disposed = true);
     Future.microtask(refresh);
     return GlobalEloState(board: _repo.readEloCache(), loading: true);
   }
@@ -232,11 +245,14 @@ class GlobalEloController extends Notifier<GlobalEloState> {
       _inFlight ??= _fetch().whenComplete(() => _inFlight = null);
 
   Future<void> _fetch() async {
+    if (_disposed) return;
     try {
       final fresh = await _repo.fetchGlobalEloLeaderboard();
+      if (_disposed) return;
       state = GlobalEloState(board: fresh);
       await _repo.writeEloCache(fresh);
     } catch (e) {
+      if (_disposed) return;
       debugPrint('Global Elo refresh failed: $e');
       state = GlobalEloState(board: state.board, error: apiErrorMessage(e));
     }

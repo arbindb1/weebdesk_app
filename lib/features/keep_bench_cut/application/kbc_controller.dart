@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
 import '../../../core/storage/arcade_state/arcade_state_repository.dart';
 import '../../arcade/domain/arcade_mode.dart';
+import '../../progression/application/progression_controller.dart';
 import '../data/kbc_repository.dart';
 import '../domain/kbc_trio.dart';
 import '../domain/kbc_verdict.dart';
@@ -113,6 +114,10 @@ class KbcController extends AutoDisposeAsyncNotifier<KbcRound> {
     if (trio.isSample) return;
 
     final live = await ref.read(kbcRepositoryProvider).vote(trio, picks);
+    // The server counts a vote towards the daily streak.
+    if (!_disposed && live != null) {
+      unawaited(ref.read(progressionControllerProvider.notifier).refresh());
+    }
     // The player may have left or moved on while the vote was in flight.
     if (_disposed || !identical(state.valueOrNull, next)) return;
 

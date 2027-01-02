@@ -16,6 +16,8 @@ class HomeGreetingStrip extends StatelessWidget {
   const HomeGreetingStrip({
     super.key,
     required this.streak,
+    this.longestStreak = 0,
+    this.streakFreezes = 0,
     required this.progress,
     required this.total,
     required this.unlocked,
@@ -23,6 +25,8 @@ class HomeGreetingStrip extends StatelessWidget {
   });
 
   final int streak;
+  final int longestStreak;
+  final int streakFreezes;
   final int progress;
   final int total;
   final bool unlocked;
@@ -42,7 +46,11 @@ class HomeGreetingStrip extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            StreakPill(streak: streak),
+            StreakPill(
+              streak: streak,
+              longest: longestStreak,
+              freezes: streakFreezes,
+            ),
             _PassportPill(
               label: '$progress/$total Passport',
               unlocked: unlocked,

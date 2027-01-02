@@ -3,13 +3,15 @@ enum ArcadeMode {
   dailyDrop(label: 'Daily Drop', isAvailable: false),
   malClash(label: 'MAL Clash', isAvailable: false),
   arena1v1(label: '1v1 Arena', isAvailable: false),
-  tierList(label: 'Tier List', isAvailable: false),
   chronoDrop(label: 'ChronoDrop', isAvailable: false),
   aniGrid(label: 'AniGrid', isAvailable: false),
   characterWordle(label: 'Character Wordle', isAvailable: false),
   connections(label: 'AniConnections', isAvailable: false),
   emojiPlot(label: 'Emoji Plot', isAvailable: false),
   realOrFake(label: 'Real or Fake', isAvailable: false),
+
+  /// A free-form ranking; nothing is persisted and it earns no XP.
+  tierList(label: 'Tier List', isAvailable: true),
 
   // Core 7.
   /// Today's round is `ArcadeState.posterSnipe`, its streak a `bonusModes`
@@ -50,8 +52,8 @@ enum ArcadeMode {
   /// One phone on the guesser's forehead; nothing is persisted.
   foreheadCharades(label: 'Anime Forehead Charades', isAvailable: true),
 
-  /// Two teams, one host-held phone; nothing is persisted.
-  weebFeud(label: 'Weeb Feud', isAvailable: true);
+  /// Removed from the hub and router; code kept on disk.
+  weebFeud(label: 'Weeb Feud', isAvailable: false);
 
   const ArcadeMode({
     required this.label,
@@ -79,15 +81,23 @@ enum ArcadeMode {
     blindRank,
   ];
 
-  /// Solo tab: the hero first, then the grid.
-  static const List<ArcadeMode> solo = [
+  /// Solo games whose finished rounds earn level XP; the hero first.
+  static const List<ArcadeMode> levelUp = [
     posterSnipe,
-    keepBenchCut,
-    wouldYouRather,
     animeBlitz,
     blindRank,
     guildGatekeeper,
   ];
+
+  /// Rank-and-debate games, which never earn level XP.
+  static const List<ArcadeMode> justForFun = [
+    keepBenchCut,
+    wouldYouRather,
+    tierList,
+  ];
+
+  /// Solo tab, in Home Hub order.
+  static const List<ArcadeMode> solo = [...levelUp, ...justForFun];
 
   /// Party & 1v1 tab: the hero first, then the cards.
   static const List<ArcadeMode> party = [
@@ -100,7 +110,6 @@ enum ArcadeMode {
   static const List<ArcadeMode> passAndPlay = [
     passTheBomb,
     foreheadCharades,
-    weebFeud,
   ];
 
   /// The modes Next Game cycles through, in order.

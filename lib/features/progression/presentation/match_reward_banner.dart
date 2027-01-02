@@ -77,13 +77,19 @@ class _MatchRewardBannerState extends State<MatchRewardBanner> {
                 ),
             ],
           ),
+          if (a.reduced)
+            Text(
+              'Daily full rewards used up for this game. Try another one!',
+              textAlign: TextAlign.center,
+              style: text.bodySmall,
+            ),
           Row(
             spacing: 8,
             children: [
               Text('LV ${p.level}', style: text.labelMedium!.tabular),
               Expanded(child: _XpBar(progress: p.progress)),
               Text(
-                '${p.xp} / ${p.nextLevelXp}',
+                '${p.currentLevelXp} / ${p.nextLevelXp}',
                 style: text.labelSmall!.tabular,
               ),
             ],

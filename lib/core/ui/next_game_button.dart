@@ -28,6 +28,7 @@ class NextGameButton extends StatelessWidget {
     ArcadeMode.animeBlitz: '/arcade/blitz',
     ArcadeMode.blindRank: '/arcade/blind-rank',
     ArcadeMode.guildGatekeeper: '/arcade/gatekeeper',
+    ArcadeMode.tierList: '/arcade/tier-list',
     ArcadeMode.animeImposter: '/arcade/imposter',
     ArcadeMode.animeGuessWho: '/arcade/guess-who',
   };

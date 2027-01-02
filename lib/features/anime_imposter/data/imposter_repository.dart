@@ -30,9 +30,9 @@ class ImposterRepository {
     _dio.post<Object?>(
       '$base/rooms',
       data: {
-        'nickname': nickname,
-        'clue_rounds': clueRounds,
-        'imposter_hint': hint,
+        'player_name': nickname.trim(),
+        'clue_cycles': clueRounds,
+        'imposter_hint_enabled': hint,
       },
     ),
   );
@@ -40,8 +40,8 @@ class ImposterRepository {
   Future<ImposterRoom> join({required String code, required String nickname}) =>
       _room(
         _dio.post<Object?>(
-          '$base/rooms/join',
-          data: {'code': code, 'nickname': nickname},
+          '$base/rooms/$code/join',
+          data: {'player_name': nickname.trim()},
         ),
       );
 

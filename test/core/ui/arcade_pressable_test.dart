@@ -28,7 +28,7 @@ void main() {
     home: Scaffold(body: Center(child: child)),
   );
 
-  testWidgets('tile scales on press, fires tap and light haptic', (tester) async {
+  testWidgets('tile scales on press, fires tap and a selection haptic', (tester) async {
     var taps = 0;
     await tester.pumpWidget(
       wrap(
@@ -52,7 +52,7 @@ void main() {
     expect(
       platformCalls.where(
         (c) => c.method == 'HapticFeedback.vibrate' &&
-            c.arguments == 'HapticFeedbackType.lightImpact',
+            c.arguments == 'HapticFeedbackType.selectionClick',
       ),
       hasLength(1),
     );
@@ -67,7 +67,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('SHARE'), warnIfMissed: false);
+    await tester.tap(find.text('Share'), warnIfMissed: false);
     await tester.pumpAndSettle();
 
     expect(platformCalls.where((c) => c.method == 'HapticFeedback.vibrate'), isEmpty);

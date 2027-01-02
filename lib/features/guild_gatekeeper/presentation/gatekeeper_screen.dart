@@ -10,6 +10,7 @@ import '../../../app/theme/arcade_theme.dart';
 import '../../../core/audio/arcade_sfx_service.dart';
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
 import '../../../core/ui/next_game_button.dart';
+import '../../progression/application/progression_controller.dart';
 import '../data/gatekeeper_pool.dart';
 import '../domain/gatekeeper_game.dart';
 import 'widgets/gatekeeper_end_view.dart';
@@ -117,11 +118,23 @@ class _GatekeeperScreenState extends ConsumerState<GatekeeperScreen>
         .bonus(GatekeeperScreen.modeId)
         .highScore;
     final score = _game.score;
-    unawaited(
-      ref
-          .read(arcadeStateControllerProvider.notifier)
-          .recordBonusRun(GatekeeperScreen.modeId, score: score),
-    );
+    // A shift nobody judged a visitor in is not a play.
+    if (_game.decisions > 0) {
+      unawaited(
+        ref
+            .read(arcadeStateControllerProvider.notifier)
+            .recordBonusRun(GatekeeperScreen.modeId, score: score),
+      );
+      unawaited(
+        ref
+            .read(progressionControllerProvider.notifier)
+            .recordMatch(
+              source: 'guild_gatekeeper',
+              won: survived,
+              score: score.clamp(0, 10000),
+            ),
+      );
+    }
     setState(() {
       _newBest = score > prev;
       _panic = false;

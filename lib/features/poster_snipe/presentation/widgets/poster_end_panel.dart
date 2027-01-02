@@ -63,7 +63,8 @@ class PosterEndPanel extends StatelessWidget {
         MatchRewardRecorder(
           source: 'poster_snipe',
           won: won,
-          score: won ? kPosterAttempts - guessCount + 1 : 0,
+          // The server pays 1 XP per 50 points, so fewer guesses earn more.
+          score: won ? (kPosterAttempts - guessCount + 1) * 100 : 0,
           idempotencyKey: rewardKey,
           metadata: {'guesses': guessCount, 'puzzle_id': puzzle.id},
         ),

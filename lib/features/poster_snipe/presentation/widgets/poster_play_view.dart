@@ -59,6 +59,16 @@ class _PosterPlayViewState extends ConsumerState<PosterPlayView> {
   int _query = 0;
   bool _imageFailed = false;
 
+  /// Guesses already spent when this view opened. Their wrong answers are
+  /// not repeated back to a player who left and came back.
+  int _priorGuesses = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _priorGuesses = widget.guesses.length;
+  }
+
   @override
   void dispose() {
     _debounce?.cancel();
@@ -142,9 +152,12 @@ class _PosterPlayViewState extends ConsumerState<PosterPlayView> {
   String get _status {
     final left = kPosterAttempts - widget.guesses.length;
     final tries = left == 1 ? 'Last try' : '$left tries left';
-    final last = widget.guesses.lastOrNull;
+    final last = widget.guesses.length > _priorGuesses
+        ? widget.guesses.last
+        : null;
     if (last == null) return '$tries · a miss zooms out';
-    return last == kPosterSkip ? '$tries · skipped' : '$tries · not $last';
+    if (last == kPosterSkip) return '$tries · skipped';
+    return '$tries · not ${englishPosterName(_catalog, last)}';
   }
 
   @override

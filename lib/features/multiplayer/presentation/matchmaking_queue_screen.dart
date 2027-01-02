@@ -78,10 +78,20 @@ class _MatchmakingQueueScreenState extends ConsumerState<MatchmakingQueueScreen>
     });
   }
 
+  void _search() {
+    setState(() => _elapsed = 0);
+    ref
+        .read(matchmakingControllerProvider.notifier)
+        .start(gameType: widget.gameType);
+  }
+
   Future<void> _cancel() async {
     await ref.read(matchmakingControllerProvider.notifier).cancel();
-    if (mounted) context.canPop() ? context.pop() : context.go('/arcade');
+    if (mounted) _leave();
   }
+
+  /// Back to the Multiplayer Hub, where private rooms are made.
+  void _leave() => context.canPop() ? context.pop() : context.go('/arcade');
 
   static String _clock(int s) =>
       '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
@@ -115,10 +125,18 @@ class _MatchmakingQueueScreenState extends ConsumerState<MatchmakingQueueScreen>
               MatchmakingPhase.error => _QueueError(
                 key: const ValueKey('err'),
                 message: mm.error ?? 'Could not join the queue.',
-                onRetry: () => ref
-                    .read(matchmakingControllerProvider.notifier)
-                    .start(gameType: widget.gameType),
-                onBack: () => context.canPop() ? context.pop() : null,
+                onRetry: _search,
+                onBack: _leave,
+              ),
+              MatchmakingPhase.empty => _QueueError(
+                key: const ValueKey('empty'),
+                icon: Icons.nightlight_round,
+                message:
+                    'Nobody is queueing right now. Invite a friend with a '
+                    'private room, or search again.',
+                onRetry: _search,
+                backLabel: 'Invite a Friend',
+                onBack: _leave,
               ),
               _ => _Searching(
                 key: const ValueKey('search'),
@@ -311,11 +329,15 @@ class _QueueError extends StatelessWidget {
     required this.message,
     required this.onRetry,
     required this.onBack,
+    this.icon = Icons.wifi_off_rounded,
+    this.backLabel = 'Back',
   });
 
   final String message;
   final VoidCallback onRetry;
   final VoidCallback onBack;
+  final IconData icon;
+  final String backLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -327,7 +349,7 @@ class _QueueError extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 14,
           children: [
-            Icon(Icons.wifi_off_rounded, size: 48, color: t.inkMuted),
+            Icon(icon, size: 48, color: t.inkMuted),
             Text(
               message,
               textAlign: TextAlign.center,
@@ -339,7 +361,7 @@ class _QueueError extends StatelessWidget {
               onPressed: onRetry,
             ),
             ArcadeButton(
-              label: 'Back',
+              label: backLabel,
               accent: t.surface,
               variant: ArcadeButtonVariant.outline,
               onPressed: onBack,

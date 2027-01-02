@@ -9,7 +9,8 @@ import '../data/reverb_client.dart';
 import '../domain/multiplayer_models.dart';
 import 'reverb_providers.dart';
 
-enum MatchmakingPhase { idle, searching, matched, error }
+/// `empty`: the server's search ticket ran out with nobody to play.
+enum MatchmakingPhase { idle, searching, matched, empty, error }
 
 @immutable
 class MatchmakingState {
@@ -98,7 +99,12 @@ class MatchmakingController extends AutoDisposeNotifier<MatchmakingState> {
     if (!_alive) return;
     try {
       final t = await _repo.getQueueStatus();
-      if (_alive && t.isMatched) _matched(t.room!);
+      if (!_alive) return;
+      if (t.isMatched) return _matched(t.room!);
+      if (t.status == 'expired') {
+        _teardown();
+        state = const MatchmakingState(phase: MatchmakingPhase.empty);
+      }
     } catch (e) {
       debugPrint('Queue status poll failed: $e');
     }

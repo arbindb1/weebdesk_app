@@ -26,11 +26,9 @@ class WardrobeItemCard extends StatelessWidget {
   /// True while this item is being previewed on the stage.
   final bool trying;
 
-  /// The layer on its own; clothes and props get the classic body under them.
+  /// The layer on its own; anything worn gets the classic body under it.
   static MascotLoadout _swatch(MascotItem item) => MascotLoadout({
-    if (item.slot
-        case MascotSlot.outfit || MascotSlot.headwear || MascotSlot.accessory)
-      MascotSlot.base: MascotLoadout.starter[MascotSlot.base],
+    if (item.slot.worn) MascotSlot.base: MascotLoadout.starter[MascotSlot.base],
     item.slot: item.assetKey,
   });
 
@@ -133,7 +131,11 @@ class _Indicator extends StatelessWidget {
     );
 
     return switch (status) {
-      WardrobeItemStatus.equipped => pill(t.blindRank, Icons.check_rounded),
+      WardrobeItemStatus.equipped => pill(
+        t.blindRank,
+        Icons.check_rounded,
+        'Equipped',
+      ),
       WardrobeItemStatus.owned => const SizedBox.shrink(),
       WardrobeItemStatus.buyable => pill(
         t.dailyDrop,

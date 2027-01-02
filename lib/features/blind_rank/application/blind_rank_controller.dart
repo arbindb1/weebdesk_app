@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
 import '../../../core/storage/arcade_state/arcade_state_repository.dart';
 import '../../arcade/domain/arcade_mode.dart';
+import '../../progression/application/progression_controller.dart';
 import '../data/blind_rank_repository.dart';
 import '../domain/blind_rank_item.dart';
 import '../domain/blind_rank_round.dart';
@@ -85,6 +86,11 @@ class BlindRankController extends AutoDisposeNotifier<BlindRankState> {
         ref
             .read(arcadeStateRepositoryProvider)
             .recordBlindRankRun(boldTopLock: _boldTop),
+      );
+      unawaited(
+        ref
+            .read(progressionControllerProvider.notifier)
+            .recordMatch(source: 'blind_rank', won: true),
       );
     }
     return true;

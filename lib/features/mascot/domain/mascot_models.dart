@@ -7,19 +7,32 @@ bool _bool(Object? v) => v == true || v == 1 || v == 'true';
 Map<String, dynamic> _map(Object? v) =>
     v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};
 
-/// The six cosplay layers, declared in back-to-front render order.
+/// The cosplay layers, declared in back-to-front render order.
 enum MascotSlot {
   background,
   base,
   outfit,
+  face,
   headwear,
   accessory,
+  aura,
   frame;
 
   /// Every layer but the body can be taken off.
   bool get removable => this != MascotSlot.base;
 
-  String get label => '${name[0].toUpperCase()}${name.substring(1)}';
+  /// Drawn on the mascot itself, not behind or around the whole avatar.
+  bool get worn => switch (this) {
+    background || base || frame => false,
+    outfit || face || headwear || accessory || aura => true,
+  };
+
+  String get label => switch (this) {
+    face => 'Face',
+    headwear => 'Headgear',
+    accessory => 'Props',
+    _ => '${name[0].toUpperCase()}${name.substring(1)}',
+  };
 }
 
 enum MascotRarity {

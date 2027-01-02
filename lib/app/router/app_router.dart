@@ -9,8 +9,6 @@ import '../../features/anime_guess_who/presentation/guess_who_screen.dart';
 import '../../features/anime_imposter/presentation/imposter_lobby_screen.dart';
 import '../../features/arcade/presentation/arcade_home_screen.dart';
 import '../../features/blind_rank/presentation/blind_rank_screen.dart';
-import '../../features/community/presentation/community_feed_screen.dart';
-import '../../features/community/presentation/post_detail_screen.dart';
 import '../../features/guild_gatekeeper/presentation/gatekeeper_screen.dart';
 import '../../features/keep_bench_cut/presentation/keep_bench_cut_screen.dart';
 import '../../features/leagues/presentation/leagues_screen.dart';
@@ -18,7 +16,6 @@ import '../../features/mascot/presentation/mascot_wardrobe_screen.dart';
 import '../../features/matches/presentation/match_history_screen.dart';
 import '../../features/pass_and_play/forehead_charades/presentation/forehead_charades_screen.dart';
 import '../../features/pass_and_play/pass_the_bomb/presentation/pass_the_bomb_screen.dart';
-import '../../features/pass_and_play/weeb_feud/presentation/weeb_feud_screen.dart';
 import '../../features/multiplayer/presentation/match_arena_screen.dart';
 import '../../features/multiplayer/presentation/matchmaking_queue_screen.dart';
 import '../../features/multiplayer/presentation/multiplayer_hub_screen.dart';
@@ -26,13 +23,14 @@ import '../../features/multiplayer/presentation/room_lobby_screen.dart';
 import '../../features/passport/presentation/passport_screen.dart';
 import '../../features/poster_snipe/presentation/poster_snipe_screen.dart';
 import '../../features/squad_builder/presentation/squad_builder_screen.dart';
+import '../../features/tier_list/presentation/tier_list_screen.dart';
 import '../../features/would_you_rather/presentation/would_you_rather_screen.dart';
 
 /// Every reachable path. Anything else (retired modes, stale deep links)
 /// lands on the Home Hub instead of an error screen.
 final _knownPath = RegExp(
   r'^/(join/[A-Za-z0-9]{6}|arcade(/(blind-rank|poster-snipe|squad-builder|'
-  r'keep-bench-cut|would-you-rather|blitz|gatekeeper|imposter|guess-who|pass-the-bomb|forehead-charades|weeb-feud|multiplayer(/queue|/room/[A-Za-z0-9]{6}|/match/[A-Za-z0-9]{6})?))?|community(/post/[^/]+)?|leagues|passport(/wardrobe|/matches)?)$',
+  r'keep-bench-cut|would-you-rather|tier-list|blitz|gatekeeper|imposter|guess-who|pass-the-bomb|forehead-charades|multiplayer(/queue|/room/[A-Za-z0-9]{6}|/match/[A-Za-z0-9]{6})?))?|leagues|passport(/wardrobe|/matches)?)$',
 );
 
 /// Lands an invite on the Multiplayer Hub, which opens the preview sheet.
@@ -94,6 +92,10 @@ final appRouter = GoRouter(
                   builder: (context, state) => const WouldYouRatherScreen(),
                 ),
                 GoRoute(
+                  path: 'tier-list',
+                  builder: (context, state) => const TierListScreen(),
+                ),
+                GoRoute(
                   path: 'blitz',
                   builder: (context, state) => const AnimeBlitzScreen(),
                 ),
@@ -151,29 +153,6 @@ final appRouter = GoRouter(
                       ),
                     ),
                   ],
-                ),
-                GoRoute(
-                  path: 'weeb-feud',
-                  // Covers the nav bar: a tab switch must not drop a match.
-                  parentNavigatorKey: _rootNavigatorKey,
-                  builder: (context, state) => const WeebFeudScreen(),
-                ),
-              ],
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/community',
-              builder: (context, state) => const CommunityFeedScreen(),
-              routes: [
-                GoRoute(
-                  path: 'post/:postId',
-                  builder: (context, state) => PostDetailScreen(
-                    // A malformed id falls through to the API's 404.
-                    postId: int.tryParse(state.pathParameters['postId']!) ?? 0,
-                  ),
                 ),
               ],
             ),
@@ -233,11 +212,6 @@ class _AppShell extends StatelessWidget {
             icon: Icons.sports_esports_outlined,
             activeIcon: Icons.sports_esports,
             label: 'Arcade',
-          ),
-          ArcadeNavItem(
-            icon: Icons.forum_outlined,
-            activeIcon: Icons.forum,
-            label: 'Community',
           ),
           ArcadeNavItem(
             icon: Icons.emoji_events_outlined,

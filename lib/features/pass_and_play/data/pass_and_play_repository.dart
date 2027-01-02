@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/dio_client.dart';
 import '../../../core/network/json.dart';
+import '../../progression/data/match_outbox.dart';
 import '../domain/party_reward.dart';
 import '../pass_the_bomb/domain/bomb_pack.dart';
 import '../pass_the_bomb/domain/bomb_prompt.dart';
@@ -58,7 +59,8 @@ class PassAndPlayRepository {
   );
 
   /// Grants casual XP and coins and logs the history row. Replaying a key
-  /// does not award twice. Returns null when offline or rejected.
+  /// does not award twice. Returns null when offline or rejected; an offline
+  /// party is queued and paid on the next progression refresh.
   Future<PartyReward?> completePassAndPlaySession({
     required String gameType,
     required String idempotencyKey,
@@ -67,22 +69,23 @@ class PassAndPlayRepository {
     required int durationSeconds,
     required Map<String, dynamic> summary,
   }) async {
+    final body = <String, dynamic>{
+      'game_type': gameType,
+      'idempotency_key': idempotencyKey,
+      'players_count': playersCount,
+      // The server's accepted ranges.
+      'rounds_played': roundsPlayed.clamp(1, 30),
+      'duration_seconds': durationSeconds.clamp(10, 7200),
+      'summary': summary,
+    };
     try {
-      final response = await _dio.post<Object?>(
-        completePath,
-        data: {
-          'game_type': gameType,
-          'idempotency_key': idempotencyKey,
-          'players_count': playersCount,
-          // The server's accepted ranges.
-          'rounds_played': roundsPlayed.clamp(1, 30),
-          'duration_seconds': durationSeconds.clamp(10, 7200),
-          'summary': summary,
-        },
-      );
+      final response = await _dio.post<Object?>(completePath, data: body);
       return PartyReward.fromJson(response.data as Json);
     } catch (error) {
       debugPrint('Party completion failed: $error');
+      if (MatchOutbox.shouldRetry(error)) {
+        await const MatchOutbox().add(completePath, body);
+      }
       return null;
     }
   }

@@ -84,6 +84,7 @@ class _ImposterOnlineTabState extends ConsumerState<ImposterOnlineTab> {
                 icon: Icons.add_circle_outline_rounded,
                 loading: busy,
                 onPressed: nickOk
+                    // `_nickname` reads the field's text at tap time.
                     ? () => controller.create(
                         nickname: _nickname,
                         clueRounds: _rounds,

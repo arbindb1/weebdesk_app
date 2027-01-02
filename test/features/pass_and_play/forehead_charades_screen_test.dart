@@ -188,6 +188,48 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('swiping right scores and left passes, once per swipe', (
+    tester,
+  ) async {
+    setScreen(tester, kLandscape);
+    await openRound(tester);
+    await tapKey(tester, 'charades-tap-start');
+    await countDown(tester);
+    const centre = Offset(422, 195);
+
+    // A live drag shows which way the card will count.
+    final drag = await tester.startGesture(centre);
+    await drag.moveBy(const Offset(60, 0));
+    await drag.moveBy(const Offset(60, 0));
+    await tester.pump();
+    expect(find.byKey(const Key('charades-cue-correct')), findsOneWidget);
+    await drag.up();
+    await tester.pump();
+    expect(find.text('CORRECT!'), findsOneWidget);
+
+    // Swiping again while the verdict shows does nothing.
+    await tester.dragFrom(centre, const Offset(200, 0));
+    await wait(tester, 750);
+    expectScore(1);
+
+    await tester.dragFrom(centre, const Offset(-200, 0));
+    await tester.pump();
+    expect(find.text('PASS'), findsOneWidget);
+    await wait(tester, 750);
+    expectScore(1);
+
+    // Too short to count.
+    await tester.dragFrom(centre, const Offset(30, 0));
+    await tester.pump();
+    expect(find.text('CORRECT!'), findsNothing);
+    expectScore(1);
+
+    expect(tester.takeException(), isNull);
+    // Leaving mid-round releases the orientation lock.
+    await tester.pumpWidget(const SizedBox());
+    expect(orientations(), isEmpty);
+  });
+
   testWidgets('a broken sensor leaves taps working', (tester) async {
     setScreen(tester, kLandscape);
     await openRound(tester);

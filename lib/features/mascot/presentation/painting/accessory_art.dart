@@ -2,113 +2,292 @@ import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
 
+import 'mascot_anchors.dart';
 import 'mascot_brush.dart';
 import 'mascot_palette.dart';
 
-void paintAccessory(Canvas canvas, String key, MascotPalette p) {
+const Color _skin = Color(0xFFFDE7D3);
+const Color _wood = Color(0xFF9A6B3F);
+
+void paintAccessory(
+  Canvas canvas,
+  String key,
+  MascotPalette p, {
+  bool behind = false,
+}) {
+  // Back-mounted gear is the only thing drawn under the body.
+  if (behind) {
+    if (key == 'acc_katana_hilt') _katana(canvas, p);
+    return;
+  }
+  const paw = MascotAnchor.wavingPaw;
   switch (key) {
     case 'acc_bento_box':
-      sticker(canvas, _box(const Rect.fromLTWH(61, 66, 26, 17), 4), p.primary);
       sticker(
         canvas,
-        _box(const Rect.fromLTWH(59, 62, 30, 7), 3),
-        p.accent,
+        roundedBox(const Rect.fromLTWH(7, 74, 24, 15), 4),
+        p.primary,
         1.6,
       );
+      sticker(
+        canvas,
+        roundedBox(const Rect.fromLTWH(5.5, 71, 27, 6), 3),
+        p.accent,
+        1.4,
+      );
       canvas.drawLine(
-        const Offset(74, 69),
-        const Offset(74, 83),
-        strokePaint(p.accent, 3),
+        const Offset(19, 77),
+        const Offset(19, 89),
+        strokePaint(p.accent, 2.6),
       );
     case 'acc_paper_fan':
-      canvas.drawLine(
-        const Offset(76, 66),
-        const Offset(72, 84),
-        strokePaint(kMascotInk, 4),
-      );
-      sticker(canvas, circlePath(const Offset(78, 57), 13), p.primary);
+      const at = Offset(84, 29);
+      canvas.drawLine(paw, at, strokePaint(kMascotInk, 3));
+      sticker(canvas, circlePath(at, 11), p.primary, 1.6);
       for (var i = 0; i < 8; i++) {
         canvas.drawLine(
-          const Offset(77, 62),
-          const Offset(78, 57) + Offset.fromDirection(i * math.pi / 4, 11),
-          strokePaint(p.accent, 1.2),
+          at,
+          at + Offset.fromDirection(i * math.pi / 4, 9),
+          strokePaint(p.accent, 1),
         );
       }
-      canvas.drawCircle(const Offset(78, 56), 3.5, fillPaint(p.accent));
+      canvas.drawCircle(at, 2.8, fillPaint(p.accent));
     case 'acc_glow_sticks':
-      for (final (from, to, color) in [
-        (const Offset(70, 82), const Offset(87, 50), p.primary),
-        (const Offset(82, 80), const Offset(68, 52), p.accent),
+      for (final (to, color) in [
+        (const Offset(94, 23), p.primary),
+        (const Offset(72, 22), p.accent),
       ]) {
         canvas
-          ..drawLine(from, to, strokePaint(color.withValues(alpha: 0.4), 9))
-          ..drawLine(from, to, strokePaint(color, 4.5))
-          ..drawLine(from, to, strokePaint(kMascotPaper, 1.4));
+          ..drawLine(paw, to, strokePaint(color.withValues(alpha: 0.4), 7))
+          ..drawLine(paw, to, strokePaint(color, 3.6))
+          ..drawLine(paw, to, strokePaint(kMascotPaper, 1.1));
       }
     case 'acc_familiar_orb':
-      const at = Offset(79, 33);
+      const at = Offset(84, 23);
       canvas
-        ..drawCircle(at, 14, fillPaint(p.primary.withValues(alpha: 0.3)))
+        ..drawCircle(at, 12, fillPaint(p.primary.withValues(alpha: 0.3)))
         ..drawOval(
-          Rect.fromCenter(center: at, width: 29, height: 10),
-          strokePaint(p.accent, 1.6),
+          Rect.fromCenter(center: at, width: 25, height: 9),
+          strokePaint(p.accent, 1.4),
         );
-      sticker(canvas, circlePath(at, 8), p.primary, 1.6);
-      canvas
-        ..drawCircle(
-          at + const Offset(-2.5, -2.5),
-          2.4,
-          fillPaint(kMascotPaper),
-        )
-        ..drawPath(
-          starPath(const Offset(68, 20), 3.5, points: 4),
-          fillPaint(p.primary),
-        );
+      sticker(canvas, circlePath(at, 7), p.primary, 1.4);
+      canvas.drawCircle(
+        at + const Offset(-2.2, -2.2),
+        2,
+        fillPaint(kMascotPaper),
+      );
     case 'acc_spirit_blade':
       canvas
         ..save()
-        ..translate(75, 60)
-        ..rotate(0.5);
+        ..translate(85, 72)
+        ..rotate(0.3);
       canvas.drawLine(
-        const Offset(0, -32),
-        const Offset(0, 8),
-        strokePaint(p.accent.withValues(alpha: 0.4), 11),
+        const Offset(0, -22),
+        const Offset(0, 6),
+        strokePaint(p.accent.withValues(alpha: 0.4), 9),
       );
       sticker(
         canvas,
         polygon(const [
-          Offset(0, -36),
-          Offset(3.5, -28),
-          Offset(3.5, 8),
-          Offset(-3.5, 8),
-          Offset(-3.5, -28),
+          Offset(0, -26),
+          Offset(3, -19),
+          Offset(3, 6),
+          Offset(-3, 6),
+          Offset(-3, -19),
+        ]),
+        p.primary,
+        1.4,
+      );
+      sticker(
+        canvas,
+        roundedBox(const Rect.fromLTWH(-7.5, 6, 15, 4), 2),
+        p.accent,
+        1.4,
+      );
+      sticker(
+        canvas,
+        roundedBox(const Rect.fromLTWH(-2.4, 10, 4.8, 9), 2),
+        p.accent,
+        1.4,
+      );
+      canvas.restore();
+    case 'acc_katana_hilt':
+      // The strap across the chest holds the sheath in place.
+      final strap = Path()
+        ..moveTo(33, 53)
+        ..quadraticBezierTo(48, 66, 66, 74);
+      canvas
+        ..drawPath(strap, strokePaint(kMascotInk, 4))
+        ..drawPath(strap, strokePaint(p.accent, 2.4));
+    case 'acc_scroll':
+      sticker(
+        canvas,
+        roundedBox(const Rect.fromLTWH(9, 72, 23, 13), 2),
+        p.primary,
+        1.4,
+      );
+      for (final x in const [7.0, 29.0]) {
+        sticker(
+          canvas,
+          roundedBox(Rect.fromLTWH(x, 69.5, 5, 18), 2.5),
+          _wood,
+          1.4,
+        );
+      }
+      canvas.drawLine(
+        const Offset(20, 72),
+        const Offset(20, 85),
+        strokePaint(p.accent, 3),
+      );
+    case 'acc_ramen_bowl':
+      for (final x in const [13.0, 20.0, 27.0]) {
+        canvas.drawPath(
+          Path()
+            ..moveTo(x, 70)
+            ..quadraticBezierTo(x - 3, 66, x, 63)
+            ..quadraticBezierTo(x + 3, 60, x, 57),
+          strokePaint(kMascotInk.withValues(alpha: 0.35), 1.4),
+        );
+      }
+      canvas
+        ..drawLine(
+          const Offset(22, 75),
+          const Offset(36, 61),
+          strokePaint(_wood, 1.8),
+        )
+        ..drawLine(
+          const Offset(26, 76),
+          const Offset(38, 66),
+          strokePaint(_wood, 1.8),
+        );
+      sticker(
+        canvas,
+        Path()
+          ..moveTo(6, 74)
+          ..lineTo(34, 74)
+          ..quadraticBezierTo(33, 89, 20, 89)
+          ..quadraticBezierTo(7, 89, 6, 74)
+          ..close(),
+        p.primary,
+        1.6,
+      );
+      sticker(
+        canvas,
+        Path()..addOval(const Rect.fromLTWH(6, 70, 28, 8)),
+        p.accent,
+        1.4,
+      );
+      sticker(canvas, circlePath(const Offset(14, 73.5), 3), kMascotPaper, 0.8);
+      canvas.drawCircle(const Offset(14, 73.5), 1, fillPaint(p.primary));
+    case 'acc_boba_cup':
+      canvas.drawLine(
+        const Offset(84, 33),
+        const Offset(88, 22),
+        strokePaint(p.accent, 2.8),
+      );
+      sticker(
+        canvas,
+        polygon(const [
+          Offset(73, 34),
+          Offset(91, 34),
+          Offset(88, 56),
+          Offset(76, 56),
         ]),
         p.primary,
         1.6,
       );
       sticker(
         canvas,
-        _box(const Rect.fromLTWH(-9, 8, 18, 5), 2),
-        p.accent,
-        1.6,
+        roundedBox(const Rect.fromLTWH(71.5, 31, 21, 4.5), 2),
+        kMascotPaper,
+        1.2,
       );
-      sticker(
-        canvas,
-        _box(const Rect.fromLTWH(-2.8, 13, 5.6, 12), 2),
-        p.accent,
-      );
-      canvas.restore();
-    default:
-      // Aura sparks.
-      for (final (x, y, r) in const [
-        (82.0, 36.0, 7.0),
-        (17.0, 44.0, 5.0),
-        (83.0, 66.0, 4.0),
+      for (final at in const [
+        Offset(79, 52),
+        Offset(84, 53),
+        Offset(82, 49),
+        Offset(86, 49),
       ]) {
-        sticker(canvas, starPath(Offset(x, y), r, points: 4), p.primary, 1.2);
+        canvas.drawCircle(at, 1.8, fillPaint(kMascotInk));
+      }
+      // The paw wraps the cup.
+      sticker(canvas, circlePath(const Offset(75, 46), 4), _skin, 1.2);
+    case 'acc_talismans':
+      for (final (at, angle) in const [
+        (Offset(10, 36), -0.3),
+        (Offset(13, 68), 0.2),
+        (Offset(88, 60), -0.15),
+        (Offset(87, 24), 0.35),
+      ]) {
+        canvas
+          ..save()
+          ..translate(at.dx, at.dy)
+          ..rotate(angle);
+        sticker(
+          canvas,
+          roundedBox(const Rect.fromLTWH(-4, -9, 8, 18), 1),
+          p.primary,
+          1.2,
+        );
+        canvas
+          ..drawCircle(const Offset(0, -5), 1.6, fillPaint(p.accent))
+          ..drawPath(
+            Path()
+              ..moveTo(-2, -1)
+              ..lineTo(2, -1)
+              ..moveTo(0, -1)
+              ..lineTo(0, 6)
+              ..moveTo(-2, 2)
+              ..lineTo(2, 4),
+            strokePaint(p.accent, 1),
+          )
+          ..restore();
+      }
+    default:
+      for (final (at, r) in const [
+        (Offset(86, 62), 6.0),
+        (Offset(13, 68), 4.0),
+        (Offset(84, 76), 3.0),
+      ]) {
+        sticker(canvas, starPath(at, r, points: 4), p.primary, 1.2);
       }
   }
 }
 
-Path _box(Rect rect, double radius) =>
-    Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)));
+/// Hilt rising over the shoulder, sheath tip out past the opposite hip.
+void _katana(Canvas canvas, MascotPalette p) {
+  canvas
+    ..save()
+    ..translate(48, 66)
+    ..rotate(-1.02);
+  sticker(
+    canvas,
+    roundedBox(const Rect.fromLTWH(-3.5, -25, 7, 59), 3),
+    p.primary,
+    1.6,
+  );
+  sticker(
+    canvas,
+    roundedBox(const Rect.fromLTWH(-2.8, -50, 5.6, 24), 2),
+    p.accent,
+    1.6,
+  );
+  for (var y = -46.0; y < -28; y += 4.5) {
+    canvas.drawPath(
+      polygon([
+        Offset(0, y - 2),
+        Offset(2.2, y),
+        Offset(0, y + 2),
+        Offset(-2.2, y),
+      ]),
+      fillPaint(p.primary),
+    );
+  }
+  sticker(
+    canvas,
+    roundedBox(const Rect.fromLTWH(-7, -28, 14, 4), 2),
+    p.accent,
+    1.4,
+  );
+  canvas.restore();
+}

@@ -11,6 +11,10 @@ void main() {
   tearDown(tearDownTestHive);
 
   testWidgets('Arcade home renders mode tiles', (WidgetTester tester) async {
+    // Tall enough to lay out every tile at once.
+    tester.view.physicalSize = const Size(390, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(const ProviderScope(child: AniRankApp()));
     await tester.pump(const Duration(seconds: 1));
 

@@ -45,13 +45,13 @@ class ImposterRoomScreen extends ConsumerWidget {
             .compareTo(room.players.indexWhere((p) => p.id == b.playerId));
       });
     return ImposterResultView(
-      imposterName: room.nameOf(r.imposterId),
+      imposterName: r.imposterName ?? room.nameOf(r.imposterId),
       character: r.character,
       won: room.iWon,
       clues: [
         for (final c in ordered)
           ImposterClueEntry(
-            player: room.nameOf(c.playerId),
+            player: c.playerName ?? room.nameOf(c.playerId),
             word: c.word,
             isImposter: c.playerId == r.imposterId,
           ),

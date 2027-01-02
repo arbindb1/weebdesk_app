@@ -101,13 +101,21 @@ class _PlayerRow extends StatelessWidget {
   }
 }
 
-/// 25s countdown bar driven by the server's `turn_ends_at`.
+/// Countdown bar driven by the server's `turn_ends_at`.
 class ImposterTurnBar extends StatefulWidget {
-  const ImposterTurnBar({super.key, required this.endsAt});
+  const ImposterTurnBar({
+    super.key,
+    required this.endsAt,
+    this.seconds = turnSeconds,
+  });
 
   final DateTime endsAt;
 
+  /// Full length of the bar.
+  final int seconds;
+
   static const int turnSeconds = 25;
+  static const int voteSeconds = 30;
 
   @override
   State<ImposterTurnBar> createState() => _ImposterTurnBarState();
@@ -135,7 +143,7 @@ class _ImposterTurnBarState extends State<ImposterTurnBar> {
   Widget build(BuildContext context) {
     final t = context.arcade;
     final left = widget.endsAt.difference(DateTime.now()).inMilliseconds / 1000;
-    final fraction = (left / ImposterTurnBar.turnSeconds).clamp(0.0, 1.0);
+    final fraction = (left / widget.seconds).clamp(0.0, 1.0);
     final urgent = left <= 5;
     return Row(
       children: [

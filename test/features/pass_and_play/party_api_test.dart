@@ -202,7 +202,7 @@ void main() {
     );
   }
 
-  testWidgets('the Pass & Play tab opens all three games', (tester) async {
+  testWidgets('the Pass & Play tab opens both games', (tester) async {
     setScreen(tester, kDesignSize);
     await tester.pumpWidget(
       ProviderScope(
@@ -220,7 +220,6 @@ void main() {
     for (final (mode, opened) in [
       ('passTheBomb', 'bomb-start'),
       ('foreheadCharades', null),
-      ('weebFeud', 'feud-start'),
     ]) {
       final card = find.byKey(Key('mode-$mode'));
       await tester.scrollUntilVisible(

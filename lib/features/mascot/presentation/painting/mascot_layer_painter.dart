@@ -2,8 +2,9 @@ import 'package:flutter/rendering.dart';
 
 import '../../domain/mascot_models.dart';
 import 'accessory_art.dart';
+import 'aura_art.dart';
 import 'background_art.dart';
-import 'base_art.dart';
+import 'face_art.dart';
 import 'frame_art.dart';
 import 'headwear_art.dart';
 import 'mascot_palette.dart';
@@ -16,12 +17,16 @@ class MascotLayerPainter extends CustomPainter {
     required this.assetKey,
     required this.palette,
     required this.circular,
+    this.behind = false,
   });
 
   final MascotSlot slot;
   final String assetKey;
   final MascotPalette palette;
   final bool circular;
+
+  /// Draws the part of a cosmetic that sits under the mascot.
+  final bool behind;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -31,14 +36,19 @@ class MascotLayerPainter extends CustomPainter {
     switch (slot) {
       case MascotSlot.background:
         paintBackground(canvas, assetKey, palette);
+      // The body is the mascot image, not vector art.
       case MascotSlot.base:
-        paintBase(canvas, assetKey, palette);
+        break;
       case MascotSlot.outfit:
-        paintOutfit(canvas, assetKey, palette);
+        paintOutfit(canvas, assetKey, palette, behind: behind);
+      case MascotSlot.face:
+        paintFace(canvas, assetKey, palette, behind: behind);
       case MascotSlot.headwear:
-        paintHeadwear(canvas, assetKey, palette);
+        paintHeadwear(canvas, assetKey, palette, behind: behind);
       case MascotSlot.accessory:
-        paintAccessory(canvas, assetKey, palette);
+        paintAccessory(canvas, assetKey, palette, behind: behind);
+      case MascotSlot.aura:
+        paintAura(canvas, assetKey, palette, behind: behind);
       case MascotSlot.frame:
         paintFrame(canvas, assetKey, palette, circular: circular);
     }
@@ -50,5 +60,6 @@ class MascotLayerPainter extends CustomPainter {
       old.slot != slot ||
       old.assetKey != assetKey ||
       old.palette != palette ||
-      old.circular != circular;
+      old.circular != circular ||
+      old.behind != behind;
 }

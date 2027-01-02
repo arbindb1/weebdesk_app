@@ -9,8 +9,6 @@ import 'package:tilt_shine_card_sensors/tilt_shine_card_sensors.dart';
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/ui/arcade_button.dart';
 import '../../../../core/ui/arcade_sheet.dart';
-import '../../../community/domain/share_post_type.dart';
-import '../../../community/presentation/share/share_to_community_sheet.dart';
 import '../../../mascot/application/mascot_wardrobe_controller.dart';
 import '../../../progression/application/progression_controller.dart';
 import '../../application/guild_archetype_controller.dart';
@@ -36,9 +34,6 @@ class GuildLicenseSection extends ConsumerStatefulWidget {
 
 class _GuildLicenseSectionState extends ConsumerState<GuildLicenseSection> {
   final _controller = TiltShineController();
-
-  /// Debug-only finish preview; null uses the real level.
-  GuildRank? _debugRank;
 
   /// Physical motion tilt: on by default on phones, off on web/desktop.
   bool _motion =
@@ -160,6 +155,19 @@ class _GuildLicenseSectionState extends ConsumerState<GuildLicenseSection> {
     );
   }
 
+  Future<void> _equip(GuildRank rank) async {
+    final error = await ref
+        .read(progressionControllerProvider.notifier)
+        .equipLicenseTier(
+          rank.label,
+          minLevel: GuildCardTierTheme.levelFor(rank),
+        );
+    if (error == null || !mounted) return;
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(error)));
+  }
+
   Future<void> _pickArchetype() async {
     final picked = await showArcadeSheet<String>(
       context,
@@ -181,17 +189,6 @@ class _GuildLicenseSectionState extends ConsumerState<GuildLicenseSection> {
     }
   }
 
-  void _share(GuildProfile p, GuildLicenseSnapshot snapshot) =>
-      showShareToCommunitySheet(
-        context,
-        postType: SharePostType.guildLicense,
-        title: '${p.rank.label} · ${p.archetype}',
-        defaultCaption:
-            'Just got my ${p.rank.label} Guild License. '
-            'Beat that.',
-        metadata: snapshot.toMetadataJson(),
-      );
-
   @override
   Widget build(BuildContext context) {
     final accent = context.arcade.dailyDrop;
@@ -207,25 +204,28 @@ class _GuildLicenseSectionState extends ConsumerState<GuildLicenseSection> {
         .snapshot
         ?.metadataByKey;
 
-    final level = _debugRank == null
-        ? profile.level
-        : GuildCardTierTheme.levelFor(_debugRank!);
-    final tier = GuildCardTierTheme.fromLevel(level);
-    final base = GuildLicenseSnapshot.fromProfile(
+    final level = profile.level;
+    // The equipped finish, unless the level no longer covers it. Gating uses
+    // the server level, never the offline estimate on the card.
+    final chosenRank = GuildProfile.parseRank(progression.licenseTier ?? '');
+    final finish =
+        chosenRank != null &&
+            progression.level >= GuildCardTierTheme.levelFor(chosenRank)
+        ? chosenRank
+        : GuildCardTierTheme.rankForLevel(level);
+    final snapshot = GuildLicenseSnapshot.fromProfile(
       profile,
       displayName: widget.stats.displayName,
       progression: progression,
       loadout: progression.mascotLoadout,
     );
-    final snapshot = _debugRank == null
-        ? base
-        : base.copyWith(level: level, rankTier: _debugRank!.label);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         GuildLicenseCard(
           snapshot: snapshot,
+          finish: finish,
           controller: _controller,
           enableSensors: true,
           sensorsActive: _motion && !_exporting,
@@ -266,13 +266,12 @@ class _GuildLicenseSectionState extends ConsumerState<GuildLicenseSection> {
         ),
         const SizedBox(height: 4),
         TierUpgradeCue(level: level),
-        if (kDebugMode) ...[
-          const SizedBox(height: 8),
-          TierDebugBar(
-            selected: tier.rank,
-            onPick: (r) => setState(() => _debugRank = r),
-          ),
-        ],
+        const SizedBox(height: 10),
+        TierPicker(
+          level: progression.level,
+          equipped: finish,
+          onEquip: _equip,
+        ),
         const SizedBox(height: 14),
         Row(
           children: [
@@ -303,14 +302,6 @@ class _GuildLicenseSectionState extends ConsumerState<GuildLicenseSection> {
             ),
           ],
         ),
-        const SizedBox(height: 10),
-        ArcadeButton(
-          key: const Key('guild-share-community'),
-          label: 'Share License to Community',
-          icon: Icons.groups_rounded,
-          accent: accent,
-          onPressed: () => _share(profile, snapshot),
-        ),
       ],
     );
   }
@@ -323,6 +314,7 @@ class GuildLicenseCard extends StatefulWidget {
   const GuildLicenseCard({
     super.key,
     required this.snapshot,
+    this.finish,
     this.controller,
     this.enableSensors = false,
     this.sensorsActive = true,
@@ -335,6 +327,9 @@ class GuildLicenseCard extends StatefulWidget {
   });
 
   final GuildLicenseSnapshot snapshot;
+
+  /// Equipped card finish; null follows the snapshot's level.
+  final GuildRank? finish;
 
   /// Supplied by a parent that needs flip/export; otherwise the card owns one.
   final TiltShineController? controller;
@@ -375,7 +370,10 @@ class _GuildLicenseCardState extends State<GuildLicenseCard> {
   @override
   Widget build(BuildContext context) {
     final snapshot = widget.snapshot;
-    final tier = GuildCardTierTheme.fromLevel(snapshot.level);
+    final finish = widget.finish;
+    final tier = finish == null
+        ? GuildCardTierTheme.fromLevel(snapshot.level)
+        : GuildCardTierTheme.forRank(finish);
     final flip = widget.enableFlip;
 
     Widget card = TiltShineCard(

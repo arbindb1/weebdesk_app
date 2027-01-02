@@ -11,15 +11,6 @@ const Offset kMascotCenter = Offset(50, 50);
 const Color kMascotInk = ArcadePalette.ink;
 const Color kMascotPaper = ArcadePalette.surface;
 
-/// The mochi body, shared by the base and everything that wraps it.
-Path mascotBodyPath() => Path()
-  ..moveTo(50, 27)
-  ..cubicTo(70, 27, 80, 46, 80, 64)
-  ..cubicTo(80, 82, 68, 90, 50, 90)
-  ..cubicTo(32, 90, 20, 82, 20, 64)
-  ..cubicTo(20, 46, 30, 27, 50, 27)
-  ..close();
-
 Paint fillPaint(Color color) => Paint()..color = color;
 
 Paint strokePaint(Color color, double width) => Paint()
@@ -52,3 +43,15 @@ Path starPath(Offset center, double radius, {int points = 5}) {
           ),
   ]);
 }
+
+Path roundedBox(Rect rect, double radius) =>
+    Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)));
+
+/// A teardrop flame, [r] wide each way from [at].
+Path flamePath(Offset at, double r) => Path()
+  ..moveTo(at.dx, at.dy - r * 1.5)
+  ..quadraticBezierTo(at.dx + r * 0.2, at.dy - r * 0.6, at.dx + r, at.dy)
+  ..quadraticBezierTo(at.dx + r, at.dy + r, at.dx, at.dy + r)
+  ..quadraticBezierTo(at.dx - r, at.dy + r, at.dx - r, at.dy)
+  ..quadraticBezierTo(at.dx - r * 0.4, at.dy - r * 0.6, at.dx, at.dy - r * 1.5)
+  ..close();

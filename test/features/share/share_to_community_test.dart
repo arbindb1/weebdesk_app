@@ -76,7 +76,7 @@ void main() {
     setUp(initTestHive);
     tearDown(tearDownTestHive);
 
-    testWidgets('flips and opens the share sheet without overflow', (
+    testWidgets('flips without overflow and offers no Community share', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(320, 800);
@@ -98,19 +98,15 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       expect(find.text('ADVENTURER GUILD ID'), findsOneWidget);
 
+      await tester.ensureVisible(find.byKey(const Key('guild-flip-button')));
+      await tester.pump(const Duration(seconds: 1));
       await tester.tap(find.byKey(const Key('guild-flip-button')));
       await tester.pump();
       await tester.pump(const Duration(seconds: 2));
       expect(find.text('GUILD RECORD'), findsOneWidget);
       expect(find.text('Flip to Front'), findsNWidgets(1));
 
-      await tester.ensureVisible(
-        find.byKey(const Key('guild-share-community')),
-      );
-      await tester.tap(find.byKey(const Key('guild-share-community')));
-      await tester.pump(const Duration(seconds: 2));
-      expect(find.text('SHARE TO COMMUNITY'), findsOneWidget);
-      expect(find.byKey(const Key('share-caption-field')), findsOneWidget);
+      expect(find.byKey(const Key('guild-share-community')), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });

@@ -3,13 +3,16 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/arcade_theme.dart';
 import '../../../../core/ui/arcade_tile.dart';
 import '../../domain/imposter_models.dart';
+import 'imposter_clue_board.dart';
 
 /// 2-column suspect grid. Own card is disabled; a tap locks the vote in.
 class ImposterVoteGrid extends StatefulWidget {
   const ImposterVoteGrid({super.key, required this.room, required this.onVote});
 
   final ImposterRoom room;
-  final ValueChanged<int> onVote;
+
+  /// Resolves to false when the vote failed and may be cast again.
+  final Future<bool> Function(int targetId) onVote;
 
   @override
   State<ImposterVoteGrid> createState() => _ImposterVoteGridState();
@@ -17,6 +20,23 @@ class ImposterVoteGrid extends StatefulWidget {
 
 class _ImposterVoteGridState extends State<ImposterVoteGrid> {
   int? _picked;
+
+  Future<void> _vote(int id) async {
+    setState(() => _picked = id);
+    final sent = await widget.onVote(id);
+    if (sent || !mounted) return;
+    setState(() => _picked = null);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("That vote didn't go through. Try again.")),
+    );
+  }
+
+  @override
+  void didUpdateWidget(ImposterVoteGrid old) {
+    super.didUpdateWidget(old);
+    // The server voids a vote when its target leaves the room.
+    if (old.room.iVoted && !widget.room.iVoted) _picked = null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +67,13 @@ class _ImposterVoteGridState extends State<ImposterVoteGrid> {
           textAlign: TextAlign.center,
           style: text.titleMedium,
         ),
+        if (room.turnEndsAt != null) ...[
+          const SizedBox(height: 10),
+          ImposterTurnBar(
+            endsAt: room.turnEndsAt!,
+            seconds: ImposterTurnBar.voteSeconds,
+          ),
+        ],
         const SizedBox(height: 12),
         GridView.count(
           crossAxisCount: 2,
@@ -63,10 +90,7 @@ class _ImposterVoteGridState extends State<ImposterVoteGrid> {
                 enabled: p.id != room.meId && !locked,
                 semanticLabel: 'Vote ${p.name}',
                 padding: const EdgeInsets.all(8),
-                onTap: () {
-                  setState(() => _picked = p.id);
-                  widget.onVote(p.id);
-                },
+                onTap: () => _vote(p.id),
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

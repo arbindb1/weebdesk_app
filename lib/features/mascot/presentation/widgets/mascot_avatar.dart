@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/mascot_models.dart';
 import '../painting/frame_art.dart';
+import '../painting/mascot_anchors.dart';
 import '../painting/mascot_layer_painter.dart';
 import '../painting/mascot_palette.dart';
 
@@ -18,51 +19,16 @@ const Map<String, String> kMascotLayerAssets = {};
 /// Share of the avatar kept as breathing room around the mascot.
 const double _kMascotInset = 0.05;
 
-/// Where a cosmetic sits on the real mascot. The vector art is drawn on a
-/// 100 x 100 canvas, so each slot is scaled about [pivot] and nudged by
-/// ([dx], [dy]), all in canvas units.
-class _Anchor {
-  const _Anchor(
-    this.scaleX,
-    this.scaleY,
-    this.pivot, {
-    this.dx = 0,
-    this.dy = 0,
-  });
-
-  final double scaleX;
-  final double scaleY;
-  final Offset pivot;
-  final double dx;
-  final double dy;
-
-  Matrix4 matrix(double unit) =>
-      Matrix4.translationValues(
-          (pivot.dx + dx) * unit,
-          (pivot.dy + dy) * unit,
-          0,
-        )
-        ..multiply(Matrix4.diagonal3Values(scaleX, scaleY, 1))
-        ..multiply(
-          Matrix4.translationValues(-pivot.dx * unit, -pivot.dy * unit, 0),
-        );
-}
-
-const Map<MascotSlot, _Anchor> _anchors = {
-  // Over the hood top, between the two controller ears, clear of the eyes.
-  MascotSlot.headwear: _Anchor(0.7, 0.7, Offset(50, 30), dy: -12),
-  // Narrowed to the hoodie torso, hem near the feet.
-  MascotSlot.outfit: _Anchor(0.62, 1.0, Offset(50, 90), dx: -3, dy: -2),
-  // Floats beside the waving arm.
-  MascotSlot.accessory: _Anchor(0.95, 0.95, Offset(50, 50), dx: 4, dy: 6),
-};
-
 /// Which parts of the mascot to draw, so a parent can put each on its own
 /// parallax plane. The default draws all of them.
 enum MascotPart { background, body, frame }
 
-/// The player's cosplay mascot, back to front: background, the real mascot
-/// (tinted by its `base_*` variant), outfit, headwear, accessory, frame.
+/// The player's cosplay mascot, back to front: background, whatever hangs
+/// behind the body, the real mascot (tinted by its `base_*` variant), outfit,
+/// face, headwear, prop, aura, frame.
+///
+/// Cosmetics share the mascot image's box and are drawn from [MascotAnchor],
+/// so one layout serves every size.
 class MascotAvatar extends StatelessWidget {
   const MascotAvatar({
     super.key,
@@ -84,7 +50,7 @@ class MascotAvatar extends StatelessWidget {
   /// Palette hints from the catalog, keyed by asset key.
   final Map<String, Map<String, dynamic>>? metadataByKey;
 
-  /// `body` is the mascot plus outfit, headwear and accessory.
+  /// `body` is the mascot plus everything worn.
   final Set<MascotPart> parts;
 
   MascotPalette _palette(String key) =>
@@ -101,22 +67,8 @@ class MascotAvatar extends StatelessWidget {
       children: [
         if (parts.contains(MascotPart.background) && background != null)
           _clipped(_vector(MascotSlot.background, background)),
-        if (parts.contains(MascotPart.body)) ...[
-          Padding(
-            padding: EdgeInsets.all(size * _kMascotInset),
-            child: _MascotBody(
-              baseKey: loadout[MascotSlot.base] ?? 'base_classic',
-              palette: _palette(loadout[MascotSlot.base] ?? 'base_classic'),
-              size: size * (1 - 2 * _kMascotInset),
-            ),
-          ),
-          for (final slot in const [
-            MascotSlot.outfit,
-            MascotSlot.headwear,
-            MascotSlot.accessory,
-          ])
-            if (loadout[slot] case final key?) _overlay(slot, key),
-        ],
+        if (parts.contains(MascotPart.body))
+          circular ? ClipOval(child: _body()) : _body(),
         if (parts.contains(MascotPart.frame) && frame != null)
           _clipped(_vector(MascotSlot.frame, frame)),
       ],
@@ -138,33 +90,44 @@ class MascotAvatar extends StatelessWidget {
           child: child,
         );
 
-  Widget _vector(MascotSlot slot, String key) => CustomPaint(
-    key: ValueKey('mascot-${slot.name}-$key'),
-    painter: MascotLayerPainter(
-      slot: slot,
-      assetKey: key,
-      palette: _palette(key),
-      circular: circular,
-    ),
-  );
+  Widget _vector(MascotSlot slot, String key, {bool behind = false}) =>
+      CustomPaint(
+        key: ValueKey('mascot-${behind ? 'behind-' : ''}${slot.name}-$key'),
+        painter: MascotLayerPainter(
+          slot: slot,
+          assetKey: key,
+          palette: _palette(key),
+          circular: circular,
+          behind: behind,
+        ),
+      );
 
-  Widget _overlay(MascotSlot slot, String key) {
-    final asset = kMascotLayerAssets[key];
-    final art = asset == null
-        ? _vector(slot, key)
-        : Image.asset(
-            asset,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
-            errorBuilder: (_, _, _) => _vector(slot, key),
-          );
-    final anchor = _anchors[slot];
-    if (anchor == null || asset != null) return art;
-    // The art is a 100-unit canvas inside the mascot's inset box.
-    final inner = size * (1 - 2 * _kMascotInset);
+  Widget _body() {
+    final base = loadout[MascotSlot.base] ?? 'base_classic';
+    // Aura first, so capes and back gear sit in front of it.
+    const backToFront = [
+      MascotSlot.aura,
+      MascotSlot.outfit,
+      MascotSlot.accessory,
+    ];
     return Padding(
       padding: EdgeInsets.all(size * _kMascotInset),
-      child: Transform(transform: anchor.matrix(inner / 100), child: art),
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          for (final slot in backToFront)
+            if (loadout[slot] case final key?) _vector(slot, key, behind: true),
+          _MascotBody(
+            baseKey: base,
+            palette: _palette(base),
+            size: size * (1 - 2 * _kMascotInset),
+          ),
+          for (final slot in MascotSlot.values)
+            if (slot.worn)
+              if (loadout[slot] case final key?) _vector(slot, key),
+        ],
+      ),
     );
   }
 }

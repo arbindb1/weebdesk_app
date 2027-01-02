@@ -99,10 +99,10 @@ void main() {
     final api = FakeApi()..failures['GET /api/v1/tier-lists'] = 500;
     await tester.pumpWidget(communityApp(api));
     await tester.pumpAndSettle();
-    expect(find.text('RETRY'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
 
     api.failures.clear();
-    await tester.tap(find.text('RETRY'));
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(find.text('Best of the season'), findsOneWidget);
   });

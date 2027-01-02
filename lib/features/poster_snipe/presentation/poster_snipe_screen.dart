@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/arcade_theme.dart';
 import '../../../core/storage/arcade_state/arcade_state.dart';
 import '../../../core/storage/arcade_state/arcade_state_controller.dart';
+import '../../../core/storage/arcade_state/date_key.dart';
 import '../../../core/ui/arcade_error_card.dart';
+import '../../../core/ui/arcade_icon_tile.dart';
 import '../../../core/ui/arcade_screen_header.dart';
 import '../../arcade/domain/arcade_mode.dart';
 import '../application/poster_snipe_controller.dart';
@@ -31,12 +33,34 @@ class _PosterSnipeScreenState extends ConsumerState<PosterSnipeScreen> {
   /// Set once the player moves past the daily result.
   PosterPuzzle? _endless;
 
+  /// True when the visit opened on a fresh poster because today's daily
+  /// round was already over.
+  bool _startedFresh = false;
+
   @override
   void initState() {
     super.initState();
+    _startFreshIfDailyIsOver();
     _lifecycle = AppLifecycleListener(
       onResume: () =>
           ref.read(posterSnipeControllerProvider.notifier).checkDay(),
+    );
+  }
+
+  /// Re-entering never shows the last game's end screen: a finished daily
+  /// round gives way to a new poster. An unfinished one resumes, because its
+  /// attempts are already spent.
+  void _startFreshIfDailyIsOver() {
+    final round = ref.read(arcadeStateControllerProvider).posterSnipe;
+    final today = dateKeyOf(ref.read(clockProvider)());
+    if (!round.isFinished || round.dateKey != today) return;
+    _startedFresh = true;
+    _endless = PosterSnipeMockDeck.random(
+      Random(),
+      exclude: {
+        ?round.puzzleId,
+        ?PosterSnipeMockDeck.idForImage(round.imageUrl),
+      },
     );
   }
 
@@ -72,6 +96,16 @@ class _PosterSnipeScreenState extends ConsumerState<PosterSnipeScreen> {
                           : 'Daily · Poster',
                       title: ArcadeMode.posterSnipe.label,
                       accent: accent,
+                      actions: [
+                        if (_startedFresh && endless != null)
+                          ArcadeIconTile(
+                            key: const Key('poster-daily-result'),
+                            icon: Icons.fact_check_outlined,
+                            label: "Today's result",
+                            accent: accent,
+                            onTap: () => setState(() => _endless = null),
+                          ),
+                      ],
                     ),
             ),
             Expanded(

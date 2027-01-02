@@ -132,6 +132,17 @@ String basePosterDisplay(String title) {
   return clean.isEmpty ? title : clean;
 }
 
+/// The English display name of a submitted [guess] (guesses are sent under
+/// the catalog's default title); the guess itself when it is not listed.
+String englishPosterName(List<PosterTitle> catalog, String guess) {
+  final wanted = normalizePosterTitle(guess);
+  if (wanted.isEmpty) return guess;
+  for (final entry in catalog) {
+    if (entry.keys.contains(wanted)) return entry.displayTitle;
+  }
+  return guess;
+}
+
 /// One entry per base anime, keeping the first one's place but preferring
 /// the shortest (base) title among its seasons, movies and OVAs.
 List<PosterTitle> dedupePosterTitles(List<PosterTitle> titles) {

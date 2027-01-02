@@ -34,7 +34,8 @@ class CharadesSetupView extends StatelessWidget {
         children: [
           Text(
             'Hold the phone to your forehead. Friends act it out, you guess. '
-            'Tilt down when you get it, tilt up to skip.',
+            'Tilt down or swipe right when you get it, tilt up or swipe left '
+            'to pass.',
             style: context.arcadeText.bodyMedium,
           ),
           const ArcadeSectionTitle('Deck'),
@@ -56,10 +57,21 @@ class CharadesSetupView extends StatelessWidget {
             accent: accent,
             onChanged: controller.setPlayers,
           ),
-          CharadesTiltToggle(
+          CharadesControlToggle(
+            title: 'Tilt Controls',
+            hint: 'Screen taps always work as a backup.',
+            switchKey: const Key('charades-tilt'),
             value: game.tiltEnabled,
             accent: accent,
             onChanged: controller.setTilt,
+          ),
+          CharadesControlToggle(
+            title: 'Swipe Controls',
+            hint: 'Right is correct, left is pass.',
+            switchKey: const Key('charades-swipe'),
+            value: game.swipeEnabled,
+            accent: accent,
+            onChanged: controller.setSwipe,
           ),
           const SizedBox(height: 8),
           ArcadeButton(

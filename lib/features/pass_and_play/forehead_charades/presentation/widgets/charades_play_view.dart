@@ -7,6 +7,7 @@ import '../../application/charades_game_controller.dart';
 import '../../domain/tilt_detector.dart';
 import 'charades_card_face.dart';
 import 'charades_flash.dart';
+import 'charades_swipe_area.dart';
 import 'charades_tap_half.dart';
 
 /// The card, readable across a room. Left half taps pass, right half correct.
@@ -31,7 +32,7 @@ class CharadesPlayView extends StatelessWidget {
     final t = context.arcade;
     final text = context.arcadeText;
 
-    return Stack(
+    final board = Stack(
       fit: StackFit.expand,
       children: [
         CharadesCardFace(game.card!),
@@ -105,6 +106,13 @@ class CharadesPlayView extends StatelessWidget {
           ),
         if (flash != null) CharadesFlash(flash!),
       ],
+    );
+
+    return CharadesSwipeArea(
+      enabled: game.swipeEnabled,
+      locked: flash != null,
+      onMark: onMark,
+      child: board,
     );
   }
 }
